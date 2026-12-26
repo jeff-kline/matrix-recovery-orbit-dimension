@@ -168,3 +168,15 @@ This search covers all main theorems, in the wording of the paper. Search and re
 **Added to the paper.** Kline, A Hadamard matrix is determined by a vanishing fraction of its entries, version 1.1.0, Theorem 1.1. It is the author's earlier result on the same question for Hadamard matrices, and the comparison after Theorem 4 had left it out.
 
 **Limits.** GitHub code search again gave irrelevant hits and is weak evidence. Google Scholar was not searched. The AIRR pages for June and July 2026 came back empty. Full texts were not searched. A first pass over the Hexagon bibliographies failed for 59 records and one citation query was refused. Both were repeated with success. Kawabata and Dembo, Wu and Verdú, Wyner and Ziv, and Jackson, Jordán and Tanigawa are cited for background and were checked as bibliographic records only. Repeat the search if the tag comes more than seven days after this one.
+
+## Addendum, 26 December: public Lean versions of Lemma 9
+
+Before writing Lean for Lemma 9 (Successive pivots) we searched GitHub for a formal version of the lemma or of its main steps.
+
+**Verdict.** No Lean version of the lemma was found. One of its small steps exists elsewhere.
+
+- **Code search**, restricted to Lean, 16 queries: Schur complements and pivots, principal minors and positive definiteness, sampling without replacement, sums over injections, idempotent matrices with elimination, determinantal sampling, random coordinate projections, restricted invertibility, Schatten norms, and Blanchi by name.
+- **Repository search**, 5 queries: random matrices, matrix concentration, determinantal processes, matrix completion, sampling without replacement. A first pass sent each query as one phrase and returned nothing. Only the second pass counts.
+- **Opened in part.** `spitters/CatCrypt-core`, file `CatCryptCore/ForMathlib/EmbeddingFinSucc.lean` (MIT licence), proves that a sum over injective sequences splits off the first element. Our proof needs the same identity for the last element and proves it separately. `google-deepmind/formal-papers` has restricted invertibility and principal submatrices, and `Verified-zkEVM/VCVio` has drawing without replacement for programs. None of them states a bound on successive pivots.
+
+**Limits.** GitHub code search returns at most a few files per query and is weak evidence. Hits were screened by file name, and only the files named above were opened.
