@@ -38,8 +38,9 @@ theorem poly_volume_zeros_fin : ∀ (n : ℕ) (p : MvPolynomial (Fin n) ℝ), p 
     intro p hp
     have hq : MvPolynomial.finSuccEquiv ℝ n p ≠ 0 :=
       (map_ne_zero_iff _ (MvPolynomial.finSuccEquiv ℝ n).injective).2 hp
-    obtain ⟨i, hi⟩ : ∃ i, (MvPolynomial.finSuccEquiv ℝ n p).coeff i ≠ 0 :=
-      not_forall.1 fun h => hq (Polynomial.ext fun i => by rw [h i, Polynomial.coeff_zero])
+    set i := (MvPolynomial.finSuccEquiv ℝ n p).natDegree
+    have hi : (MvPolynomial.finSuccEquiv ℝ n p).coeff i ≠ 0 :=
+      Polynomial.leadingCoeff_ne_zero.2 hq
     have hae : ∀ᵐ s : Fin n → ℝ,
         MvPolynomial.eval s ((MvPolynomial.finSuccEquiv ℝ n p).coeff i) ≠ 0 := by
       rw [ae_iff]
