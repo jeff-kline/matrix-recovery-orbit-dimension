@@ -14,4 +14,4 @@
 
 The author approved the title, the abstract and the README introduction on 26 December 2026.
 
-The primary object is a proof. The release has no numerical experiment, computer certificate or formal proof. No independent human expert has examined the manuscript. No repository has been published yet. The release is planned through the Zenodo GitHub integration, with the version DOI recorded after the deposited archive is verified.
+The primary object is a proof. The release has no numerical experiment, computer certificate or formal proof. No independent human expert has examined the manuscript. The [repository](https://github.com/jeff-kline/matrix-recovery-orbit-dimension) is maintained by the author. The release will use the Zenodo GitHub integration, with the version DOI recorded after the deposited archive is verified.
