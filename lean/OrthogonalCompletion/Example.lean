@@ -21,7 +21,7 @@ theorem isHadamard_two : (Matrix.of fun i j : Fin 2 => if i = 1 ∧ j = 1 then (
   · ext i j
     fin_cases i <;> fin_cases j <;> norm_num [Matrix.mul_apply, Fin.sum_univ_two]
   · ext i j
-    fin_cases i <;> fin_cases j <;> norm_num [Matrix.mul_apply, Fin.sum_univ_two]
+    fin_cases i <;> fin_cases j <;> norm_num [Matrix.mul_apply, Fin.sum_univ_two, Function.swap]
 
 /-- There is a Hadamard matrix of every order `2 ^ k`. -/
 theorem exists_isHadamard (k : ℕ) : ∃ H : Matrix (Fin (2 ^ k)) (Fin (2 ^ k)) ℝ, H.IsHadamard := by
