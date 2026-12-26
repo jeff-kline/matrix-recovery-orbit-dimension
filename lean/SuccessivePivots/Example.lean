@@ -51,7 +51,7 @@ theorem centering_rank {N : ℕ} (hN : 0 < N) : (centering N).rank = N - 1 := by
   have hN' : (N : ℝ) ≠ 0 := by exact_mod_cast hN.ne'
   have h : ((centering N).rank : ℝ) = (N : ℝ) - 1 := by
     rw [rank_eq_trace (centering_isIdempotentElem hN), Matrix.trace]
-    simp [Matrix.diag, centering_apply, mul_sub, hN']
+    simp [Matrix.diag, centering_apply, hN']
   have h1 : (((centering N).rank + 1 : ℕ) : ℝ) = (N : ℝ) := by
     push_cast
     linarith
