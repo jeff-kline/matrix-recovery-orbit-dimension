@@ -76,14 +76,10 @@ noncomputable def process_phi (P : Matrix (Fin N) (Fin N) ℝ) (r : ℕ) (γ : �
 
 theorem process_phi_of_good {e : Fin t → Fin N} (h : Good P r γ t e) :
     process_phi P r γ t e = potential (resid P t e) (active e) (center N r t) := by
-  classical
-  unfold process_phi
-  exact ite_cond_eq_true _ _ (eq_true h)
+  simp [process_phi, h]
 
 theorem process_phi_of_not_good {e : Fin t → Fin N} (h : ¬ Good P r γ t e) : process_phi P r γ t e = γ ^ 16 := by
-  classical
-  unfold process_phi
-  exact ite_cond_eq_false _ _ (eq_false h)
+  simp [process_phi, h]
 
 theorem process_phi_nonneg (hγ : 0 ≤ γ) (e : Fin t → Fin N) : 0 ≤ process_phi P r γ t e := by
   by_cases h : Good P r γ t e
@@ -210,7 +206,8 @@ theorem process_start {C : ℝ} (hN : 0 < N) (hs : P.IsSymm) (hi : IsIdempotentE
       · exact mul_nonneg hM16 (sq_nonneg _)
       · have hz : |P i h| ≤ M := by
           have h' := hent i h
-          rwa [ite_cond_eq_false _ _ (eq_false hih), sub_zero] at h'
+          simp only [hih, ↓reduceIte, sub_zero] at h'
+          exact h'
         have h18 : P i h ^ 18 = P i h ^ 16 * P i h ^ 2 := by rw [← pow_add]
         rw [h18]
         exact mul_le_mul_of_nonneg_right (hpow _ hz) (sq_nonneg _)
@@ -282,15 +279,11 @@ theorem card_not_good_le (C c : ℝ) (hc : 0 < c) :
     (n := fun t => (Fintype.card (Fin t ↪ Fin N) : ℝ)) (j := fun t => (N : ℝ) - t) (k := k) hA hx hy hS0 h0
     (fun _ _ => Nat.cast_nonneg _)
     (fun t ht => by
-      change (Fintype.card (Fin (t + 1) ↪ Fin N) : ℝ) = (Fintype.card (Fin t ↪ Fin N) : ℝ) * ((N : ℝ) - t)
       rw [card_embedding_succ, Fintype.card_fin, Nat.cast_mul, Nat.cast_sub (by omega : t ≤ N)])
     (fun t ht => lt_of_lt_of_le hcN (hsize t ht))
     (fun t ht => div_le_div_of_nonneg_left hA hcN (hsize t ht))
     (fun t ht => div_le_div_of_nonneg_left hA (pow_pos hcN _) (pow_le_pow_left₀ hcN.le (hsize t ht) 8))
     (fun t ht => by
-      change ∑ e : Fin (t + 1) ↪ Fin N, process_phi P r (c / 2) (t + 1) e ≤
-        (((N : ℝ) - t) + A) * (∑ e : Fin t ↪ Fin N, process_phi P r (c / 2) t e) +
-          A / ((N : ℝ) - t) ^ 7 * (Fintype.card (Fin t ↪ Fin N) : ℝ)
       rw [sum_embedding_succ t (fun e => process_phi P r (c / 2) (t + 1) e)]
       refine (Finset.sum_le_sum fun e _ => process_sum_step hA hstep hγ hs hi hr (by omega)
         (fun s hst => hcen s (by omega)) e).trans_eq ?_
