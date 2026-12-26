@@ -13,9 +13,9 @@ orders, so the positive definiteness in its conclusion holds for a uniformly ran
 
 namespace OrthogonalCompletion
 
-open scoped Classical in
 /-- Each set of `k` elements is the range of `k!` ordered choices. -/
-theorem card_sets_mul_factorial_le {α : Type} [Fintype α] [DecidableEq α] (k : ℕ) (bad : Finset α → Prop) :
+theorem card_sets_mul_factorial_le {α : Type} [Fintype α] [DecidableEq α] (k : ℕ) (bad : Finset α → Prop)
+    [DecidablePred bad] :
     ((Finset.powersetCard k (Finset.univ : Finset α)).filter bad).card * k.factorial ≤
       (Finset.univ.filter fun e : Fin k ↪ α => bad (Finset.univ.map e)).card := by
   have hmaps : Set.MapsTo (fun e : Fin k ↪ α => Finset.univ.map e)
