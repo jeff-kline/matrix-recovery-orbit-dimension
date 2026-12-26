@@ -83,7 +83,6 @@ theorem rot_haar_entry_eq_zero {n : ℕ} (i k : Fin n)
       change (c * Z i k) ^ 2 = c ^ 2 * Z i k ^ 2
       ring)
     (fun e he Z => by
-      change (Z * Matrix.diagonal e) i k ^ 2 = Z i k ^ 2
       rw [Matrix.mul_diagonal]
       rcases he k with h | h <;> rw [h] <;> ring)
     _ hW (by
