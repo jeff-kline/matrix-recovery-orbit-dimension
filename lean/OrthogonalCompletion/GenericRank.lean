@@ -61,6 +61,8 @@ theorem exists_generic_rank {n : ℕ} (s : Fin n → ℝ) (Ω : Finset (Fin n ×
       ∀ᵐ z ∂(μ.prod μ), revealedRank Ω (svdMatrix s z.1 z.2) = r := by
   have : SecondCountableTopology (Matrix (Fin n) (Fin n) ℝ) :=
     inferInstanceAs (SecondCountableTopology (Fin n → Fin n → ℝ))
+  have : SecondCountableTopology (Matrix.orthogonalGroup (Fin n) ℝ) :=
+    Topology.IsInducing.subtypeVal.secondCountableTopology
   let R : Set ℕ := Set.range fun z : Matrix.orthogonalGroup (Fin n) ℝ × Matrix.orthogonalGroup (Fin n) ℝ =>
     revealedRank Ω (svdMatrix s z.1 z.2)
   have hbdd : BddAbove R := by
