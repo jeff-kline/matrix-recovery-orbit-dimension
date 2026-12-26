@@ -14,3 +14,6 @@ import OrthogonalCompletion
 #print axioms OrthogonalCompletion.exists_isHadamard
 #print axioms OrthogonalCompletion.volume_zeros_eq_zero
 #print axioms OrthogonalCompletion.exists_haar_probability
+#print axioms OrthogonalCompletion.haar_zeros_eq_zero
+#print axioms OrthogonalCompletion.cosineMatrix_mem
+#print axioms OrthogonalCompletion.cosineMatrix_sq_le

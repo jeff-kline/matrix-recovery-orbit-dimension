@@ -8,3 +8,5 @@ public import OrthogonalCompletion.LocalUniqueness
 public import OrthogonalCompletion.Example
 public import OrthogonalCompletion.PolynomialNull
 public import OrthogonalCompletion.RandomOrthogonal
+public import OrthogonalCompletion.OrthogonalGroupNull
+public import OrthogonalCompletion.CosineMatrix
