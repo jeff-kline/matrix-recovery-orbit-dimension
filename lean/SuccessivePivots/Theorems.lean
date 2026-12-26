@@ -23,6 +23,7 @@ theorem successive_pivots (C c : ℝ) (hc : 0 < c) :
       (∀ i j, |P i j - (if i = j then (r : ℝ) / N else 0)| ≤ C * (N : ℝ) ^ (-(1 / 5) : ℝ)) →
       c * N ≤ (r : ℝ) - k →
       failureProbability P c k ≤ B * (N : ℝ) ^ (-(11 / 5) : ℝ) := by
+  classical
   obtain ⟨B, hB⟩ := card_not_good_le C c hc
   refine ⟨B, fun N r k P hs hi hr hent hk => ?_⟩
   -- the rank is used only here
