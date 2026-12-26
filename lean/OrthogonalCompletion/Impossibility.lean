@@ -9,15 +9,16 @@ public import OrthogonalCompletion.RankLemma
 public import OrthogonalCompletion.TitleTheorem
 
 /-!
-# Too few entries do not determine the matrix
+# No method recovers the matrix from too few entries
 
 This is Theorem 3(a) of the paper ("Exact recovery"), for every list of singular values. Let `X = U S Vᵀ` with
 independent random orthogonal matrices `U` and `V`, and let fewer than `D` entries of `X` be revealed, where `D` is the
 exact count. Then every measurable function of the revealed entries and of an independent random seed equals `X` with
 probability zero.
 
-At the end are two consequences for orthogonal matrices, where `D = n (n - 1) / 2`: the same statement for a single
-random orthogonal matrix, and Theorem 3(b) in the form of the paper, with `X = U Vᵀ`.
+At the end are two statements for orthogonal matrices, where `D = n (n - 1) / 2`. The first is Theorem 3(a) for a single
+random orthogonal matrix. The second is Theorem 3(b) for `S = 1` in the form of the paper, with `X = U Vᵀ`. It follows
+from the theorem in `TitleTheorem.lean`.
 -/
 
 @[expose] public section
@@ -53,7 +54,7 @@ theorem svdMatrix_mul {n : ℕ} (s : Fin n → ℝ) (A B U V : Matrix.orthogonal
 
 theorem measurable_entry {n : ℕ} (i j : Fin n) :
     Measurable fun U : Matrix.orthogonalGroup (Fin n) ℝ => (U : Matrix (Fin n) (Fin n) ℝ) i j :=
-  ((continuous_apply j).comp ((continuous_apply i).comp continuous_subtype_val)).measurable
+  (continuous_subtype_val.matrix_elem i j).measurable
 
 theorem measurable_svdMatrix {n : ℕ} (s : Fin n → ℝ) (i j : Fin n) :
     Measurable fun z : Matrix.orthogonalGroup (Fin n) ℝ × Matrix.orthogonalGroup (Fin n) ℝ =>
@@ -73,6 +74,11 @@ theorem measurableSet_matrix_eq {α : Type*} [MeasurableSpace α] {n : ℕ} {f h
   rw [heq]
   exact MeasurableSet.iInter fun i => MeasurableSet.iInter fun j => measurableSet_eq_fun (hf i j) (hh i j)
 
+theorem measurable_revealed {α : Type*} [MeasurableSpace α] {n : ℕ} (Ω : Finset (Fin n × Fin n))
+    {f : α → Matrix (Fin n) (Fin n) ℝ} (hf : ∀ i j, Measurable fun z => f z i j) :
+    Measurable fun z => revealed Ω (f z) :=
+  measurable_pi_iff.2 fun a => hf a.1.1 a.1.2
+
 /-- The rank of the revealed entries is at most their number. -/
 theorem revealedRank_le {n : ℕ} (Ω : Finset (Fin n × Fin n)) (X : Matrix (Fin n) (Fin n) ℝ) :
     revealedRank Ω X ≤ Ω.card := by
@@ -84,18 +90,18 @@ theorem exact_recovery_impossible_of_measurable {n : ℕ} (s : Fin n → ℝ) (�
     (hΩ : Ω.card < exactCount s) (μ : Measure (Matrix.orthogonalGroup (Fin n) ℝ)) [μ.IsHaarMeasure]
     [IsProbabilityMeasure μ] (g : (Ω → ℝ) → Matrix (Fin n) (Fin n) ℝ) (hg : ∀ i j, Measurable fun y => g y i j) :
     (μ.prod μ) {z | g (revealed Ω (svdMatrix s z.1 z.2)) = svdMatrix s z.1 z.2} = 0 := by
-  have hsec : SecondCountableTopology (Matrix (Fin n) (Fin n) ℝ) :=
-    inferInstanceAs (SecondCountableTopology (Fin n → Fin n → ℝ))
+  have hsec : SecondCountableTopology (Matrix.orthogonalGroup (Fin n) ℝ) := pack_secondCountable n
   obtain ⟨r, hle, hae⟩ := exists_generic_rank s Ω μ
   obtain ⟨c, hc, hc0, hpath⟩ := exists_orbit_path n
+  have hhaar : (volume : Measure ((Fin n × Fin n → ℝ) × (Fin n × Fin n → ℝ))).IsAddHaarMeasure :=
+    Measure.prod.instIsAddHaarMeasure volume volume
   refine null_of_local_null (μ.prod μ) (volume : Measure ((Fin n × Fin n → ℝ) × (Fin n × Fin n → ℝ)))
     (fun p z => (c p.1 * z.1, c p.2 * z.2)) ?_ (fun p => ?_) ?_ ?_
   · exact ((hc.measurable.comp (measurable_fst.comp measurable_fst)).mul
       (measurable_fst.comp measurable_snd)).prodMk ((hc.measurable.comp (measurable_snd.comp measurable_fst)).mul
         (measurable_snd.comp measurable_snd))
   · exact (measurePreserving_mul_left μ (c p.1)).prod (measurePreserving_mul_left μ (c p.2))
-  · exact measurableSet_matrix_eq
-      (fun i j => (hg i j).comp (measurable_pi_iff.2 fun a => measurable_svdMatrix s a.1.1 a.1.2))
+  · exact measurableSet_matrix_eq (fun i j => (hg i j).comp (measurable_revealed Ω (measurable_svdMatrix s)))
       (measurable_svdMatrix s)
   · filter_upwards [hae] with z hz
     obtain ⟨h1, h2, h3⟩ := hpath (svdMatrix s z.1 z.2)
@@ -117,26 +123,31 @@ theorem exact_recovery_impossible_of_measurable {n : ℕ} (s : Fin n → ℝ) (�
         rw [← finrank_range_tangentMap s z.1 z.2]
         exact (Submodule.equivMapOfInjective (entriesMap n) hinj _).finrank_eq)
       (fun y a => g y a.1 a.2) (measurable_pi_iff.2 fun a => hg a.1 a.2)
-    refine ⟨B, hB, measure_mono_null (fun t ht => ⟨ht.1, ?_⟩) hnull⟩
+    refine ⟨B, hB, le_antisymm ((measure_mono ?_).trans hnull.le) bot_le⟩
+    intro t ht
+    refine ⟨ht.1, ?_⟩
     have ht2 : g (revealed Ω (svdMatrix s (c t.1 * z.1) (c t.2 * z.2))) =
         svdMatrix s (c t.1 * z.1) (c t.2 * z.2) := ht.2
     rw [← svdMatrix_mul] at ht2
     exact funext fun a => congrFun (congrFun ht2 a.1) a.2
 
-/-- **Too few entries do not determine the matrix.** Let `s` be any list of singular values and let `Ω` be a set of
-fewer than `D` positions, where `D` is the exact count of `s`. Let `U`, `V` and the seed `θ` be independent, where `U`
-and `V` have the uniform law on the orthogonal group and `θ` has any law. Then every measurable function of the entries
-of `X = U S Vᵀ` in `Ω` and of `θ` equals `X` with probability zero. The function may depend on `s` and `Ω`. -/
+/-- **No method recovers the matrix from too few entries.** Let `s` be any list of singular values and let `Ω` be a
+fixed set of fewer than `D` positions, where `D` is the exact count of `s`. Let `U`, `V` and the seed `θ` be independent,
+where `U` and `V` have the uniform law on the orthogonal group and `θ` has any law. Then every measurable function of the
+entries of `X = U S Vᵀ` in `Ω` and of `θ` equals `X` with probability zero. The function may depend on `s` and `Ω`. The
+theorem holds for any real numbers `s`. The formula for `D` in `ExactCount.lean` needs them to be nonnegative. -/
 theorem exact_recovery_impossible {n : ℕ} (s : Fin n → ℝ) (Ω : Finset (Fin n × Fin n)) (hΩ : Ω.card < exactCount s)
     (μ : Measure (Matrix.orthogonalGroup (Fin n) ℝ)) [μ.IsHaarMeasure] [IsProbabilityMeasure μ]
     {T : Type*} [MeasurableSpace T] (τ : Measure T) [IsProbabilityMeasure τ]
     (g : (Ω → ℝ) × T → Matrix (Fin n) (Fin n) ℝ) (hg : ∀ i j, Measurable fun y => g y i j) :
     ((μ.prod μ).prod τ) {z | g (revealed Ω (svdMatrix s z.1.1 z.1.2), z.2) = svdMatrix s z.1.1 z.1.2} = 0 := by
+  have hX : ∀ i j, Measurable fun z : (Matrix.orthogonalGroup (Fin n) ℝ × Matrix.orthogonalGroup (Fin n) ℝ) × T =>
+      svdMatrix s z.1.1 z.1.2 i j := fun i j => (measurable_svdMatrix s i j).comp measurable_fst
+  have hgX : ∀ i j, Measurable fun z : (Matrix.orthogonalGroup (Fin n) ℝ × Matrix.orthogonalGroup (Fin n) ℝ) × T =>
+      g (revealed Ω (svdMatrix s z.1.1 z.1.2), z.2) i j := fun i j =>
+    (hg i j).comp ((measurable_revealed Ω hX).prodMk measurable_snd)
   have hS : MeasurableSet {z : (Matrix.orthogonalGroup (Fin n) ℝ × Matrix.orthogonalGroup (Fin n) ℝ) × T |
-      g (revealed Ω (svdMatrix s z.1.1 z.1.2), z.2) = svdMatrix s z.1.1 z.1.2} :=
-    measurableSet_matrix_eq (fun i j => (hg i j).comp ((measurable_pi_iff.2 fun a =>
-      (measurable_svdMatrix s a.1.1 a.1.2).comp measurable_fst).prodMk measurable_snd))
-      fun i j => (measurable_svdMatrix s i j).comp measurable_fst
+      g (revealed Ω (svdMatrix s z.1.1 z.1.2), z.2) = svdMatrix s z.1.1 z.1.2} := measurableSet_matrix_eq hgX hX
   rw [Measure.prod_apply_symm hS]
   refine (lintegral_congr fun t => ?_).trans lintegral_zero
   exact exact_recovery_impossible_of_measurable s Ω hΩ μ (fun y => g (y, t))
@@ -144,7 +155,9 @@ theorem exact_recovery_impossible {n : ℕ} (s : Fin n → ℝ) (Ω : Finset (Fi
 
 /-- The probability that the method `g` returns `X = U S Vᵀ`, when `U` and `V` are independent with law `μ`, the set
 `Ω` of revealed positions is drawn uniformly from all sets of `m` positions, the seed has law `τ`, and all are
-independent. By independence it is the average over `Ω` of the probability for a fixed `Ω`. -/
+independent. By independence it is the average over `Ω` of the probability for a fixed `Ω`. If `m > n ^ 2` there is no
+such `Ω`, and the value is `0` by the convention for division by zero. This cannot happen for `m < D`, by
+`exactCount_le`. -/
 noncomputable def successProbability {n : ℕ} (s : Fin n → ℝ) (μ : Measure (Matrix.orthogonalGroup (Fin n) ℝ))
     {T : Type*} [MeasurableSpace T] (τ : Measure T)
     (g : (Ω : Finset (Fin n × Fin n)) → (Ω → ℝ) × T → Matrix (Fin n) (Fin n) ℝ) (m : ℕ) : ℝ :=
@@ -164,19 +177,22 @@ theorem successProbability_eq_zero {n : ℕ} (s : Fin n → ℝ) (m : ℕ) (hm :
   rw [measureReal_def, exact_recovery_impossible s Ω (by rwa [(Finset.mem_powersetCard.1 hΩ).2]) μ τ (g Ω) (hg Ω),
     ENNReal.toReal_zero]
 
-/-- For a random orthogonal matrix `X`, every measurable function of fewer than `n (n - 1) / 2` entries of `X` and of
-an independent seed equals `X` with probability zero. -/
+/-- For a random orthogonal matrix `X`, every measurable function of the entries of `X` at fewer than `n (n - 1) / 2`
+fixed positions and of an independent seed equals `X` with probability zero. -/
 theorem orthogonal_recovery_impossible {n : ℕ} (Ω : Finset (Fin n × Fin n)) (hΩ : Ω.card < n * (n - 1) / 2)
     (μ : Measure (Matrix.orthogonalGroup (Fin n) ℝ)) [μ.IsHaarMeasure] [IsProbabilityMeasure μ]
     {T : Type*} [MeasurableSpace T] (τ : Measure T) [IsProbabilityMeasure τ]
     (g : (Ω → ℝ) × T → Matrix (Fin n) (Fin n) ℝ) (hg : ∀ i j, Measurable fun y => g y i j) :
     (μ.prod τ) {z | g (revealed Ω (z.1 : Matrix (Fin n) (Fin n) ℝ), z.2) = (z.1 : Matrix (Fin n) (Fin n) ℝ)} =
       0 := by
+  have hX : ∀ i j, Measurable fun z : Matrix.orthogonalGroup (Fin n) ℝ × T =>
+      (z.1 : Matrix (Fin n) (Fin n) ℝ) i j := fun i j => (measurable_entry i j).comp measurable_fst
+  have hgX : ∀ i j, Measurable fun z : Matrix.orthogonalGroup (Fin n) ℝ × T =>
+      g (revealed Ω (z.1 : Matrix (Fin n) (Fin n) ℝ), z.2) i j := fun i j =>
+    (hg i j).comp ((measurable_revealed Ω hX).prodMk measurable_snd)
   have hS : MeasurableSet {z : Matrix.orthogonalGroup (Fin n) ℝ × T |
       g (revealed Ω (z.1 : Matrix (Fin n) (Fin n) ℝ), z.2) = (z.1 : Matrix (Fin n) (Fin n) ℝ)} :=
-    measurableSet_matrix_eq (fun i j => (hg i j).comp ((measurable_pi_iff.2 fun a =>
-      (measurable_entry a.1.1 a.1.2).comp measurable_fst).prodMk measurable_snd))
-      fun i j => (measurable_entry i j).comp measurable_fst
+    measurableSet_matrix_eq hgX hX
   have hmp := (measurePreserving_mul_inv μ).prod (MeasurePreserving.id τ)
   rw [← hmp.measure_preimage hS.nullMeasurableSet]
   refine measure_mono_null (fun z hz => ?_)
@@ -189,7 +205,7 @@ theorem orthogonal_recovery_impossible {n : ℕ} (Ω : Finset (Fin n × Fin n)) 
 /-- The title theorem in the form of the paper, where the orthogonal matrix is `X = U Vᵀ` with independent random
 orthogonal matrices `U` and `V`. The probability that `X` is not determined among the orthogonal matrices by its
 entries at `m` uniformly random positions is at most `ε`, if `n` is large enough and
-`m ≥ n (n - 1) / 2 + δ n ^ 2`. -/
+`m ≥ n (n - 1) / 2 + δ n ^ 2`. As in `ambiguityProbability`, the value is `0` by convention if `m > n ^ 2`. -/
 theorem random_orthogonal_product_determined (δ ε : ℝ) (hδ : 0 < δ) (hε : 0 < ε) :
     ∃ n₀ : ℕ, ∀ n m : ℕ, n₀ ≤ n → (n : ℝ) * (n - 1) / 2 + δ * (n : ℝ) ^ 2 ≤ m →
       ∀ (μ : Measure (Matrix.orthogonalGroup (Fin n) ℝ)) [μ.IsHaarMeasure] [IsProbabilityMeasure μ],
@@ -200,7 +216,7 @@ theorem random_orthogonal_product_determined (δ ε : ℝ) (hδ : 0 < δ) (hε :
   refine ⟨n₀, fun n m hn hm μ _ _ => (div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg _)).trans (h₀ n m hn hm μ)⟩
   refine Finset.sum_le_sum fun Ω _ => ENNReal.toReal_mono (measure_ne_top _ _) ?_
   have hmp := measurePreserving_mul_inv μ
-  have h := Measure.le_map_apply hmp.measurable.aemeasurable
+  have h := Measure.le_map_apply (μ := μ.prod μ) hmp.measurable.aemeasurable
     {X : Matrix.orthogonalGroup (Fin n) ℝ | ¬ Determined Ω (X : Matrix (Fin n) (Fin n) ℝ)}
   rw [hmp.map_eq] at h
   refine (measure_mono fun z hz => ?_).trans h
