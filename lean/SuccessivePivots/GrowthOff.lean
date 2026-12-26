@@ -111,7 +111,8 @@ theorem growth_off {γ : ℝ} (hγ : 0 < γ) :
         rw [h0]
         exact mul_nonneg (by positivity) (add_nonneg (add_nonneg hA hB) hC)
       · have h0 : V i h l = Q i h ^ 16 * (Q i l * Q l h) ^ 2 / Q l l ^ 2 := by
-          simp only [hV, hih, ↓reduceIte, div_pow, mul_div_assoc]
+          simp only [hV, hih, ↓reduceIte]
+          ring
         have hf : growth_f Q i h = Q i h ^ 18 := by
           simp only [growth_f, hih, ↓reduceIte]
         have h2 : Q i h ^ 16 * (Q i l * Q l h) ^ 2 ≤
@@ -134,8 +135,9 @@ theorem growth_off {γ : ℝ} (hγ : 0 < γ) :
             have h3 : Q i h ^ 16 * Q i l ^ 2 ≤ Q i h ^ 18 + Q i l ^ 18 :=
               growth_young _ _ 16 2 ⟨9, rfl⟩
             have h4 := mul_le_mul_of_nonneg_right h3 (sq_nonneg (Q l h))
-            rw [hf, hf'] at *
-            linear_combination h4 + hA
+            simp only [hli, ↓reduceIte]
+            rw [hf, hf']
+            linear_combination h4
         rw [h0, one_div_mul_eq_div]
         exact div_le_div₀ (add_nonneg (add_nonneg hA hB) hC) h2 (pow_pos hγ 2)
           (pow_le_pow_left₀ hγ.le (hd l hl).le 2)

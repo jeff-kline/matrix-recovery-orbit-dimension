@@ -56,8 +56,7 @@ theorem growth_diag {γ : ℝ} (hγ : 0 < γ) :
       refine Finset.sum_congr rfl fun i hi' => ?_
       have hil : l ≠ i := (Finset.ne_of_mem_erase hi').symm
       have h2 : elim Q l i i - (a - β) = u i + w i l := by
-        simp only [hu', hw]
-        split_ifs
+        simp only [hu', hw, hil, ↓reduceIte]
         rw [elim_apply, hs.apply i l, ← sq]
         ring
       rw [h2]
@@ -82,7 +81,8 @@ theorem growth_diag {γ : ℝ} (hγ : 0 < γ) :
     simp only [hiS, ↓reduceIte]
     rw [Finset.sum_const, nsmul_eq_mul, ← hj, growth_mean a hi hv i i, mul_div_cancel_right₀ _ hdi]
     simp only [hu']
-    linear_combination h2
+    have h3 : a * (1 / a) = 1 := mul_one_div_cancel ha0.ne'
+    linear_combination h2 - h3
   have hlin : ∑ i ∈ S, u i ^ 15 * (∑ l ∈ S, w i l) ≤
       diagErr Q S a + 1 / (γ ^ 2) ^ 16 * diagErr Q S a := by
     have h1 : ∀ i ∈ S, u i ^ 15 * (∑ l ∈ S, w i l) ≤ u i ^ 16 + growth_E Q S a i i ^ 16 := by
@@ -226,7 +226,6 @@ theorem growth_diag {γ : ℝ} (hγ : 0 < γ) :
       have h11 : j * (j * (2 ^ 15 * (2 / j) ^ 16)) = 2 ^ 31 * (1 / j ^ 14) := by
         rw [div_pow]
         field_simp
-        ring
       have h12 : 1 / j ^ 14 ≤ 1 / j ^ 7 :=
         div_le_div_of_nonneg_left zero_le_one (pow_pos hj0 7) (pow_le_pow_right₀ (by linarith) (by norm_num))
       have h13 := mul_le_mul_of_nonneg_left h12 (show (0 : ℝ) ≤ 2 ^ 31 by positivity)
