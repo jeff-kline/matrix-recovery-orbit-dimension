@@ -58,7 +58,7 @@ noncomputable def pa_c (n : ℕ) (a : Fin n × Fin n → ℝ) : Matrix.orthogona
 
 set_option backward.isDefEq.respectTransparency false in
 theorem pa_E_contDiff (n : ℕ) : ContDiff ℝ 1 (pa_E n) := by
-  have : CompleteSpace (Matrix (Fin n) (Fin n) ℝ) := FiniteDimensional.complete ℝ _
+  have : CompleteSpace (Matrix (Fin n) (Fin n) ℝ) := FiniteDimensional.completeSpace ℝ _
   exact contDiff_iff_contDiffAt.2 fun x =>
     ((NormedSpace.exp_analytic (𝕂 := ℝ) (pa_K n x)).contDiffAt).comp x (pa_K n).contDiff.contDiffAt
 
@@ -74,7 +74,7 @@ theorem pa_c_zero (n : ℕ) : pa_c n 0 = 1 :=
 
 set_option backward.isDefEq.respectTransparency false in
 theorem pa_E_fderiv_zero (n : ℕ) (h : Fin n × Fin n → ℝ) : fderiv ℝ (pa_E n) 0 h = pa_K n h := by
-  have : CompleteSpace (Matrix (Fin n) (Fin n) ℝ) := FiniteDimensional.complete ℝ _
+  have : CompleteSpace (Matrix (Fin n) (Fin n) ℝ) := FiniteDimensional.completeSpace ℝ _
   have h1 : HasFDerivAt (NormedSpace.exp : Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
       (1 : Matrix (Fin n) (Fin n) ℝ →L[ℝ] Matrix (Fin n) (Fin n) ℝ) (pa_K n 0) := by
     rw [map_zero]

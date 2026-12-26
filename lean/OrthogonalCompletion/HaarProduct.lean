@@ -22,15 +22,15 @@ theorem measurePreserving_mul_inv {n : ℕ} (μ : Measure (Matrix.orthogonalGrou
       (μ.prod μ) μ := by
   have : SecondCountableTopology (Matrix (Fin n) (Fin n) ℝ) :=
     inferInstanceAs (SecondCountableTopology (Fin n → Fin n → ℝ))
+  have : SecondCountableTopology (Matrix.orthogonalGroup (Fin n) ℝ) :=
+    TopologicalSpace.Subtype.secondCountableTopology
+      (Matrix.orthogonalGroup (Fin n) ℝ : Set (Matrix (Fin n) (Fin n) ℝ))
   have : CompactSpace (Matrix.orthogonalGroup (Fin n) ℝ) :=
     isCompact_iff_compactSpace.1 (isCompact_orthogonalGroup n)
   have hf : Measurable
       (fun z : Matrix.orthogonalGroup (Fin n) ℝ × Matrix.orthogonalGroup (Fin n) ℝ => z.1 * z.2⁻¹) :=
     (continuous_fst.mul continuous_snd.inv).measurable
   refine ⟨hf, ?_⟩
-  have : IsProbabilityMeasure (Measure.map
-      (fun z : Matrix.orthogonalGroup (Fin n) ℝ × Matrix.orthogonalGroup (Fin n) ℝ => z.1 * z.2⁻¹) (μ.prod μ)) :=
-    Measure.isProbabilityMeasure_map hf.aemeasurable
   have : (Measure.map
       (fun z : Matrix.orthogonalGroup (Fin n) ℝ × Matrix.orthogonalGroup (Fin n) ℝ => z.1 * z.2⁻¹)
       (μ.prod μ)).IsMulLeftInvariant := by
@@ -50,7 +50,7 @@ theorem measurePreserving_mul_inv {n : ℕ} (μ : Measure (Matrix.orthogonalGrou
       (fun z : Matrix.orthogonalGroup (Fin n) ℝ × Matrix.orthogonalGroup (Fin n) ℝ => z.1 * z.2⁻¹)
       (μ.prod μ)) μ = 1 := by
     have h2 := congrArg (fun m : Measure (Matrix.orthogonalGroup (Fin n) ℝ) => m Set.univ) h
-    simp only [Measure.smul_apply, measure_univ] at h2
+    simp only [smul_apply, measure_univ] at h2
     rw [ENNReal.smul_def, smul_eq_mul, mul_one] at h2
     exact_mod_cast h2.symm
   exact h.trans (by rw [h1, one_smul])
