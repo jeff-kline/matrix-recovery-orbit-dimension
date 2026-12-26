@@ -26,3 +26,5 @@ import OrthogonalCompletion
 #print axioms OrthogonalCompletion.most_masks_linked
 #print axioms OrthogonalCompletion.haar_not_determined_eq_zero
 #print axioms OrthogonalCompletion.random_orthogonal_determined
+#print axioms OrthogonalCompletion.good_iff_goodDet_ne_zero
+#print axioms OrthogonalCompletion.continuous_goodDet
