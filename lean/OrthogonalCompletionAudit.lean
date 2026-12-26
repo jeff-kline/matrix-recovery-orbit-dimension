@@ -11,3 +11,4 @@ import OrthogonalCompletion
 #print axioms OrthogonalCompletion.normalProj_isIdempotentElem
 #print axioms OrthogonalCompletion.normalProj_rank
 #print axioms OrthogonalCompletion.locallyDetermined_of_posDef
+#print axioms OrthogonalCompletion.exists_isHadamard

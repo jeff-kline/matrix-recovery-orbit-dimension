@@ -90,6 +90,10 @@ The two corrections from the earlier recovery review, and its optional remarks o
 
 [lean-statement-check.md](lean-statement-check.md) compares the Lean statement of Lemma 9 with the paper, before any proof was written. An AI reviewer that had not seen the plan for the proof wrote it from the files alone. Verdict: equivalent, no defects. It found two imprecise comments in `Defs.lean`. Both were reworded, and the first two of its three suggestions were adopted as comments. The definitions and the statement are unchanged. The third suggestion, versions for random sets and for other index types, is left for later work.
 
+## Lean statement of local uniqueness for a fixed matrix
+
+[lean-statement-check-2.md](lean-statement-check-2.md) compares the Lean theorems on local uniqueness with the remark on Hadamard matrices that ends Section 4, before the proofs were complete. An AI reviewer that had not seen the proofs made it from the files alone. Verdict: the two theorems imply the remark and add a rate, no defects. It found one comment that did not state its theorem, since rewritten. It also noted that the Lean theorems say that the matrix is isolated, which is weaker than the property of tangent directions in the paper's lemma on local uniqueness.
+
 ## Files
 
 `exams/` holds the statements given to the reviewers and their reports. `inputs/` holds the texts they examined: the excerpts of this paper as they were before the corrections, the two files of the informed check in which it examined a lemma, and the earlier drafts. For the claims review `inputs/claims/` has the four source files that were changed afterwards, the README, and the list of what to check. `SHA256SUMS` there covers all files that the reviewer received, including those not copied. The copy of Section 7 that it read is `inputs/codex-check-3/convex.tex`, and the other source files are unchanged. Statements in the earlier drafts, including those about credit, are superseded by the paper.

@@ -5,3 +5,4 @@ public import OrthogonalCompletion.SetSample
 public import OrthogonalCompletion.NormalProjection
 public import OrthogonalCompletion.Separation
 public import OrthogonalCompletion.LocalUniqueness
+public import OrthogonalCompletion.Example
