@@ -17,3 +17,12 @@ public import OrthogonalCompletion.Alternatives
 public import OrthogonalCompletion.Rotation
 public import OrthogonalCompletion.Positions
 public import OrthogonalCompletion.TitleTheorem
+public import OrthogonalCompletion.OrbitDefs
+public import OrthogonalCompletion.ExactCount
+public import OrthogonalCompletion.RankLemma
+public import OrthogonalCompletion.OrbitTangent
+public import OrthogonalCompletion.HaarProduct
+public import OrthogonalCompletion.GenericRank
+public import OrthogonalCompletion.OrbitPath
+public import OrthogonalCompletion.Averaging
+public import OrthogonalCompletion.Impossibility
