@@ -12,3 +12,5 @@ import OrthogonalCompletion
 #print axioms OrthogonalCompletion.normalProj_rank
 #print axioms OrthogonalCompletion.locallyDetermined_of_posDef
 #print axioms OrthogonalCompletion.exists_isHadamard
+#print axioms OrthogonalCompletion.volume_zeros_eq_zero
+#print axioms OrthogonalCompletion.exists_haar_probability
