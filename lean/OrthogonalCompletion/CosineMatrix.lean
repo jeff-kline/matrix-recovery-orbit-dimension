@@ -7,6 +7,7 @@ public import OrthogonalCompletion.Defs
 
 The matrix with entries `(cos (2 π j k / n) + sin (2 π j k / n)) / √n` is orthogonal, and the squares of its
 entries are at most `2 / n`.
+This is the matrix of the discrete Hartley transform.
 -/
 
 @[expose] public section
