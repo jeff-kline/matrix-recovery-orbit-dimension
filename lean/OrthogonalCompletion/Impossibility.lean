@@ -54,7 +54,7 @@ theorem svdMatrix_mul {n : ℕ} (s : Fin n → ℝ) (A B U V : Matrix.orthogonal
 
 theorem measurable_entry {n : ℕ} (i j : Fin n) :
     Measurable fun U : Matrix.orthogonalGroup (Fin n) ℝ => (U : Matrix (Fin n) (Fin n) ℝ) i j :=
-  ((continuous_apply j).comp ((continuous_apply i).comp continuous_subtype_val)).measurable
+  (continuous_subtype_val.matrix_elem i j).measurable
 
 theorem measurable_svdMatrix {n : ℕ} (s : Fin n → ℝ) (i j : Fin n) :
     Measurable fun z : Matrix.orthogonalGroup (Fin n) ℝ × Matrix.orthogonalGroup (Fin n) ℝ =>
@@ -74,6 +74,11 @@ theorem measurableSet_matrix_eq {α : Type*} [MeasurableSpace α] {n : ℕ} {f h
   rw [heq]
   exact MeasurableSet.iInter fun i => MeasurableSet.iInter fun j => measurableSet_eq_fun (hf i j) (hh i j)
 
+theorem measurable_revealed {α : Type*} [MeasurableSpace α] {n : ℕ} (Ω : Finset (Fin n × Fin n))
+    {f : α → Matrix (Fin n) (Fin n) ℝ} (hf : ∀ i j, Measurable fun z => f z i j) :
+    Measurable fun z => revealed Ω (f z) :=
+  measurable_pi_iff.2 fun a => hf a.1.1 a.1.2
+
 /-- The rank of the revealed entries is at most their number. -/
 theorem revealedRank_le {n : ℕ} (Ω : Finset (Fin n × Fin n)) (X : Matrix (Fin n) (Fin n) ℝ) :
     revealedRank Ω X ≤ Ω.card := by
@@ -89,14 +94,15 @@ theorem exact_recovery_impossible_of_measurable {n : ℕ} (s : Fin n → ℝ) (�
     inferInstanceAs (SecondCountableTopology (Fin n → Fin n → ℝ))
   obtain ⟨r, hle, hae⟩ := exists_generic_rank s Ω μ
   obtain ⟨c, hc, hc0, hpath⟩ := exists_orbit_path n
+  have hhaar : (volume : Measure ((Fin n × Fin n → ℝ) × (Fin n × Fin n → ℝ))).IsAddHaarMeasure :=
+    Measure.prod.instIsAddHaarMeasure volume volume
   refine null_of_local_null (μ.prod μ) (volume : Measure ((Fin n × Fin n → ℝ) × (Fin n × Fin n → ℝ)))
     (fun p z => (c p.1 * z.1, c p.2 * z.2)) ?_ (fun p => ?_) ?_ ?_
   · exact ((hc.measurable.comp (measurable_fst.comp measurable_fst)).mul
       (measurable_fst.comp measurable_snd)).prodMk ((hc.measurable.comp (measurable_snd.comp measurable_fst)).mul
         (measurable_snd.comp measurable_snd))
   · exact (measurePreserving_mul_left μ (c p.1)).prod (measurePreserving_mul_left μ (c p.2))
-  · exact measurableSet_matrix_eq
-      (fun i j => (hg i j).comp (measurable_pi_iff.2 fun a => measurable_svdMatrix s a.1.1 a.1.2))
+  · exact measurableSet_matrix_eq (fun i j => (hg i j).comp (measurable_revealed Ω (measurable_svdMatrix s)))
       (measurable_svdMatrix s)
   · filter_upwards [hae] with z hz
     obtain ⟨h1, h2, h3⟩ := hpath (svdMatrix s z.1 z.2)
@@ -134,11 +140,13 @@ theorem exact_recovery_impossible {n : ℕ} (s : Fin n → ℝ) (Ω : Finset (Fi
     {T : Type*} [MeasurableSpace T] (τ : Measure T) [IsProbabilityMeasure τ]
     (g : (Ω → ℝ) × T → Matrix (Fin n) (Fin n) ℝ) (hg : ∀ i j, Measurable fun y => g y i j) :
     ((μ.prod μ).prod τ) {z | g (revealed Ω (svdMatrix s z.1.1 z.1.2), z.2) = svdMatrix s z.1.1 z.1.2} = 0 := by
+  have hX : ∀ i j, Measurable fun z : (Matrix.orthogonalGroup (Fin n) ℝ × Matrix.orthogonalGroup (Fin n) ℝ) × T =>
+      svdMatrix s z.1.1 z.1.2 i j := fun i j => (measurable_svdMatrix s i j).comp measurable_fst
+  have hgX : ∀ i j, Measurable fun z : (Matrix.orthogonalGroup (Fin n) ℝ × Matrix.orthogonalGroup (Fin n) ℝ) × T =>
+      g (revealed Ω (svdMatrix s z.1.1 z.1.2), z.2) i j := fun i j =>
+    (hg i j).comp ((measurable_revealed Ω hX).prodMk measurable_snd)
   have hS : MeasurableSet {z : (Matrix.orthogonalGroup (Fin n) ℝ × Matrix.orthogonalGroup (Fin n) ℝ) × T |
-      g (revealed Ω (svdMatrix s z.1.1 z.1.2), z.2) = svdMatrix s z.1.1 z.1.2} :=
-    measurableSet_matrix_eq (fun i j => (hg i j).comp ((measurable_pi_iff.2 fun a =>
-      (measurable_svdMatrix s a.1.1 a.1.2).comp measurable_fst).prodMk measurable_snd))
-      fun i j => (measurable_svdMatrix s i j).comp measurable_fst
+      g (revealed Ω (svdMatrix s z.1.1 z.1.2), z.2) = svdMatrix s z.1.1 z.1.2} := measurableSet_matrix_eq hgX hX
   rw [Measure.prod_apply_symm hS]
   refine (lintegral_congr fun t => ?_).trans lintegral_zero
   exact exact_recovery_impossible_of_measurable s Ω hΩ μ (fun y => g (y, t))
@@ -176,11 +184,14 @@ theorem orthogonal_recovery_impossible {n : ℕ} (Ω : Finset (Fin n × Fin n)) 
     (g : (Ω → ℝ) × T → Matrix (Fin n) (Fin n) ℝ) (hg : ∀ i j, Measurable fun y => g y i j) :
     (μ.prod τ) {z | g (revealed Ω (z.1 : Matrix (Fin n) (Fin n) ℝ), z.2) = (z.1 : Matrix (Fin n) (Fin n) ℝ)} =
       0 := by
+  have hX : ∀ i j, Measurable fun z : Matrix.orthogonalGroup (Fin n) ℝ × T =>
+      (z.1 : Matrix (Fin n) (Fin n) ℝ) i j := fun i j => (measurable_entry i j).comp measurable_fst
+  have hgX : ∀ i j, Measurable fun z : Matrix.orthogonalGroup (Fin n) ℝ × T =>
+      g (revealed Ω (z.1 : Matrix (Fin n) (Fin n) ℝ), z.2) i j := fun i j =>
+    (hg i j).comp ((measurable_revealed Ω hX).prodMk measurable_snd)
   have hS : MeasurableSet {z : Matrix.orthogonalGroup (Fin n) ℝ × T |
       g (revealed Ω (z.1 : Matrix (Fin n) (Fin n) ℝ), z.2) = (z.1 : Matrix (Fin n) (Fin n) ℝ)} :=
-    measurableSet_matrix_eq (fun i j => (hg i j).comp ((measurable_pi_iff.2 fun a =>
-      (measurable_entry a.1.1 a.1.2).comp measurable_fst).prodMk measurable_snd))
-      fun i j => (measurable_entry i j).comp measurable_fst
+    measurableSet_matrix_eq hgX hX
   have hmp := (measurePreserving_mul_inv μ).prod (MeasurePreserving.id τ)
   rw [← hmp.measure_preimage hS.nullMeasurableSet]
   refine measure_mono_null (fun z hz => ?_)
@@ -204,7 +215,7 @@ theorem random_orthogonal_product_determined (δ ε : ℝ) (hδ : 0 < δ) (hε :
   refine ⟨n₀, fun n m hn hm μ _ _ => (div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg _)).trans (h₀ n m hn hm μ)⟩
   refine Finset.sum_le_sum fun Ω _ => ENNReal.toReal_mono (measure_ne_top _ _) ?_
   have hmp := measurePreserving_mul_inv μ
-  have h := Measure.le_map_apply hmp.measurable.aemeasurable
+  have h := Measure.le_map_apply (μ := μ.prod μ) hmp.measurable.aemeasurable
     {X : Matrix.orthogonalGroup (Fin n) ℝ | ¬ Determined Ω (X : Matrix (Fin n) (Fin n) ℝ)}
   rw [hmp.map_eq] at h
   refine (measure_mono fun z hz => ?_).trans h
