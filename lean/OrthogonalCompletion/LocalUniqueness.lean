@@ -121,7 +121,8 @@ theorem frame_locally_determined (C δ : ℝ) (hδ : 0 < δ) :
   refine le_trans (Nat.cast_le.2 ?_) hmain
   -- pass to the set of missing positions
   refine Finset.card_le_card_of_injOn (fun Ω => Ωᶜ) (fun Ω hΩ => ?_) fun _ _ _ _ h => compl_injective h
-  obtain ⟨h1, h2⟩ := Finset.mem_filter.1 (Finset.mem_coe.1 hΩ)
+  rw [Finset.mem_coe, Finset.mem_filter] at hΩ
+  obtain ⟨h1, h2⟩ := hΩ
   refine Finset.mem_coe.2 (Finset.mem_filter.2 ⟨Finset.mem_powersetCard.2 ⟨Finset.subset_univ _, ?_⟩, fun h => ?_⟩)
   · rw [Finset.card_compl, hcard, (Finset.mem_powersetCard.1 h1).2]
   · exact h2 (locallyDetermined_of_posDef hA Ω h)
