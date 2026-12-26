@@ -9,6 +9,7 @@ This is Theorem 3(b) of the paper ("Exact recovery") when all singular values ar
 drawn from Haar measure on the orthogonal group, and the revealed positions form a uniformly random set that is
 independent of the matrix. In the paper `X = U * Vᵀ` with independent Haar matrices `U` and `V`. Such a product is
 again a Haar matrix, by invariance. That step is not formalized.
+This file has the definitions. The theorem is in `TitleTheorem.lean`.
 -/
 
 @[expose] public section
@@ -50,17 +51,6 @@ theorem exists_haar_probability (n : ℕ) :
   refine ⟨Measure.haarMeasure ⊤, inferInstance, ⟨?_⟩⟩
   rw [← TopologicalSpace.PositiveCompacts.coe_top]
   exact Measure.haarMeasure_self
-
-/-- **A random orthogonal matrix is determined by slightly more than half of its entries.** Let `δ > 0` and
-`ε > 0`. If `n` is large enough and `m ≥ n (n - 1) / 2 + δ n ^ 2`, then a random orthogonal matrix of order `n` is,
-except with probability at most `ε`, the only orthogonal matrix that has its entries at `m` uniformly random
-positions. The number `n (n - 1) / 2` is the dimension of the orthogonal group. How large `n` must be depends only
-on `δ` and `ε`. -/
-theorem random_orthogonal_determined (δ ε : ℝ) (hδ : 0 < δ) (hε : 0 < ε) :
-    ∃ n₀ : ℕ, ∀ n m : ℕ, n₀ ≤ n → (n : ℝ) * (n - 1) / 2 + δ * (n : ℝ) ^ 2 ≤ m →
-      ∀ (μ : Measure (Matrix.orthogonalGroup (Fin n) ℝ)) [μ.IsHaarMeasure] [IsProbabilityMeasure μ],
-        ambiguityProbability μ m ≤ ε := by
-  sorry
 
 end OrthogonalCompletion
 

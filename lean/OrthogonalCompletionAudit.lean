@@ -17,3 +17,12 @@ import OrthogonalCompletion
 #print axioms OrthogonalCompletion.haar_zeros_eq_zero
 #print axioms OrthogonalCompletion.cosineMatrix_mem
 #print axioms OrthogonalCompletion.cosineMatrix_sq_le
+#print axioms OrthogonalCompletion.haar_not_good_eq_zero
+#print axioms OrthogonalCompletion.most_masks_good
+#print axioms OrthogonalCompletion.haar_null_of_expanding
+#print axioms OrthogonalCompletion.regular_local_bound
+#print axioms OrthogonalCompletion.haar_bad_alternative_eq_zero
+#print axioms OrthogonalCompletion.haar_good_alternative_eq_zero
+#print axioms OrthogonalCompletion.most_masks_linked
+#print axioms OrthogonalCompletion.haar_not_determined_eq_zero
+#print axioms OrthogonalCompletion.random_orthogonal_determined

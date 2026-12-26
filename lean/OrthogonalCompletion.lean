@@ -10,3 +10,10 @@ public import OrthogonalCompletion.PolynomialNull
 public import OrthogonalCompletion.RandomOrthogonal
 public import OrthogonalCompletion.OrthogonalGroupNull
 public import OrthogonalCompletion.CosineMatrix
+public import OrthogonalCompletion.Good
+public import OrthogonalCompletion.GoodDet
+public import OrthogonalCompletion.GoodMasks
+public import OrthogonalCompletion.Alternatives
+public import OrthogonalCompletion.Rotation
+public import OrthogonalCompletion.Positions
+public import OrthogonalCompletion.TitleTheorem
