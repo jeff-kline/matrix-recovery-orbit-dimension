@@ -67,7 +67,9 @@ theorem null_of_local_null {H P : Type*} [MeasurableSpace H] (lam : Measure H) [
     refine Set.mem_iInter.1 hx k ?_
     change (ν.restrict (b k)) ((fun t => (t, x)) ⁻¹' W) = 0
     rw [Measure.restrict_apply (measurable_prodMk_right hW)]
-    exact measure_mono_null (fun t ht => ⟨hεB (Metric.ball_subset_ball hk.le ht.2), ht.1⟩) hB0
+    have hsub : (fun t => (t, x)) ⁻¹' W ∩ b k ⊆ {t | t ∈ B ∧ a t x ∈ E} := fun t ht =>
+      ⟨hεB (Metric.ball_subset_ball hk.le ht.2), ht.1⟩
+    exact measure_mono_null hsub hB0
   have ht := tendsto_measure_iInter_atTop (μ := lam) (fun k => (hN k).nullMeasurableSet) hanti
     ⟨0, measure_ne_top _ _⟩
   rw [hnull] at ht
