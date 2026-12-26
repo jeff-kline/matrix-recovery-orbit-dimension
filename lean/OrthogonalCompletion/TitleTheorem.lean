@@ -47,6 +47,12 @@ theorem haar_not_determined_eq_zero {n : ℕ} (Ω : Finset (Fin n × Fin n)) (W 
     exact Or.inr (Set.mem_iUnion.2 ⟨(i, l), Y, hY, hag, hg, hil⟩)
   · exact Or.inl ⟨Y, hY, hag, hg⟩
 
+theorem zero_le_indicator (q : Prop) [Decidable q] : (0 : ℝ) ≤ if q then 1 else 0 := by
+  by_cases h : q
+  · rw [if_pos_eq h]
+    exact zero_le_one
+  · rw [if_neg_eq h]
+
 /-- If the matrix is almost surely determined for every set that has neither of two properties, then the probability
 of ambiguity is at most the sum of the probabilities of these properties. -/
 theorem ambiguityProbability_le {n : ℕ} (μ : Measure (Matrix.orthogonalGroup (Fin n) ℝ)) [IsProbabilityMeasure μ]
@@ -62,10 +68,10 @@ theorem ambiguityProbability_le {n : ℕ} (μ : Measure (Matrix.orthogonalGroup 
   have hone : μ.real {X | ¬ Determined Ω (X : Matrix (Fin n) (Fin n) ℝ)} ≤ 1 := measureReal_le_one
   by_cases hE : E Ω
   · rw [if_pos_eq hE]
-    exact hone.trans (le_add_of_nonneg_right (by split_ifs <;> norm_num))
+    exact hone.trans (le_add_of_nonneg_right (zero_le_indicator _))
   · by_cases hF : F Ω
     · rw [if_pos_eq hF]
-      exact hone.trans (le_add_of_nonneg_left (by split_ifs <;> norm_num))
+      exact hone.trans (le_add_of_nonneg_left (zero_le_indicator _))
     · rw [if_neg_eq hE, if_neg_eq hF, add_zero, measureReal_def, h Ω hE hF, ENNReal.toReal_zero]
 
 /-- **A random orthogonal matrix is determined by slightly more than half of its entries.** Let `δ > 0` and
