@@ -2,7 +2,7 @@ module
 
 public import OrthogonalCompletion.LocalUniqueness
 public import OrthogonalCompletion.CosineMatrix
-public import OrthogonalCompletion.Good
+public import OrthogonalCompletion.GoodDet
 
 /-!
 # Most sets of positions have a good orthogonal matrix
@@ -168,6 +168,13 @@ theorem good_frame (δ : ℝ) (hδ : 0 < δ) :
   have hmain := hB (Fin p × Fin n) (normalProj A).rank j (normalProj A) (normalProj_isSymm A)
     (normalProj_isIdempotentElem hA) rfl (by rw [card_positions]; exact hentry) (by rw [card_positions]; exact hk)
   rw [card_positions] at hmain
+  have e : (Finset.powersetCard j (Finset.univ : Finset (Fin p × Fin n))).filter (good_bad A) =
+      (Finset.powersetCard j (Finset.univ : Finset (Fin p × Fin n))).filter fun S =>
+        ¬ ((normalProj A).submatrix (Subtype.val : S → Fin p × Fin n) Subtype.val).PosDef := by
+    ext S
+    simp only [Finset.mem_filter]
+    rfl
+  rw [e]
   exact hmain
 
 theorem good_abs_mul_le {a b c : ℝ} (ha : a ^ 2 ≤ c) (hb : b ^ 2 ≤ c) : |a * b| ≤ c := by
@@ -216,7 +223,6 @@ theorem good_cosine_gram {n : ℕ} (hn : 2 ≤ n) (e : Fin (n - 2) ↪o Fin n) (
       exact mul_self_nonneg _
     rw [if_pos_eq hjl]
     rw [hjl, Matrix.one_apply_eq] at h3
-    rw [hjl] at h4 ⊢
     constructor <;> linarith [h4.1, h4.2]
   · rw [if_neg_eq hjl]
     rw [Matrix.one_apply_ne hjl] at h3
@@ -372,9 +378,10 @@ theorem most_masks_good (δ ε : ℝ) (hδ : 0 < δ) (hε : 0 < ε) :
   have t1 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ha hB0) hC
   have t2 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hb hB0) hC
   refine (add_le_add (h0.trans t1) hsum').trans ?_
-  refine le_trans (le_of_eq ?_) ((add_le_add le_rfl t2).trans (le_of_eq ?_))
-  · ring
-  · ring
+  have e : ∀ x y z w : ℝ, x * w + z * (B * y * w) = x * w + B * (z * y) * w := fun x y z w => by ring
+  rw [e]
+  refine (add_le_add le_rfl t2).trans (le_of_eq ?_)
+  ring
 
 end OrthogonalCompletion
 
