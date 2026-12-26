@@ -20,3 +20,9 @@ import SuccessivePivots
 #print axioms SuccessivePivots.sum_embedding_succ
 #print axioms SuccessivePivots.card_compl_image
 #print axioms SuccessivePivots.card_embedding_succ
+#print axioms SuccessivePivots.one_step
+#print axioms SuccessivePivots.lt_pivot
+#print axioms SuccessivePivots.resid_spec
+#print axioms SuccessivePivots.pivotsBounded_of_good
+#print axioms SuccessivePivots.le_center
+#print axioms SuccessivePivots.card_not_good_le
