@@ -230,7 +230,7 @@ theorem haar_bad_alternative_eq_zero {n : ℕ} (Ω : Finset (Fin n × Fin n))
   have := pack_compactSpace n
   have := pack_secondCountable n
   obtain ⟨K, hKdef⟩ : ∃ K : Set (Matrix.orthogonalGroup (Fin n) ℝ),
-      K = {X | ¬ Good Ω (X : Matrix (Fin n) (Fin n) ℝ)} := ⟨_, rfl⟩
+      K = {X : Matrix.orthogonalGroup (Fin n) ℝ | ¬ Good Ω X.1} := ⟨_, rfl⟩
   have hK : IsCompact K := by
     have he : K = {X : Matrix.orthogonalGroup (Fin n) ℝ | goodDet Ω X.1 = 0} := by
       rw [hKdef]
