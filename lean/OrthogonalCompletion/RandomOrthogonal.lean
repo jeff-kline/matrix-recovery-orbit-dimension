@@ -7,7 +7,8 @@ public import OrthogonalCompletion.LocalUniqueness
 
 This is Theorem 3(b) of the paper ("Exact recovery") when all singular values are equal to one. The matrix is
 drawn from Haar measure on the orthogonal group, and the revealed positions form a uniformly random set that is
-independent of the matrix.
+independent of the matrix. In the paper `X = U * Vᵀ` with independent Haar matrices `U` and `V`. Such a product is
+again a Haar matrix, by invariance. That step is not formalized.
 -/
 
 @[expose] public section
@@ -44,7 +45,7 @@ theorem isCompact_orthogonalGroup (n : ℕ) :
 /-- The orthogonal group has a Haar measure of total mass one. -/
 theorem exists_haar_probability (n : ℕ) :
     ∃ μ : Measure (Matrix.orthogonalGroup (Fin n) ℝ), μ.IsHaarMeasure ∧ IsProbabilityMeasure μ := by
-  haveI : CompactSpace (Matrix.orthogonalGroup (Fin n) ℝ) :=
+  have : CompactSpace (Matrix.orthogonalGroup (Fin n) ℝ) :=
     isCompact_iff_compactSpace.1 (isCompact_orthogonalGroup n)
   refine ⟨Measure.haarMeasure ⊤, inferInstance, ⟨?_⟩⟩
   rw [← TopologicalSpace.PositiveCompacts.coe_top]
