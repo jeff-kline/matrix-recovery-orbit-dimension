@@ -54,7 +54,7 @@ theorem card_sets_mul_factorial_le {α : Type} [Fintype α] [DecidableEq α] (k 
 /-- If the compression of `P` along an ordered choice is positive definite, so is the compression to its range. -/
 theorem posDef_range {α : Type} [DecidableEq α] {k : ℕ} (P : Matrix α α ℝ) (e : Fin k ↪ α)
     (h : (P.submatrix e e).PosDef) :
-    (P.submatrix (Subtype.val : (Finset.univ.map e : Finset α) → α) Subtype.val).PosDef := by
+    (P.submatrix (Subtype.val : ↥(Finset.univ.map e) → α) Subtype.val).PosDef := by
   have hex : ∀ s : (Finset.univ.map e : Finset α), ∃ a, e a = s.1 := fun s => by
     obtain ⟨a, _, ha⟩ := Finset.mem_map.1 s.2
     exact ⟨a, ha⟩
@@ -62,7 +62,7 @@ theorem posDef_range {α : Type} [DecidableEq α] {k : ℕ} (P : Matrix α α �
   have hinj : Function.Injective g := fun s t hst => Subtype.ext (by rw [← hg s, ← hg t, hst])
   have h2 := h.submatrix hinj
   have h3 : (P.submatrix e e).submatrix g g =
-      P.submatrix (Subtype.val : (Finset.univ.map e : Finset α) → α) Subtype.val := by
+      P.submatrix (Subtype.val : ↥(Finset.univ.map e) → α) Subtype.val := by
     ext s t
     simp only [Matrix.submatrix_apply, hg]
   rwa [h3] at h2
@@ -114,7 +114,7 @@ theorem card_not_posDef_le (C c : ℝ) (hc : 0 < c) :
   have h1 := card_sets_mul_factorial_le (α := ι) k fun S =>
     ¬ (P.submatrix (Subtype.val : S → ι) Subtype.val).PosDef
   have h2 : (Finset.univ.filter fun e : Fin k ↪ ι => ¬ (P.submatrix
-        (Subtype.val : (Finset.univ.map e : Finset ι) → ι) Subtype.val).PosDef).card ≤
+        (Subtype.val : ↥(Finset.univ.map e) → ι) Subtype.val).PosDef).card ≤
       (Finset.univ.filter fun e : Fin k ↪ Fin N =>
         ¬ SuccessivePivots.PivotsBounded (P.submatrix φ φ) c e).card := by
     refine Finset.card_le_card_of_injOn (fun e => e.trans φ.symm.toEmbedding) (fun e he => ?_) fun e _ f _ h => ?_
