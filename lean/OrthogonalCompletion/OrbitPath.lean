@@ -1,6 +1,7 @@
 module
 
 public import OrthogonalCompletion.OrbitDefs
+public import OrthogonalCompletion.RotationPath
 
 /-!
 # Smooth paths of orthogonal matrices
@@ -24,7 +25,13 @@ theorem exists_orbit_path (n : ℕ) : ∃ c : (Fin n × Fin n → ℝ) → Matri
       (LinearMap.range (tangentMap X)).map (entriesMap n) ≤
         LinearMap.range (fderiv ℝ (orbitPath c X) 0 :
           (Fin n × Fin n → ℝ) × (Fin n × Fin n → ℝ) →ₗ[ℝ] Fin n × Fin n → ℝ) := by
-  sorry
+  refine ⟨pa_c n, pa_c_continuous n, pa_c_zero n, fun X => ⟨pa_path_contDiff n X, fun p => ?_, ?_⟩⟩
+  · rw [pa_path_range]
+    refine Submodule.map_mono ?_
+    rintro _ ⟨h, rfl⟩
+    exact pa_G_fderiv_mem n X p h
+  · rw [pa_path_range]
+    exact Submodule.map_mono (pa_tangent_le n X)
 
 end OrthogonalCompletion
 
