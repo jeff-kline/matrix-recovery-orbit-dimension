@@ -1,0 +1,55 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}\usepackage{xr}
+\externaldocument{draft}
+\definecolor{ink}{RGB}{22,65,110}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\med}{\operatorname{median}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\av}[1]{\lvert #1\rvert_2}
+\newcommand{\ip}[2]{\langle #1,#2\rangle_n}
+\newcommand{\pto}{\xrightarrow{\ \mathbb P\ }}
+\newcommand{\orb}{\mathcal O_S}
+\newcommand{\Gr}{\mathcal G}
+\newcommand{\cov}{\mathcal N}
+\newcommand{\miss}{\mathcal M}
+\newcommand{\lgt}{\log_2}
+\newcommand{\one}{\mathbf 1}
+\begin{document}
+\begin{center}\bfseries Excerpt: exact recovery of a fixed matrix in polynomial time\end{center}
+\noindent Section, theorem and equation numbers are those of the full draft. References to parts that are not included are printed with their numbers there.
+\setcounter{section}{0}
+\setcounter{equation}{5}
+\setcounter{theorem}{3}
+\input{definitions}
+\setcounter{section}{4}
+\setcounter{equation}{23}
+\setcounter{theorem}{15}
+\input{iteration}
+\setcounter{section}{6}
+\setcounter{equation}{29}
+\setcounter{theorem}{24}
+\input{convex}
+\appendix
+\setcounter{section}{3}
+\setcounter{equation}{44}
+\setcounter{theorem}{41}
+\input{fixed}
+\input{references}
+\end{document}

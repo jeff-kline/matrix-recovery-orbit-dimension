@@ -1,0 +1,289 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=15pt]{geometry}
+\usepackage{amsmath,amsthm,amssymb,mathtools,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{174E62}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{ink}Completion with deterministic singular spaces}
+\fancyhead[R]{\small Research draft \quad 26 December 2026}
+\fancyfoot[C]{\small\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\sn}[1]{\lvert #1\rvert_2}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle_n}
+\newcommand{\hlim}{\xrightarrow{\mathbb P}}
+\newcommand{\scv}{\mathrm{SC}_v}
+\newcommand{\K}{\cite{K}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\Gr}{\mathcal G}
+\newtheorem*{headline}{Main theorem}
+\usepackage{booktabs}
+\newcommand{\orb}{\mathcal O}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\mc}{\mathcal N}
+\newcommand{\Lg}{\log_2}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\cE}{\mathcal E}
+\newtheorem{corollary}[theorem]{Corollary}
+\hypersetup{pdftitle={Completion with deterministic singular spaces}}
+\newcommand{\opn}[1]{\|#1\|_{\mathrm{op}}}
+\newcommand{\F}[1]{\|#1\|_F}
+\newcommand{\mx}[1]{\|#1\|_{\max}}
+\newcommand{\ave}[1]{|#1|_2}
+\newcommand{\J}{\mathcal J}
+\newcommand{\B}{\mathcal B}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\vc}{\operatorname{vec}}
+\newcommand{\rowcol}{\operatorname{rc}}
+\widowpenalty=10000\clubpenalty=10000
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\color{ink}Completion with deterministic singular spaces\par}
+\vspace{6pt}
+{\small Separate proof draft \quad 26 December 2026}
+\end{center}
+\noindent\textbf{Abstract.}
+We give a deterministic replacement for the Haar hypothesis in the completion results of \cite{MC,U}. The matrix is fixed before sampling. The decoder sees only sampled locations and values. The main observation is that the deterministic path comparison of \cite{D} extends to the algebra of bounded-variation spectral functions. This transfers the pilot and its row estimates. Spectral projections also give the sparse-vector test needed for selection. The conditions include every normalized real Hadamard matrix. This note is a proof candidate and uses the transfer and compression inputs specified below.
+
+\paragraph{Two conditions on a fixed matrix.}
+Let $X=X_n$ be a real $n\times n$ matrix of uniformly bounded operator norm. For the symmetric dilation and an interval $J\subseteq\R$, write
+\[
+ A=\begin{pmatrix}0&X\\ X^\top&0\end{pmatrix},\quad
+ \Pi_J=\mathbf1_J(A),\qquad
+ D_J=\Pi_J-\frac{\operatorname{rank}\Pi_J}{2n}I_{2n}.
+\]
+Include singletons among intervals. Use $\mx{\cdot}$ for maximum absolute entry. Our first assumption is
+\begin{equation}\tag{I}\label{I}
+                    \sup_J\mx{D_J}\le n^{-1/2+o(1)} .
+\end{equation}
+For exact recovery impose a second condition only at levels counted in the threshold. Write $\Lambda$ for the corresponding signed eigenvalues, including zero if counted. Assume a fixed $C$ satisfies
+\begin{equation}\tag{F}\label{F}
+             \max_{\lambda\in\Lambda}\ \max_i
+             \sum_{j=1}^{2n}|(D_{\{\lambda\}})_{ij}|^4\le C/n .
+\end{equation}
+Both conditions are independent of the choice of singular vectors inside tied spaces. A simpler sufficient condition for both is $\sup_J\mx{D_J}\le C'/\sqrt n$, since each row of $D_J$ has Euclidean norm at most one.
+
+\begin{theorem}[Exact recovery]\label{exact}
+Select singular levels separated from every other distinct singular value by a fixed positive distance, with positive selected levels also separated from zero. Assume \eqref{I} and \eqref{F}. Write $z$ for the zero multiplicity if selected, zero otherwise, and $m_j$ for selected positive multiplicities. Observe $m$ cells uniformly without replacement, with exact values. Set $N=n^2$, $b_n=m/N$. If
+\[
+     \liminf_n\left(b_n+\frac{z^2+\tfrac12\sum_j m_j(m_j+1)}{N}-1\right)>0 ,
+\]
+the same randomized decoder as in \cite[Theorem 1]{U} succeeds with probability tending to one. It constructs a polynomial-size implicit specification with unique designated matrix $X$ in polynomial time. It computes explicit Frobenius error $\eps\in(0,1)$ in $\operatorname{poly}(n,\log(1/\eps))$ real operations with SVD. It needs no spectrum, rank, incoherence bound or separation parameter.
+\end{theorem}
+
+\clearpage
+\begin{theorem}[Vanishing error, including equality]\label{approx}
+Under \eqref{I} alone, suppose $b_n\to b$ and for every weak limit $\nu$ of the signed empirical singular laws of $X$,
+\[
+                    b\ \ge\ 1-\sum_x\nu(\{x\})^2 .
+\]
+For exact sampled values there is one randomized polynomial-time decoder using only the sample and $n$ such that $\F{\widehat X-X}/\sqrt n\to0$ in probability. Neither isolated levels nor \eqref{F} are required.
+\end{theorem}
+
+\noindent
+All probabilities are over the mask and decoder seed for each preselected target sequence. A simultaneous guarantee for all matrices after observing the mask would be stronger. We use the real arithmetic conventions of \cite{U}. No bit complexity or practical onset is claimed. Theorem~\ref{approx} here is for clean data. The scale and tail argument for corrupted Haar data in \cite{MC} is not invoked.
+
+\section{How to check the condition}
+For a positive singular level $s$ with multiplicity $m_s$, write $P_s=U_sU_s^\top$, $Q_s=V_sV_s^\top$, $S_s=U_sV_s^\top$ in any SVD of $X$. Put $\alpha_s=m_s/n$. Direct diagonalization gives
+\begin{equation}\label{blocks}
+ D_{\{\sigma s\}}=
+  \frac12\begin{pmatrix}
+    P_s-\alpha_s I&\sigma S_s\\
+    \sigma S_s^\top& Q_s-\alpha_s I
+  \end{pmatrix},
+ \qquad
+ D_{\{0\}}=\diag(P_0-\alpha_0 I,Q_0-\alpha_0 I).
+\end{equation}
+Here $\sigma$ is either sign. The two null projections are the left and right ones. If the number of levels is bounded, checking \eqref{I} on singletons suffices by addition. Thus a particularly simple hypothesis in this case is a common $O(n^{-1/2})$ entry bound on the centered projections and the positive partial isometries. For arbitrary spectra, the interval version prevents many small errors from accumulating in a spectral sum.
+
+\paragraph{Orthogonal and Hadamard targets.}
+For $X=sO$ with $O$ orthogonal and $s>0$, the diagonal blocks in \eqref{blocks} vanish and the off-diagonal blocks are $\pm O/2$. Every $O$ with $\mx O\le C'/\sqrt n$ qualifies. With scale uniformly bounded above and away from zero the sufficient fraction for exact recovery is any fixed $b>1/2$. For $O=H/\sqrt n$ with $H$ a real Hadamard matrix, the maximum in \eqref{I} is $1/(2\sqrt n)$ and the row sum in \eqref{F} is $1/(16n)$. For known normalization, error below $1/(2\sqrt n)$ permits exact sign rounding. K2 \cite{K2} already gives recovery in this case. The extension of interest is to multiple singular levels with no spectral side information.
+
+\paragraph{A deterministic half-rank family.}
+Let $n=2r$ and take four orthogonal bases $B_1,\ldots,B_4$ of order $r$ such that each $B_i B_j^\top$ for $i\ne j$ has all entries of magnitude $1/\sqrt r$. Put
+\[
+        U=2^{-1/2}\binom{B_1}{B_2},\qquad
+        V=2^{-1/2}\binom{B_3}{B_4},\qquad X=UV^\top .
+\]
+The centered left and right projections have zero diagonal blocks, and their other blocks and all blocks of $X$ have entries of magnitude $1/(2\sqrt r)$. The null projections are complementary. Thus both conditions hold, and the sufficient fraction is $5/8$ with fixed positive slack. The four bases can be taken from the explicit Walsh construction in \cite[Appendix A]{D}. This is the same family as in that paper with all positive singular values equal. Its nuclear-norm threshold concerns a different decoder.
+
+\paragraph{Why some restriction is necessary.}
+Even orthogonal matrices include diagonal sign matrices. With independent fair signs, every unobserved diagonal sign remains fair given the data. At any fixed sampling fraction below one a linear number of signs are missing with high probability. This rules out a guarantee over all deterministic sequences, even with known spectrum, by averaging.
+
+Even a bound on $\mx X$ alone fails. Take $n=2r$ on orders with a normalized Hadamard matrix $O_r$. The block diagonal matrix
+\[
+                    X=O_r\oplus (u e_1^\top),\qquad
+             u_i\in\{-1/\sqrt r,1/\sqrt r\}
+\]
+has maximum entry $\sqrt{2/n}$ and rank $r+1$, with all positive singular values one. Its second block still hides independent signs. Missing a fixed fraction leaves order-one squared Frobenius uncertainty there, precluding exact recovery. Its right projection violates \eqref{I}. The example concerns exact recovery since that block alone has vanishing normalized energy.
+
+\section{A deterministic comparison for the pilot}\label{path}
+The proof uses the marked path argument from \cite[Path estimates]{D}. We give the extension because $X$ can have unboundedly many distinct singular values and the two null frames need not be paired.
+
+\begin{lemma}[Fixed computations]\label{compare}
+Assume \eqref{I}. Starting with $X$ and $X^\top$, perform a fixed number of compatible matrix products, transposes, bounded fixed linear combinations and entrywise masks from a common independent Bernoulli array of fixed rate in $(0,1)$. A mask acts on a cross-type matrix, with the transposed array in reverse orientation. Permit also bounded-variation spectral factors as specified below.
+\begin{enumerate}
+\item The expectation of each normalized trace of a compatible product differs by $o(1)$ from its expectation for independent Haar frames with the same singular list.
+\item For any resulting cross-type matrix $Y$, write $\ave{Y}^2=\F Y^2/n$. With probability tending to one, $\mx Y\le n^{-1/2+o(1)}$ and all squared row and column lengths equal $\E\ave Y^2+o(1)$ uniformly.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We begin by specifying the factor algebra.
+Use two types, left and right. On a same-type space allow matrices with scalar coefficient $f(s)$ on each singular block in those coordinates, including the corresponding null space. Across types allow $\sum_{s>0} f(s)S_s$ or its transpose, with coefficient zero at zero. The coefficients may depend on $n$, but both sup norm and total variation along the ordered distinct levels, with zero included, must be bounded independently of $n$. The class contains the identities, the signal, individual block projections and partial isometries. Products of compatible factors stay in the class, since coefficients multiply pointwise and a cross factor kills the null space. Operator norms are bounded.
+
+Set $\delta=n^{-1/2+o(1)}\ge n^{-1/2}$ large enough for \eqref{I}. For each same-type factor subtract its normalized trace times the identity. All entries of the resulting matrix and of every cross factor are $O(\delta)$. Indeed, by \eqref{blocks} a sum over consecutive positive levels is a block of twice a centered interval projection. The null contribution is separate. Summation by parts costs at most a constant times the sup norm plus total variation. This argument works for any bounded number of products, with no dependence on the number of distinct levels. Allow also an additive operator norm error $O(\delta)$ in a factor. Bounded products preserve this convention, and the diagonal matrix of a same-type factor is its algebra part's normalized trace times the identity up to such an error.
+
+\paragraph{Rooted reduction.}
+Expand a diagonal entry of a same-type expression into finitely many cycles of factors with a fixed starting label, the root. Every mask multiplication marks two positions of opposite type. Partition the vertices by exact equality of labels within each type, leaving all other labels of that type distinct. On each partition the expected mask weight is a fixed scalar determined by repeated cells and the rate. Freeze this scalar before reducing the deterministic sum.
+
+Remove adjacent equal labels by absorbing the diagonal into the next factor. On a single-edge rooted loop use the diagonal rule directly. Sum any nonroot class that occurs just once by multiplying its adjacent factors and subtracting the terms in which the label equals one of the other classes of the same type. The latter operation imposes one equality at a time because those classes are distinct. The product shortens the cycle and each correction reduces the class count. Never sum out the root.
+
+If these reductions stop with more than the terminal diagonal, write $v$ for the number of classes and $l$ for the number of edges. Every nonroot class occurs at least twice. All evaluated factors are cross-type or off-diagonal. Hence $l\ge2v-1$ and the absolute sum is at most
+\[
+            n^{v-1}(C\delta)^l\le n^{-1/2+o(1)}.
+\]
+There are only boundedly many reductions. The only leading scalars are products and linear combinations of normalized traces of the canonical coefficient products. In particular they are independent of the root label. The $O(\delta)$ operator errors remain inside the products until the terminal bounds are taken. Empty identities can be evaluated directly.
+
+For the Haar comparison, every interval projection satisfies \eqref{I} at scale $C_D\sqrt{\log n/n}$ except on a set of probability $O(n^{-D})$ for any fixed $D$. Indeed there are $O(n^2)$ intervals up to their action, their mean projections are scalar by equal left and right trace and Haar symmetry, and their entries are uniformly Lipschitz in the two frames. Apply \cite[Theorem 5.17]{Meckes} on the components and a union bound. Polynomial worst-case bounds absorb the exceptional event. The canonical coefficient traces are identical, so averaging the rooted computation proves the first assertion.
+
+\paragraph{Fluctuations.}
+For the variance of a squared row length, expand two cycles of $YY^\top$ with the same fixed root. The covariance of their mask weights is zero unless they share an actual marked cell. Thus they share at least two distinct classes, one of each type. During the reductions these two shared classes persist in each cycle. A singleton is summed only if it is private and shortening consecutive equal positions leaves at least one visit. In particular no cycle can become a single loop. At termination the root occurs at least twice across the two cycles and $l\ge2v$. The absolute bound $n^{v-1}(C\delta)^l$ is now $n^{-1+o(1)}$. For $\E Y_{ij}^2$ concatenate the two paths in opposite directions and keep both prescribed classes unsummed. They have opposite types and $l\ge2(v-2)+2$, giving $n^{v-2}(C\delta)^l\le n^{-1+o(1)}$. The same calculations apply to columns.
+
+For a fixed-degree polynomial of the independent bits, its $L^{2r}$ norm is bounded by a constant times its $L^2$ norm for every fixed $r$. For completeness, a centered standardized bit $\xi$ satisfies $\|a+b\xi\|_{2r}^2\le a^2+C_r b^2$ by expansion at infinity and compactness after scaling. Apply this in the last bit, use the triangle inequality in $L^r$, and induct on the number of bits, with degree decreasing on the coefficient of the last bit. Markov's inequality and a union bound therefore give the entry and centered squared-length bounds at $n^{-1/2+\kappa}$ for every fixed $\kappa>0$. The rooted expectation was uniform up to $o(1)$ and its average is $\E\ave Y^2$. This proves the lemma.
+\end{proof}
+
+\section{Exact recovery}\label{proof}
+We use the decoder and the deterministic portions of \cite{U}. We detail all replacements for the random-frame arguments. In particular no random rotation of the observed matrix is performed.
+
+\paragraph{Candidate and pilot.}
+Pass to a subsequence with limiting sampling fraction $b$, weakly convergent signed empirical law, fixed selected block count and convergent selected levels and proportions. Discard selected blocks with vanishing proportion. Write $q_n=(z^2+\tfrac12\sum_j m_j(m_j+1))/N$ for the retained blocks and $q=\lim q_n$. Thus $b+q>1$. Let $e$ indicate a retained zero block. For each retained positive level let $h_j$ count singular values above it. Pass further for convergence of $h_j/n$. Choose rational cut fractions $u_j$ with
+\[
+             \theta_j=(\lfloor nu_j\rfloor-h_j)/m_j\in[1/3,2/3]
+\]
+eventually, and a fixed dyadic pilot rate $\beta<b$ with $p=1-\beta<q$.
+
+The list in \cite[Section 3]{U} includes the convex penalty
+\[
+ f(Y)=e\|Y\|_*+\sum_j\sum_{i\le\lfloor nu_j\rfloor}\sigma_i(Y)
+\]
+with decreasing singular values. Its subgradient center at $X$ is
+\[
+       C_X=e\sum_{s>0} S_s+
+              \sum_j\left(\sum_{s>s_j}S_s+\theta_j S_{s_j}\right).
+\]
+This cross factor has uniformly bounded variation, including a possible jump at zero. Let $\B$ keep the full retained zero block and the symmetric parts of retained positive diagonal blocks in singular coordinates, and let
+\[
+              \B_0 H=\B H-\sum_j S_{s_j}
+                      \langle S_{s_j},H\rangle_F/m_j .
+\]
+Then $C_X+H\in\partial f(X)$ for $\B_0 H=H$, $\opn H\le1/4$. This is \cite[Lemma 6]{U}, by convex combinations of projections inside each cut block. The calculation uses only the SVD.
+
+For any fixed $\eta>0$, the argument of \cite[Section 4]{U} gives a fixed rational polynomial pilot $T$ whose limiting Haar mean normalized squared error against $C_X$ is smaller than $\eta^2/4$ (a limit superior suffices). To recall the input, the squared atom masses of the signed limiting law sum to at least $q>p$. Thus the scalar projection and fixed-program transfer in \cite[Lemmas 2--5]{MC} give arbitrarily small fixed variance at a finite horizon. Separation permits approximating the center by an odd polynomial on the singular list, since transitions can be placed in the gaps. Perturbing the program to rational coefficients preserves the strict error margin. The Haar estimate holds in mean by bounded higher normalized trace moments for fixed programs, or the truncation argument of \cite[Section 4]{U}.
+
+Apply Lemma~\ref{compare} to $Y=C_X-T$, with the same fixed coefficients and target list. Uniformly over rows and columns, with probability tending to one,
+\[
+          \rowcol(C_X-T)\le\eta,\qquad \mx{C_X-T}\le n^{-1/2+o(1)},
+\]
+where $\rowcol$ is the largest Euclidean row or column length. These are the pilot estimates needed by the certificate. The list enumeration, norm caps and subsequence argument of \cite{U} are unchanged. The witness is fixed on the extracted subsequence and is not supplied to the algorithm.
+
+\paragraph{Compression.}
+Choose small fixed dyadic $d>0$ with $p+2d<q$ and $1-p(1-d)^3<b$ as in \cite[Section 5]{U}. If $I$ is the pilot erasure set, write $R_I$ for restriction to it. We need a fixed $g>0$ with
+\begin{equation}\label{gain}
+                    R_I\B_0R_I^\top\succeq g\,\mathrm{Id}
+\end{equation}
+with high probability. The earlier choice of an arbitrary smaller subspace followed by Haar rotation cannot simply be assumed for a deterministic target.
+
+For $q<1$, use the entire deterministic projection. With $P_0,Q_0$ set to zero when unselected,
+\[
+ \B H=P_0 H Q_0+
+       \frac12\sum_j\left(P_{s_j}H Q_{s_j}+S_{s_j} H^\top S_{s_j}\right).
+\]
+Expanding the centered factors in \eqref{blocks} shows that $\B_0$ differs entrywise from its rank fraction times the identity by at most $n^{-1/2+o(1)}$. Indeed the scalar term is $(z^2+\tfrac12\sum_j m_j^2)/N$, within $O(1/n)$ of the rank fraction, and the removed trace maps have entries at most $n^{-2+o(1)}$. Enlarge $I$ along a uniform order to size $\lfloor(p+d)N\rfloor$, possible with high probability. Blanchi's Theorem 1.1 \cite{Bl} gives no zero eigenvalues and limiting lower edge
+\[
+              \left(\sqrt{q(1-p-d)}-\sqrt{(p+d)(1-q)}\right)^2>0 .
+\]
+Interlacing proves \eqref{gain}.
+
+If $q=1$, necessarily $z/n\to1$, since for $x=z/n$ the limiting bound is $x^2+(1-x)^2/2$. Choose $p+d<u<1$ and a subprojection $P'\le P_0$ of rank $\lfloor un\rfloor$ with $\mx{P'-(\lfloor un\rfloor/n)I_n}\le n^{-1/2+o(1)}$. To see existence choose a uniform subspace inside the $z$-dimensional null space. Its mean projection is $(\lfloor un\rfloor/z)P_0$ and all entries deviate by $O(\sqrt{\log n/n})$ with high probability by Haar concentration in dimension $z$. Fix one such subspace before sampling. Apply the preceding compression argument to $H\mapsto P'HQ_0$, of limiting rank fraction $u$ and range contained in that of $\B_0$. This proves \eqref{gain} also at the endpoint.
+
+\paragraph{Spreading and repair.}
+For clarity we verify the role of \eqref{F}. Define $\J=\B/q_n-\mathrm{Id}$ and $J_0=\B_0/q_n-\mathrm{Id}$. In the expansion of $\J$, each term has the form $LHR^\top$ or $LH^\top R^\top$ up to a bounded coefficient, with at least one centered projection or partial isometry among its two factors. The residual scalar multiple $O(1/n)$ of the identity can use $I_n/n$ as one factor. The number of terms is bounded, all factors have operator norm at most one and the nonidentity factors have every row and column fourth-power sum $O(1/n)$ by \eqref{blocks} and \eqref{F}.
+
+Let $W$ denote the entrywise square of $\J$ in cell coordinates. By Cauchy--Schwarz this is dominated entrywise by a bounded sum of the corresponding maps with factors squared entrywise. These squared factors are substochastic, with row and column Euclidean lengths $O(n^{-1/2})$ for the nonidentity ones. For any nonnegative array $H$ with row and column sums at most $a$,
+\begin{equation}\label{spread}
+                             \mx{W^2 H}=O(a/n).
+\end{equation}
+Indeed a two-step composition contains two nonidentity factors. On different sides use $\opn H\le a$ between the two length bounds. On the same side their product has entries $O(1/n)$ and one uses a row or column sum of $H$. Transposes only exchange the sides. This reproduces the deterministic part of \cite[Lemma 2]{S}.
+
+The entrywise square of the removed trace-map sum divided by $q_n$ has maximum entry $n^{-4+o(1)}$. As in \cite[Section 5]{U}, \eqref{spread} persists for the entrywise square $W_0$ of $J_0$, since each new term in the domination of $W_0^2H$ costs at most $n^{-4+o(1)}na$ times a bounded row or column sum. Both induced norms of $J_0$, for Frobenius and operator norms, are bounded by the same expansion and $\|S_{s_j}\|_*=m_j$. Also $\mx{J_0}\le n^{-1/2+o(1)}$.
+
+We now use the three fresh retention rounds of \cite[Section 4]{S} in the trace-free form of \cite[Section 5]{U}. We check the slightly changed exponents. For $r_0$ the pilot-erasure part of $C_X-T$, the row and column lengths are at most $\eta$. At cell $i$ the conditional coefficient matrix
+\[
+             \diag((J_0)_{i,\cdot}) J_0 \diag(\vc r_0)
+\]
+has squared Frobenius norm $O(\eta^2/n)$ by \eqref{spread}, and operator norm at most $n^{-1+o(1)}$ by the two maximum-entry bounds. Consequently the Gaussian concentration tail at a fixed multiple of $\eta/\sqrt n$ beyond its mean is $\exp(-n^{1-o(1)})$ or smaller. The coordinate union bounds after each of the first two rounds multiply the previous maximum by at most $O(\sqrt{\log n})$ with high probability. Thus both residual maxima remain $n^{-1/2+o(1)}$. All vectorized covariance norms required to be polynomially small in the Gaussian series estimate of \cite{S,BB} remain so. The variance bounds use only the fixed induced norms, \eqref{spread} and \eqref{gain}.
+
+It follows that the total correction has operator norm $O(\eta)$ and lies in the range of $\B_0$, cancelling $C_X-T$ on every cell still missing from training. The constants are independent of the fixed pilot once the row bound has been imposed. Choose $\eta$ small enough for norm below $1/8$. The sampling coupling, sharp minimum with the small quadratic regularizer and construction of a training-only list containing $X$ in \cite[Sections 3--5]{U} now apply. These steps condition on the target.
+
+\paragraph{Selection.}
+The last use of Haar randomness in \cite{U} supplies its sparse-vector bound. Set $t=\lceil\log_2 n\rceil$, $M=\lceil n/t\rceil$, $K=t^3$. For an interval projection of rank $r\ge M-4K$ and any vector $v$ supported on at most $2K$ coordinates,
+\[
+    \|\Pi_Jv\|_2^2\ge
+       \left(\frac r{2n}-2K\mx{D_J}\right)\|v\|_2^2
+       \ge t^{-2}\|v\|_2^2
+\]
+eventually by \eqref{I}. At least one selected level has macroscopic multiplicity and a fixed gap. These are exactly the deterministic inputs of \cite[Lemma 5]{U}. Its withheld-cell test and comparison of eigenvalue counts therefore select $X$ at zero tolerance and give the required accuracy at all positive tolerances. Section 6 of that note gives both computational conclusions of Theorem~\ref{exact}.
+
+\section{Clean recovery at the boundary}
+We prove Theorem~\ref{approx} separately to avoid any assumption on Gaussian entry tails. For $b=0$ every limit law must be a single atom at zero by symmetry. Boundedness implies $\ave X\to0$. In the algorithm below return zero whenever $m\le h=\lceil N/\lceil\log_2 n\rceil\rceil$ for $n\ge 4$. If $b=0$ and $m>h$, the validation argument below applies with the zero prediction available on untrained entries.
+
+For $m>h$ hold out $h$ uniform observations. Use the remaining training sample to run the first $n$ binary descriptions of fixed rational odd polynomial pilots as in \cite[Section 3]{U}, using dyadic Bernoulli rates, aborting a candidate on pilot count overflow. Include the zero prediction. For each candidate overwrite the training entries with their observed values and clip all other entries to $[-n^{-1/3},n^{-1/3}]$ (a dyadic bound between $n^{-1/3}$ and $2n^{-1/3}$ suffices). Since $\mx X\le n^{-1/2+o(1)}$ by summation by parts, these operations can only improve prediction error eventually. Use uniform random ordering as in \cite{U}. All computations have polynomial cost.
+
+Let $M'$ be the number of cells outside training. For each completed prediction $Y$, estimate its normalized squared error by
+\[
+             \frac{M'}{n h}\sum_{(i,j)\ {\rm held\ out}}(Y_{ij}-X_{ij})^2 .
+\]
+Conditional on training and prediction randomness this is unbiased. The variance is at most $O((M'/n)^2 n^{-4/3}/h)=O(n^{-4/3}\log n)$ by sampling without replacement. A union bound over the list gives uniform $o_{\PP}(1)$ accuracy. Return a minimizer of this score.
+
+For $b>0$ pass to any convergent spectral subsequence. The fixed-witness argument of \cite[Theorem 8]{MC} before any clipping gives, for each target error, a fixed dyadic $\beta<b$ and a fixed rational program of arbitrarily small limiting Haar mean squared error. More explicitly, if $0<b<1$ and the limiting second moment is positive, on any compact variance interval bounded away from zero the finite polynomial projection fractions increase to a value strictly above $1-b$ by \cite[Lemmas 2 and 3]{MC}. Continuity and compactness give a single degree and positive uniform slack there. Choose $\beta$ sufficiently close to $b$ from below to retain contraction down to the chosen error. Use \cite[Lemmas 4 and 5]{MC} and rational perturbation as in Section~\ref{proof}. For $b=1$ the initial pilot alone has arbitrarily small error as $\beta$ increases to one. For vanishing second moment the zero prediction suffices.
+
+Lemma~\ref{compare} transfers the fixed witness to the deterministic target, including concentration of its normalized squared error by averaging the row estimates. Every fixed witness eventually fits in the list and its count fits training with high probability. The held-out score therefore proves the claim on every such subsequence, hence on the original sequence.
+
+\section{Sharpness over a deterministic class}
+For fixed singular lists with signed laws converging to $\nu$, suppose $b<1-\sum_x\nu(\{x\})^2$. Then for every sequence of measurable decoders, even supplied with the singular list, there is a deterministic sequence of orientations satisfying \eqref{I} for which the probability of normalized error below a fixed positive constant tends to zero. One may additionally impose \eqref{F} on any uniformly bounded number of selected levels. This claim concerns the class defined by \eqref{I} and \eqref{F}, which permits logarithmic factors in the entry bound.
+
+Indeed draw independent Haar frames only to choose the difficult examples. The proof of Lemma~\ref{compare} shows the interval bound holds with probability tending to one at scale $C_1\sqrt{\log n/n}$. For any bounded number of selected levels, \eqref{F} holds simultaneously with probability tending to one by the fourth-power estimate in \cite[Lemma 2]{S}. To see the latter directly, each partial isometry row has rotation-invariant direction, as does the off-diagonal part of each projection row conditional on its length. The lengths are at most one. For a unit sphere vector in dimension $n$ or $n-1$, the sum of fourth powers exceeds $8/n$ with probability $O(n^{-2})$, by taking fourth centered moments of the empirical second and fourth powers of independent standard normals before normalization. A union bound covers all rows and columns. The centered projection diagonals contribute $O((\log n)^2/n^2)$ each by the interval bound. Apply \eqref{blocks}.
+
+By the converse in \cite{MC}, the average success probability over these orientations tends to zero for a sufficiently small fixed tolerance. Conditioning on the good event preserves that conclusion. Choose a deterministic orientation for each $n$ with success probability no larger than the conditional mean. The sequence is chosen before the mask and seed.
+
+In particular, for a fixed finite set of distinct levels with limiting fractions $a_j$ and zero fraction $a_0$, the leading transition over this class is
+\[
+                        1-a_0^2-\tfrac12\sum_{j>0}a_j^2 .
+\]
+Exact recovery has the upper guarantee with fixed positive slack. Clean vanishing error includes equality. No lower bound for each fixed target or for the discrete Hadamard family follows. A decoder could always output a particular preassigned matrix.
+
+\paragraph{Finite controls.}
+The accompanying \texttt{check-fixed.rb} uses exact rational arithmetic. It verifies the single-level bounds at order 16, all six nonempty interval choices on the three signed levels of the order-32 half-rank example, and a pair of matrices from the obstruction that have equal singular lists and differ at just one cell. These checks concern the examples. They do not test the probabilistic estimates or run the decoder.
+
+\small\raggedright
+\begin{thebibliography}{99}
+\bibitem{D} J.~Kline, \emph{The sharp threshold for nuclear-norm completion of strongly incoherent matrices}, v1.0.0, \href{https://doi.org/10.5281/zenodo.25633180}{Zenodo 25633180}, \href{https://hexagonmath.org/abs/2612.07928}{Hexagon 2612.07928}. The path estimates and the Walsh construction are the inputs here.
+\bibitem{K2} \emph{Polynomial-time recovery below half erasures}, K2 working proof, 17 December 2026, Sections 2--3, with the one-transform extension of 21 December, unpublished.
+\bibitem{U} \emph{Exact completion without spectral information}, 26 December 2026, companion proof draft, \texttt{unknown-spectrum/blind.pdf}. Lemma 5 handles selection and Lemma 6 the supporting functional.
+\bibitem{Meckes} E.~S. Meckes, \emph{The Random Matrix Theory of the Classical Compact Groups}, Cambridge University Press, 2019, Theorem 5.17 in the \href{https://case.edu/artsci/math/mwmeckes/elizabeth/Haar_book.pdf}{author's copy}.
+\bibitem{Bl} L.~Blanchi, \emph{Logarithmic incoherence bounds for MANOVA edges and random paving}, \href{https://hexagonmath.org/abs/2612.06537v1}{Hexagon 2612.06537v1}, Theorem 1.1.
+\bibitem{BB} A.~S. Bandeira, M.~T. Boedihardjo and R.~van Handel, \emph{Matrix concentration inequalities and free probability}, Invent. Math. 234 (2023), 419--487, \href{https://arxiv.org/abs/2108.06312v2}{arXiv:2108.06312v2}, Corollary 2.2 and Lemma 2.5.
+\bibitem{S} \emph{Efficient exact completion at separated singular levels}, 26 December 2026, frozen companion draft, \texttt{separated-levels/levels.pdf}, Sections 2--5 and the dimension argument in Section 6.
+\bibitem{MC} \emph{Matrix recovery at the free entropy dimension}, 26 December 2026, companion draft, Sections 2--4, particularly the fixed-program transfer in Lemma 5.
+\end{thebibliography}
+\end{document}

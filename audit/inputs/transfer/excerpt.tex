@@ -1,0 +1,46 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}\usepackage{xr}
+\externaldocument{draft}
+\definecolor{ink}{RGB}{22,65,110}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\med}{\operatorname{median}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\av}[1]{\lvert #1\rvert_2}
+\newcommand{\ip}[2]{\langle #1,#2\rangle_n}
+\newcommand{\pto}{\xrightarrow{\ \mathbb P\ }}
+\newcommand{\orb}{\mathcal O_S}
+\newcommand{\Gr}{\mathcal G}
+\newcommand{\cov}{\mathcal N}
+\newcommand{\miss}{\mathcal M}
+\newcommand{\lgt}{\log_2}
+\newcommand{\one}{\mathbf 1}
+\begin{document}
+\begin{center}\bfseries Excerpt: an iteration that reuses one random sample\end{center}
+\noindent Section, theorem and equation numbers are those of the full draft. References to parts that are not included are printed with their numbers there.
+\setcounter{section}{4}
+\setcounter{equation}{22}
+\setcounter{theorem}{15}
+\input{iteration}
+\appendix
+\setcounter{section}{2}
+\setcounter{theorem}{37}
+\input{traces}
+\input{references}
+\end{document}

@@ -1,0 +1,93 @@
+\section{One sample acts like fresh noise}\label{app:traces}
+
+This appendix proves Lemma~\ref{transfer}. The proof expands traces of the iterates into sums over paths of matrix entries, keeps the terms that survive as $n\to\infty$, and finds that they obey the rules for independent Gaussian matrices as long as the condition \eqref{orth} holds. We use the index estimates of Kline \cite[Lemma 2.2]{MC} for bounded deterministic matrices. Lemmas~\ref{ruleI}--\ref{ruleIII} below extend \cite[Lemmas 2.6--2.8]{MC}, which treat a single deterministic matrix.
+
+Put $p_0=1-\beta$ and $\omega=\sqrt{p_0/\beta}$, and let $\xi$ be the entrywise multiplier $(I-P_\Gamma-p_0I)/\sqrt{p_0\beta}$, whose entries are independent with mean zero and variance one. Then $P_\Gamma/\beta=I-\omega\xi$. In this appendix $\mathsf D$ and $\mathsf E$ denote bounded deterministic matrices in canonical coordinates. They are the edges of the paths.
+
+\subsection{Traces of a fixed program have limits}
+
+\begin{lemma}\label{moments}
+For a fixed program and a fixed rate $\beta$, each normalized trace of a compatible product built from $X$, its transpose and the operations in \eqref{update} has a deterministic limit in probability. The limit is a polynomial in finitely many even moments of $\nu$ and in the coefficients of the polynomials $f_i$.
+\end{lemma}
+\begin{proof}
+Expand linear combinations, powers and masks into sums over indices. A mask applied to a product contributes a random bit that depends on the two endpoints of the corresponding part of the path. So every term is a closed cycle of edges $O_i \mathsf{D}_e O_j^\top$ in the two independent Haar bases, with a finite list of marks. Here the $\mathsf{D}_e$ are bounded diagonal matrices. Group the terms according to which vertices of the same type coincide. Within a group the expectation of the mask weight is known: each distinct bit that is required contributes one factor of its probability, and incompatible requirements give zero.
+
+By the index rules \cite[Lemma 2.2]{MC}, only noncrossing partitions contribute at leading order. Their coefficients can be computed as follows. First impose only the equalities that the partition requires, and cut the cycle at the repeated vertices. The result is a tree of cycles, which can be evaluated from the leaves by replacing the diagonal of each Haar-conjugated deterministic product by its normalized trace. Then subtract the contributions of stricter noncrossing identifications, in descending order of coarseness, so that only exact equalities remain. In the end only sums and products of traces of deterministic words occur. Each closed word has even length and contributes an even singular moment. For two copies of the trace, the partitions that join the two cycles vanish in the limit, and each remaining term factors, including its mask weights. This gives convergence in probability. The argument allows the same bit to be used several times along a path, and it does not replace the bits by Gaussian variables.
+\end{proof}
+
+\subsection{A finite model}
+
+We first suppose that $X$ has finitely many distinct singular values, each at a fixed level with a positive limiting proportion. If zero is not among them, the block of zeros below is omitted. If $X=0$, all iterates vanish and there is nothing to prove. Indices of rows and columns of $X$ are transformed by two independent Haar matrices $O_L$ and $O_R$, and we call the corresponding vertices of a path type $L$ and type $R$. A deterministic edge from type $i$ to type $j$ has the form $O_i\mathsf{D}O_j^\top$ with $\mathsf{D}$ diagonal and constant on blocks. For edges between vertices of the same type, take as a basis the identity and an orthonormal basis of the centered matrices, with inner product $n^{-1}\tr(\mathsf{D}^\top \mathsf{E})$. For edges between different types, take the indicators of the blocks with positive singular value, divided by the square roots of their proportions, and use the transposes for the reverse direction. These spaces are closed under products of compatible edges. If the basis is computed at each $n$ from the actual proportions, by the Gram--Schmidt procedure applied to a fixed list that begins with the identity, then the norms of the edges are bounded and the coefficients of all products converge, because every proportion stays positive. The matrix $X$ belongs to this algebra.
+
+The iteration multiplies matrices and applies the mask $\xi$ to the results. To keep track of this we use words. The empty word stands for the identity on one type. A \emph{reduced word} is a sequence of compatible basis edges, other than the identity, and of letters, in which no two edges are adjacent. A \emph{letter} $[w]$ stands for the mask applied to a word $w$ that leads from one type to the other and is not itself a single letter. Letters are defined recursively, starting from words that are a single edge, and a word that consists of one letter is called \emph{bare}. Transposition reverses a word, transposes its edges and reverses the words inside its letters, so each letter has an adjoint.
+
+Expanding all letters turns a word into a path of deterministic edges, with a \emph{mark} that joins the endpoints of each enclosed word. The matrix $T_w$ is the sum over such paths in which all vertices of the same type, including the endpoints, are distinct. Each path contributes the product of the entries of its edges and one entry of $\xi$ for each mark. Two marks are nested or have disjoint interiors, and no two span the same interval, because the mask is never applied to a single letter. Since the vertices are distinct, the marks of a path use different entries of $\xi$. The empty word is represented by the identity. Leaving out the diagonal of a centered edge between vertices of the same type changes it by $o_{\PP}(1)$ in operator norm, by concentration of Haar measure.
+
+Three lemmas describe the algebra of the matrices $T_w$. In their proofs we expand a normalized trace over all coincidences among the vertices, and we call a partition \emph{leading} if its contribution is not forced to vanish by the index estimates or by the centering of a mask entry.
+
+\begin{lemma}[Orthogonality]\label{ruleI}
+For compatible words $u,w$,
+\[
+ \ip{T_u}{T_w}\pto \one_{u=w}.
+\]
+Suppose that a word has two adjacent edges $\mathsf{D},\mathsf{E}$ at one place and is otherwise reduced. Then its sum over paths with distinct vertices changes by $o_{\PP}(1)$ in $\av\cdot$ if the two edges are replaced by the single edge $(\mathsf{DE})^\circ$, expanded linearly in the basis. Here $(\mathsf{DE})^\circ$ is the product $\mathsf{DE}$, minus its normalized trace times the identity if its two end types agree.
+\end{lemma}
+\begin{proof}
+Write the pairing as a trace and orient the two paths in parallel. Since the entries of $\xi$ are centered, each mark needs a partner, which must lie on the other path because the marks of one path use different entries. The common vertices occur in the same order along the two paths, since any inversion would be a crossing. Take the endpoints of the paths and of all marks as anchors. Then the marks on the two paths span the same intervals, with the same nesting. In a reduced word every vertex between two consecutive edges is the endpoint of a mark, since otherwise the two edges would have been adjacent at the level where they first meet. Hence there is one edge between consecutive anchors, and the marks determine the letters of the word, by removing outermost intervals recursively.
+
+Cutting at the common anchors factors the leading term into the pairings of corresponding edges. For two centered edges between vertices of the same type, the missing diagonal contributes $o(1)$. For edges between different types there is no missing diagonal. The result is a product of Kronecker deltas, one for each edge, and it is one exactly when the two words have the same edges and the same marks. The empty word has zero pairing with every other word because the endpoints of a path are distinct. Two copies of the trace have vanishing covariance, because partitions that join them are negligible.
+
+Now suppose that there are two adjacent edges at one place, and so a vertex between two consecutive anchors. Because partitions are noncrossing, this vertex can coincide only with a vertex of the other path between the same two anchors, and vertices of one path are distinct. So the sum over the admissible coincidences between these anchors is the inner product of the two deterministic paths there. For a path of two edges, the requirement that the middle vertex be distinct removes terms that contain the diagonal of a centered edge, and these have vanishing operator norm because the other edge is bounded. If the endpoints have the same type, the requirement that they be distinct removes the diagonal of the product, which differs from its normalized trace times the identity by $o_{\PP}(1)$ in operator norm, again by concentration. Applying this to the three terms of the squared norm of the error proves the second claim, also when the two edges lie inside a letter.
+\end{proof}
+
+\begin{lemma}[Multiplication and the mask]\label{ruleII}
+Write $\simeq$ for equality of the corresponding matrices up to $o_{\PP}(1)$ in $\av{\cdot}$. Multiplying a word on the left by an edge $\mathsf{D}$, other than the identity, adds $\mathsf{D}$ in front of it, unless the word starts with an edge $\mathsf{E}$, in which case
+\[
+ \mathsf{D}\,(\mathsf{E}w')\simeq \tau(\mathsf{DE})w'+(\mathsf{DE})^\circ w' .
+\]
+Here $\tau$ is the normalized trace if the two end types agree and zero otherwise, and linear combinations are expanded linearly. For a letter $y$,
+\[
+ T_y T_w \simeq T_{yw}+\one_{w=y^\top w'}T_{w'} ,
+\]
+where the second term is omitted if $w$ does not start with $y^\top$. Multiplication on the right follows by transposition. For every word $w$ between different types that is not bare,
+\[
+ \xi T_w=T_{[w]},\qquad
+ \xi T_{[w]}=T_w+\frac{1-2p_0}{\sqrt{p_0(1-p_0)}}T_{[w]} .
+\]
+In the last two identities $\xi$ acts entrywise.
+\end{lemma}
+\begin{proof}
+Let the first factor $F$ be an edge or a letter, and multiply it by $T_w$ with $w$ nonempty. The product is a sum over pairs of paths that meet at a common vertex, which we call the seam. The pairs that share no other vertex give the concatenated word, with Lemma~\ref{ruleI} used if two edges meet at the seam. Group the other pairs according to which further vertices coincide. There are finitely many groups, and we find the limit of the squared norm of each with the index rules.
+
+The squared norm is a trace with two halves. On one half, the shared vertices of a leading partition occur in opposite orders on the two sides of the seam, because partitions are noncrossing. Let $x$ be the shared vertex farthest from the seam along the first factor. Between $x$ and its copy on $w$ the path makes a return. The vertices inside the return cannot coincide with vertices outside it, by noncrossing, and none of them equals $x$, because the vertices of each factor are distinct. Suppose that a mark led from strictly inside the return to strictly outside. It could not be paired on the other half, where its inner endpoint does not occur. A partner on this half would belong to the other factor and would give a shared vertex farther out than $x$. Its outer endpoint cannot be $x$ either, because its own factor already contains $x$. So there is no such mark. Every mark within the return has an endpoint strictly inside, since its two endpoints have different types, and so it is paired with a mark of the other factor within the return.
+
+If $F$ is a letter, its outer mark ends at the seam. Its other endpoint must then be $x$, and the mark of $w$ that is paired with it spans the whole part of $w$ inside the return. A larger mark of $w$ would either cross the boundary of the return or span the same interval again. So this part of $w$ is exactly its first letter, and the anchor argument of Lemma~\ref{ruleI} shows that the inner marks agree in reverse order. If $F$ is an edge, there is no mark inside the return, and the part of $w$ inside it is one edge. These are the only overlaps that survive.
+
+Let $J$ be the sum over the pairs of paths with such an overlap, and let $w'$ be the rest of $w$. Cutting off the return at $x$ gives
+\[
+ \E\ip{J}{T_{w'}}\longrightarrow \gamma,\qquad
+ \E\av{J}^2\longrightarrow \gamma^2 .
+\]
+Indeed the marks in a return are paired with each other with weight one, and each pair of corresponding edges contributes its pairing. The product $\gamma$ of these factors is the limit of $\tau(\mathsf{DE})$ if the return consists of two edges. If it consists of two letters, it is one when they are adjoint to each other and zero otherwise. In the squared norm the two returns are cut off separately, which leaves the squared norm of $T_{w'}$, whose limit is one. This also holds if $w'$ is empty. So $\E\av{J-\gamma T_{w'}}^2\to0$, while the other groups have vanishing second moment. This proves the two product formulas. If $w$ is empty there is nothing to prove. The formulas for the mask hold exactly, path by path, because a word that is not bare has no mark joining its endpoints, and a standardized Bernoulli variable satisfies the quadratic relation shown.
+
+Finally, errors that vanish in $\av\cdot$ remain small through a fixed number of further operations. Every fixed product of the matrices $T_w$ has bounded normalized Schatten moments of each fixed even order, as one sees by expanding the trace and applying the index bound to each of finitely many partitions. The same is true of the matrices that arise in a fixed program. By interpolation with a higher moment, an error that vanishes in $\av\cdot$ vanishes in every fixed normalized Schatten norm, in probability, and H\"older's inequality for traces allows multiplication by a fixed number of factors. The mask is bounded in $\av\cdot$.
+\end{proof}
+
+\begin{lemma}[Gaussian trace calculus]\label{ruleIII}
+Consider products of deterministic edges and of matrices $T_y$ for letters $y$. The limits of their normalized traces do not change if the distinct letters are replaced by independent real Gaussian matrices with entries of variance $1/n$, adjoint letters by the transposes, and the edges by their diagonal matrices. Two letters are distinct if the words inside them differ in any edge or mark. A general word must first be written in terms of such products. For example, $T_{yy^\top}\simeq T_yT_y^\top-I$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{ruleI} the limit of the normalized trace of a product is the coefficient of the empty word in its expansion. Compute it by applying Lemma~\ref{ruleII} from right to left. An edge multiplies the leading edge of the current word, or is added in front. A letter is added in front, or deletes its adjoint at the front. A letter that was added can be deleted only after everything between it and its partner has been reduced to a multiple of the identity. So the deletions pair equal letters of opposite orientation without crossings. For the first letter of the product, sum over its possible partners. Each choice contributes the product of the coefficients of the empty word for the string between them and for the remaining string. Products of edges alone contribute their normalized trace. The same recursion applies to products of general words, because a reduced word is its first factor times the rest, minus a shorter word if there is a return.
+
+The Gaussian model satisfies the same recursion. Integrate the first Gaussian factor by parts. Its partner must be the same matrix, by independence. A partner that is transposed splits the trace into a product of two normalized traces. A partner of the same orientation gives one unnormalized trace multiplied by $n^{-2}$, which is negligible. Products of normalized traces factor in the limit, because their variances vanish: the operator norms have bounded moments of each fixed order, the gradient of a fixed normalized trace in the matrix entries has expected square $O(1/n)$, and the Gaussian Poincar\'e inequality with variance $1/n$ bounds the variance of the trace by $O(n^{-2})$. The two recursions have the same starting values, so the limits agree.
+\end{proof}
+
+\subsection{Proof of Lemma~\texorpdfstring{\ref{transfer}}{on fresh noise}}
+
+Suppose first that $X$ belongs to the finite model. We show by induction that the noise $Z_i-X$ is a linear combination of letters with squared norm $v_i$. For $i=0$ this holds because $Z_0-X=-\omega\xi X$. If it holds for $i$, then by Lemma~\ref{ruleIII} the noise acts as a Gaussian matrix of variance $v_i/n$ per entry. The matrix $f_i[Z_i]-X$ has zero pairing with every combination of letters orthogonal to $Z_i-X$, as one sees by rotating the independent Gaussian matrices, and zero pairing with $Z_i-X$ itself by \eqref{orth}. So its expansion contains no bare word. By Lemma~\ref{ruleII} the mask then turns every word in it into a letter, and
+\[
+ Z_{i+1}-X=\omega\xi(f_i[Z_i]-X)
+\]
+is a combination of letters with squared norm $v_{i+1}$. If $v_i=0$ there is no noise, the error $f_i[Z_i]-X$ is deterministic, and the same conclusion holds. With Lemma~\ref{ruleIII} this proves the claim for the finite model.
+
+For general singular values we reduce to this case by matching moments. Fix the number of steps, the polynomials and the trace to be checked. By Lemma~\ref{moments} its limit depends on finitely many moments of $\nu$. The variances $v_i$, the conditions \eqref{orth} and the corresponding trace in the reference model also depend on finitely many moments. The moment curve on $[0,L]$ is compact, so by Carath\'eodory's theorem there is a finitely supported law on $[0,L]$ with the same moments. The finite model with this law satisfies the same conditions \eqref{orth} and has the same limits, so the result for the finite model gives the result for $X$. The size of the smallest weight of the auxiliary law plays no role, because the program is fixed.\qed

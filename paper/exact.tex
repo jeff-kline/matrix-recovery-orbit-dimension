@@ -1,0 +1,111 @@
+\section{Exact recovery}\label{sec:exact}
+
+This section proves Theorem~\ref{th:exact}. Here $S$ is any nonnegative diagonal matrix, and no limiting law is involved. Let $R_\Omega$ list the entries in $\Omega$. A property of points of $\orb$ is called generic if it holds outside a set of volume zero. Volume on $\orb$ is equivalent to the law of $X$, since both are invariant under $\Gr$. Rank conditions on analytic maps that hold at one point of each component of $\orb$ hold generically, because the zero set of a nonzero analytic function has volume zero \cite{Mit}.
+
+\subsection{Too few entries}
+
+Measurable functions are understood to be Borel. Let $m<D$ and fix $\Omega$. On each component the map $R_\Omega$ has a maximal rank $r\le m$, attained generically. Cover the set where it is attained by countably many charts in which $R_\Omega$ depends only on $r$ of the $D$ coordinates. For fixed values of these $r$ coordinates, a decoder without randomness returns one matrix, so it is right for at most one value of the other $D-r>0$ coordinates. By Fubini's theorem the set where it is right has volume zero. A randomized decoder is handled by conditioning on its seed. This proves Theorem~\ref{th:exact}(a).
+
+\subsection{The idea in the orthogonal case}
+
+The argument for part (b) is shortest when $S=I$, and we sketch it first. Delete two rows $i$ and $j$. We shall see that the revealed entries of the remaining $(n-2)\times n$ matrix determine it locally, for every pair of rows at once. Local uniqueness still allows other completions far away, but it leaves only finitely many of them, by compactness.
+
+Condition on the true remaining rows. The two deleted rows are then a uniformly random orthonormal basis of a plane, so within a component they are a fixed pair rotated by a uniform angle $\theta$. Choose a column in which both deleted entries are revealed. Its two entries form a nonzero vector in the plane, and for each of the finitely many alternatives for the remaining rows, at most two orthonormal pairs match this vector. These pairs rotate with $\theta$. Now take a column in which only one of the two entries is revealed. If an alternative differs from the truth in that column, agreement at the revealed entry says that one coordinate of a rotating nonzero vector vanishes, which happens for finitely many angles only. So almost surely every alternative agrees with $X$ in both entries. Each missing entry shares its column with some revealed entry, so letting the pair $i,j$ vary shows that $X$ is the only completion.
+
+For general $S$ the deleted rows are not confined to a known plane. We replace the plane by a somewhat larger subspace and use rotations of two rows and two columns together.
+
+\subsection{Local uniqueness after a deletion}
+
+From now on let $m\ge D+\delta n^2$. Let $\Delta$ stand for any of the following maps: delete a given pair of rows, delete a given pair of columns, or delete nothing. Write $N_\Delta$ for the number of remaining entries and $\Omega_\Delta$ for the remaining part of $\Omega$, and let
+\[
+ \mathcal T_\Delta(Z)=\Delta(T_Z\orb)\subset\R^{N_\Delta}
+\]
+be the image of the tangent space of $\orb$ at $Z$. We want
+\begin{equation}\label{local}
+ R_{\Omega_\Delta}\ \text{to be injective on }\mathcal T_\Delta(Z).
+\end{equation}
+In words, if the revealed entries of the remaining matrix do not move, then the remaining matrix does not move. The deleted rows or columns may still move.
+
+\begin{lemma}[Local uniqueness]\label{goodmask}
+With probability tending to one over $\Omega$, condition \eqref{local} holds for all these maps $\Delta$ and all $Z$ in an open subset of $\orb$ whose complement has volume zero.
+\end{lemma}
+\begin{proof}
+On a component let $d_\Delta\le D$ be the maximal dimension of $\mathcal T_\Delta(Z)$, and let $P$ be the projection onto $\mathcal T_\Delta(Z)^\perp$, of rank $N_\Delta-d_\Delta$. The number of missing entries in the remaining matrix is smaller than this rank by a fixed proportion, since
+\[
+ (N_\Delta-d_\Delta)-|\Omega_\Delta^c|=|\Omega_\Delta|-d_\Delta\ge\delta n^2-2n\ge\tfrac\delta2N_\Delta
+\]
+for large $n$. Given its size, the set of missing entries is uniform.
+
+For random $Z$ the law of $P$ is invariant under independent rotations of the remaining rows and columns. We may therefore apply two fresh Haar rotations of determinant one to any realized $P$. For $n\ge5$, sign changes and signed permutations of determinant one show that each entry of the rotated projection has mean $(1-d_\Delta/N_\Delta)\one_{i=j}$, and it is $2\sqrt2$-Lipschitz. Concentration \cite[Theorem 5.17]{Meckes}, applied to each entry and to its negative, and a union bound show that all entries are within $N_\Delta^{-1/5}$ of their means except with probability $O(N_\Delta^2\exp(-cn^{1/5}))$. Lemma~\ref{pivots} then says that the compression of $P$ to the missing entries is positive definite except with probability $O_\delta(N_\Delta^{-11/5})$. This is \eqref{local}, because the kernel of $P$ is $\mathcal T_\Delta(Z)$. There are at most $1+n(n-1)=O(n^2)$ maps $\Delta$ and at most two components, so all the exceptional probabilities add up to $o(1)$.
+
+This is a statement about the pair $(\Omega,Z)$. For a fixed $\Omega$, the rank of the observed differential on a component is given by analytic functions. Either it attains $d_\Delta$ generically, and then \eqref{local} holds on an open generic set, or it never does. The components have equal probability, so the probability of the masks of the second kind is at most twice the joint failure probability, which is still $o(1)$.
+\end{proof}
+
+The next lemma supplies the subspace that replaces the plane of the orthogonal case. Order the rows so that $Z$ consists of the two deleted rows $B$ above the remaining matrix $A=\Delta(Z)$.
+
+\begin{lemma}[Where a deleted row can lie]\label{linear}
+For generic $Z$, both rows of $B$ belong to a subspace $W(A)$ that depends only on $A$ and $S$ and has dimension
+\[
+ w=n-z\one_{z\ge2}-\sum_j(m_j-2)_+\le D/n+2 .
+\]
+For any fixed set of at least $w$ column indices, restriction to these coordinates is generically injective on $W(A)$. The same holds for two deleted columns.
+\end{lemma}
+\begin{proof}
+Let $G=Z^\top Z=A^\top A+B^\top B$. Let $\sigma^2>0$ be an eigenvalue of $G$ of multiplicity $m_j\ge2$ and let $E$ be its eigenspace. Generically $B$ has rank two on $E$. If $A^\top Ax=\sigma^2x$, then projecting $(G-\sigma^2I)x=B^\top Bx$ to $E$ gives $(B|_E)^\top Bx=0$, so $Bx=0$. Thus the eigenspace of $A^\top A$ for $\sigma^2$ is $E\cap\ker B$, of dimension $m_j-2$. If $z\ge2$, then generically $A$ has rank $n-z$, and its kernel equals the kernel of $Z$.
+
+Let $W(A)$ be the orthogonal complement of the eigenspaces of $A^\top A$ at the positive values $s_i^2$ of multiplicity at least two, together with the kernel of $A$ if $z\ge2$. It is computed from $A$ and $S$. For generic $Z$ it contains the rows of $B$ and has dimension $w$. The bound on $w$ follows from \eqref{D}, since $z\one_{z\ge2}\ge z(z-1)/n$ and $m-2\ge m(m-1)/(2n)$ for $3\le m\le n$, while the values of multiplicity two contribute at most $1/2$ in total to $\sum_jm_j(m_j-1)/(2n)$. Finally $W(A)$ rotates with $Z$ under multiplication on the right, so it is uniformly distributed among subspaces of its dimension, and any $w$ coordinates are generically independent on it. Transposing gives the statement for columns.
+\end{proof}
+
+With high probability $\Omega$ has two further properties. Every row and every column contains at least $D/n+2$ revealed entries, by the margin $\delta n^2$ and concentration of the hypergeometric law. And for each position $(i,k)$ there are at least two choices of $(j,l)$, with $j\ne i$ and $l\ne k$, for which $(i,l)$, $(j,k)$ and $(j,l)$ are all revealed. For the second property, couple $\Omega$ to an independent sample of rate $\delta/2$ contained in it, and match the $n-1$ other rows to the $n-1$ other columns. The resulting triples are disjoint, so they give $n-1$ independent trials with success probability $(\delta/2)^3$, and a union bound over $(i,k)$ finishes the argument. We fix an $\Omega$ with these properties that also satisfies the conclusion of Lemma~\ref{goodmask}. All the conclusions of Lemmas~\ref{goodmask} and~\ref{linear} needed below hold on a generic open set $\mathcal U\subset\orb$, because they are finitely many open conditions.
+
+\subsection{Alternatives move analytically}
+
+We want to rotate $X$ and watch what an alternative completion does. The next lemma makes this meaningful.
+
+\begin{lemma}\label{branch}
+For almost every $X\in\orb$, every $Y\in\orb$ with $R_\Omega Y=R_\Omega X$ belongs to $\mathcal U$ and has the form $Y=g(X)$, where $g$ is a real analytic map from a neighborhood of $X$ into $\mathcal U$ with $R_\Omega\circ g=R_\Omega$.
+\end{lemma}
+\begin{proof}
+The image under $R_\Omega$ of the null set $\orb\setminus\mathcal U$ has $D$-dimensional Hausdorff measure zero. On the open set where $R_\Omega$ is an immersion it has Lipschitz local inverses in countably many charts, so the preimage of that image has volume zero. Hence almost every $X$ has no alternatives outside $\mathcal U$.
+
+Cover $\mathcal U$ by countably many patches on which some $D$ of the revealed entries, written $f_I$, are analytic coordinates, and let $\psi$ be the inverse of $f_I$ on one patch. An alternative in this patch must equal $g(X)=\psi(f_I(X))$. The difference $R_\Omega g(X)-R_\Omega X$ is analytic on the open set where $g$ is defined, so on each component it vanishes identically or its zero set has volume zero. Removing countably many null sets proves the lemma.
+\end{proof}
+
+\subsection{Two rotations}
+
+Assume $S\ne0$, since otherwise $\orb$ is a single point, and let $n\ge3$. Fix a generic $X$, an alternative $Y$ and the map $g$ of Lemma~\ref{branch}. Let $(i,k)$ be a missing entry and choose $(j,l)$ so that the other three corners $(i,l)$, $(j,k)$, $(j,l)$ of the rectangle are revealed. Rotate rows $i,j$ of $X$ by an angle $\theta$ and columns $k,l$ by an angle $\phi$. Call the result $X(\theta,\phi)$ and let $Y(\theta,\phi)=g(X(\theta,\phi))$, which is defined for small angles. Choose the senses of the rotations so that the new row $i$ and the new column $k$ have coefficients $(\cos,\sin)$.
+
+Fix $\phi$ and let $\theta$ vary. Outside rows $i$ and $j$ the matrix $X(\theta,\phi)$ does not change, so the revealed entries of $Y(\theta,\phi)$ there do not change either. By \eqref{local}, applied to the derivative along the path, no entry of $Y$ outside the two rows changes. By Lemma~\ref{linear}, row $i$ of $Y$ lies in a subspace that is constant along the path, and it is obtained from its revealed entries by a fixed linear map. The revealed entries of row $i$ agree with those of $X(\theta,\phi)$, which are linear combinations of $\cos\theta$ and $\sin\theta$. Hence so is every entry of row $i$ of $Y(\theta,\phi)$. In the same way, for fixed $\theta$ every entry of column $k$ is a linear combination of $\cos\phi$ and $\sin\phi$. Writing $u(t)=(\cos t,\sin t)^\top$, we get
+\[
+ X_{ik}(\theta,\phi)=u(\theta)^\top M\,u(\phi),\qquad Y_{ik}(\theta,\phi)=u(\theta)^\top M'u(\phi)
+\]
+with constant $2\times2$ matrices, where $M$ is the block of $X$ on rows $i,j$ and columns $k,l$.
+
+The matrices $X(\theta,\phi)$ and $Y(\theta,\phi)$ have the same sum of squares, because they have the same singular values. In the difference of the two sums, the entries outside rows $i,j$ do not depend on $\theta$, the entries outside columns $k,l$ do not depend on $\phi$, and three of the four remaining entries are revealed and cancel. So
+\begin{equation}\label{separated}
+ X_{ik}(\theta,\phi)^2-Y_{ik}(\theta,\phi)^2=p(\theta)+q(\phi)
+\end{equation}
+for some functions $p$ and $q$. Any expression $u(\theta)^\top Mu(\phi)$ can be written as
+\[
+ \alpha\cos(\theta+\phi)+\beta\sin(\theta+\phi)+\gamma\cos(\theta-\phi)+\zeta\sin(\theta-\phi),
+\]
+where $\alpha=\frac{M_{11}-M_{22}}2$, $\beta=\frac{M_{12}+M_{21}}2$, $\gamma=\frac{M_{11}+M_{22}}2$ and $\zeta=\frac{M_{21}-M_{12}}2$.
+In its square, the Fourier coefficients at frequencies $(2,2)$ and $(2,-2)$ are $(\alpha-\mathrm i\beta)^2/4$ and $(\gamma-\mathrm i\zeta)^2/4$. By \eqref{separated} the mixed derivative of the difference of squares vanishes on an open set, hence everywhere, so these coefficients are the same for $M$ and $M'$. Each of the numbers $\alpha-\mathrm i\beta$ and $\gamma-\mathrm i\zeta$ is therefore preserved up to sign. At $\theta=\phi=0$ this gives
+\begin{equation}\label{four}
+ Y_{ik}\in\{\pm(\alpha+\gamma),\ \pm(\alpha-\gamma)\}=\{\pm X_{ik},\ \pm X_{jl}\}.
+\end{equation}
+
+There is a second choice $(j',l')$ of the opposite corner. For generic $X$ no two entries at different positions have the same absolute value, because the difference of their squares is a nonzero analytic function on each component of $\orb$ when $n\ge3$ and $S\ne0$. So the two versions of \eqref{four} can hold together only if $|Y_{ik}|=|X_{ik}|$.
+
+\subsection{Signs}
+
+We now know that $Y=H\circ X$, where $H$ is a matrix of signs that equals $+1$ on $\Omega$ and $\circ$ is the entrywise product. Suppose that some rectangle of $H$ has sign product $-1$, and consider
+\[
+ \tr\bigl[((H\circ X)^\top(H\circ X))^2\bigr]-\tr\bigl[(X^\top X)^2\bigr],
+\]
+which must vanish because $Y$ and $X$ have the same singular values. We claim that this polynomial is not identically zero on any component of $\orb$. Using signed permutations, place a nonzero singular value and any other singular value in the $2\times2$ block of the rectangle and the remaining ones on a permuted diagonal in the other rows and columns. Then rotate the block on both sides so that its four entries are nonzero. In the fourth trace moment a change of signs affects only products of the four distinct entries of a rectangle. The chosen rectangle is the only one with four nonzero entries, and its product changes sign, so the difference is not zero. For generic $X$ this excludes all of the finitely many sign matrices that have a negative rectangle.
+
+Every missing position completes a rectangle whose other three corners are revealed and have sign $+1$. Its own sign is therefore $+1$, and $Y=X$. This holds for every alternative $Y$ and almost every $X$, which proves Theorem~\ref{th:exact}(b).\qed
+
+\medskip
+The proof uses the randomness of $X$ in several places, so it says nothing about a particular matrix such as a normalized Hadamard matrix. Local uniqueness does hold there. If $X=H/\sqrt n$ for a real Hadamard matrix $H$, the normal projection at $X$ is $Z\mapsto\frac12(Z+XZ^\top X)$, whose matrix elements differ from those of $\frac12I$ by $O(1/n)$. Lemma~\ref{pivots} then shows that a random set of $(\frac12+\delta)n^2$ entries determines $X$ locally among orthogonal matrices, with probability tending to one.

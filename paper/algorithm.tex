@@ -1,0 +1,154 @@
+\section{Recovery in polynomial time}\label{sec:algo}
+
+We now prove Theorem~\ref{th:approx}(a). The method is an iteration that filters the singular values of its current guess and then restores the revealed entries. We first explain why it works in an idealized form, in which the filters may depend on the limiting law $\nu$. We then remove that knowledge and allow corrupted data.
+
+Throughout, $\ip YZ=n^{-1}\tr(Y^\top Z)$, so that $\ip ZZ=\av Z^2$. For an odd function $f$ we write $f[Z]$ for the matrix obtained by applying $f$ to the singular values of $Z$, and $m_j(\nu)$ is the $j$th moment of $\nu$. For a set $\Gamma$ of entries, $P_\Gamma$ keeps the entries in $\Gamma$ and replaces the others by zero.
+
+\subsection{An iteration that reuses its data}\label{sec:iteration}
+
+Let $\Gamma$ contain each entry independently with probability $\beta\in(0,1)$. We call it the pilot set. Start from $Z_0=P_\Gamma X/\beta$ and iterate
+\begin{equation}\label{update}
+ Z_{i+1}=f_i[Z_i]+\beta^{-1}P_\Gamma\bigl(X-f_i[Z_i]\bigr).
+\end{equation}
+The new error is $Z_{i+1}-X=(I-P_\Gamma/\beta)(f_i[Z_i]-X)$. It arises from the error of the filtered matrix by multiplying each entry by $1$ if it is erased and by $-(1-\beta)/\beta$ if it is in the pilot set. These multipliers have mean zero and variance
+\[
+ \omega^2=\frac{1-\beta}\beta .
+\]
+If the pilot set were drawn afresh at each step, the new error would act on singular values like Gaussian noise of variance $\omega^2\av{f_i[Z_i]-X}^2/n$ per entry. But the set is the same each time, and in general this prediction is wrong. With $f_0(z)=z$, for example, the error after one step is $-(I-P_\Gamma/\beta)^2X$, whose squared norm tends to $m_2(\nu)\bigl((1-\beta)+(1-\beta)^4/\beta^3\bigr)$. The predicted value is $\omega^4m_2(\nu)$, which is smaller unless $\beta=\frac12$ or $m_2(\nu)=0$.
+
+The prediction becomes right if each filter is chosen so that its error is uncorrelated with the noise already present. This choice is not new. Xue, Yuan, Ma and Ma \cite[Algorithm 1]{XYMM} built an iteration of this form on it, and He et al.\ \cite[Section III-B]{He} use it in denoising. The next lemma says when the prediction is right. The \emph{reference model} at variance $v$ is $Z=X+G$, where $G$ has independent $N(0,v/n)$ entries.
+
+\begin{lemma}[One sample acts like fresh noise]\label{transfer}
+Let $X=USV^\top$ with bounded singular values and $\nu_n\Rightarrow\nu$, where $U$ and $V$ are independent Haar matrices, independent of $\Gamma$. Put $v_0=\omega^2m_2(\nu)$. Suppose that $f_0,f_1,\dots$ are fixed odd polynomials such that, in the reference model at variance $v_i$,
+\begin{equation}\label{orth}
+ \ip{f_i[Z]-X}{G}\longrightarrow0,\qquad v_{i+1}=\omega^2\lim\av{f_i[Z]-X}^2 .
+\end{equation}
+Then for each fixed $i$ every normalized trace of a product whose factors are taken alternately from $\{X,Z_i\}$ and $\{X^\top,Z_i^\top\}$ has the same limit in probability as in the reference model at variance $v_i$. In particular $\av{Z_i-X}^2\to v_i$ in probability.
+\end{lemma}
+
+The proof is in Appendix~\ref{app:traces}. It extends the analysis of Kline \cite[Section 2]{MC} from one deterministic matrix to an algebra of several.
+
+\subsection{How much noise a filter can remove}
+
+It remains to choose filters that satisfy \eqref{orth} and reduce the error. In the reference model at variance $v>0$, let $L_q$ be the projection of $G$ onto the span of the first $q$ odd powers $Z,\ ZZ^\top Z,\ \dots$, taken in the limiting inner product, and put
+\[
+ \rho_q(v)=\lim\av{L_q}^2/v .
+\]
+This is the fraction of the noise that an odd polynomial of degree at most $2q-1$ in $Z$ can identify. Consider the filter
+\begin{equation}\label{filter}
+ f[Z]=Z-L_q/\rho_q(v),
+\end{equation}
+which is an odd polynomial applied to $Z$. Its error is $G-L_q/\rho_q$. Since $\ip G{L_q}\to v\rho_q$, the error is orthogonal to $G$ in the limit, and its squared norm tends to $v(1/\rho_q-1)$. So \eqref{orth} holds, and the recursion for the variance is
+\begin{equation}\label{contract}
+ v_{i+1}=\frac{1-\beta}\beta\Bigl(\frac1{\rho_q(v_i)}-1\Bigr)v_i .
+\end{equation}
+The factor is less than one exactly when $\rho_q(v_i)>1-\beta$. Without the division by $\rho_q$, the limit of the filter as $q$ grows is the optimal denoiser of Troiani et al.\ \cite[Result 1]{Tr}. The division costs some accuracy in a single step, and it is what keeps the noise fresh.
+
+The question is therefore how large $\rho_q(v)$ can be. The answer is where the threshold comes from.
+
+\begin{lemma}[Room at every noise level]\label{room}
+Let $\nu$ be a symmetric law with compact support and let $p_v$ be the density of its free convolution with the semicircle law of variance $v>0$. As $q\to\infty$,
+\[
+ \rho_q(v)\ \uparrow\ \rho(v)=\frac{4\pi^2v}3\int_{\R}p_v^3\ \ge\ \sum_x\nu(\{x\})^2=1-d(\nu),
+\]
+and the inequality is strict unless $\nu=\delta_0$.
+\end{lemma}
+
+In the reference model $1-\rho(v)$ is the limit of the least mean squared error of a denoiser that acts on singular values, divided by the noise variance. The strict inequality is thus the monotonicity theorem of He et al.\ \cite[Lemma 1 and Theorem 2]{He}, for laws without a singular continuous part. Appendix~\ref{app:room} gives a proof for all $\nu$, by an exact formula for $\int p_v^3$ as an integral over the upper half plane in which each atom contributes separately.
+
+If $b\ge d(\nu)$ then $\rho(v)>1-b$ at every $v>0$, unless $\nu=\delta_0$ and $b=0$, and for $\beta$ slightly less than $b$ the factor in \eqref{contract} stays below one on any interval of variances bounded away from zero. This is why the threshold itself is included. The margin may shrink as $v\to0$, but for a fixed target accuracy only a fixed number of steps is needed.
+
+\subsection{The algorithm}
+
+The algorithm of Theorem~\ref{th:approx}(a) knows neither $\nu$ nor the margin. It runs a growing list of candidate programs, estimates the error of each from held-out entries, and combines the results. Let $Y_{ij}$ be the values received on $\Omega$. For $A\ge1$ let $T_A$ clip each entry of a matrix to $[-A/\sqrt n,A/\sqrt n]$.
+
+\paragraph{Step 1: scale.} If $m<n$, return $0$. Otherwise let $\hat s=2\med_{(i,j)\in\Omega}\sqrt n\,|Y_{ij}|$.
+
+\paragraph{Step 2: candidates.} List all descriptions, written as strings over a finite alphabet, in order of length. A description is valid if it describes a program. A program consists of rational numbers $\beta,\tau\in(0,1)$, an integer $A\ge1$, and finitely many odd polynomials $f_0,\dots,f_{T-1}$ with rational coefficients, each evaluated after its argument is clipped to an interval $[-K_i,K_i]$ with $K_i$ an integer. We allow $T=0$, and we write $T$ and the degrees in unary, so that the length of a description bounds them. Go through the first $n$ descriptions, and use one only if it is valid and $m/n^2\ge\beta+(1-\beta)\tau+n^{-1/4}$. For each program used, split a random ordering of $\Omega$ into a pilot set $\Gamma$, a validation set $\Gamma'$ and a rest, with sizes drawn from the multinomial law with $n^2$ trials and probabilities $\beta$, $(1-\beta)\tau$ and $(1-\beta)(1-\tau)$. Skip the program if $\Omega$ is too small. Then run
+\[
+ Z_0=P_\Gamma T_AY/\beta,\qquad Z_{i+1}=f_i[Z_i]+\beta^{-1}P_\Gamma(T_AY-f_i[Z_i]),
+\]
+and form the prediction $C=P_\Gamma T_AY+(I-P_\Gamma)T_AZ_T$.
+
+\paragraph{Step 3: validation.} Assign to the program the radius
+\begin{equation}\label{radius}
+ r=\tau^{-1/2}\av{P_{\Gamma'}(C-T_AY)}+2\hat s^2/A .
+\end{equation}
+
+\paragraph{Step 4: combination.} Let $C_1,C_2,\dots$ and $r_1,r_2,\dots$ be the predictions and radii of the programs used, in the order of the list. Start at $0$ and project successively onto the balls $\{Z:\av{Z-C_j}\le r_j\}$ in \emph{decreasing} order of $j$. Finally project onto the ball of radius $\hat s$ around $0$, and return the result.
+
+\medskip
+Each step takes polynomial time in the model of real arithmetic, and the algorithm uses only $n$, $\Omega$ and the received values. The random choices can be made with $O(\log n)$ fair bits each, at a total cost of $o(1)$ in probability. The projections run backwards through the list so that a good program early in the list is protected: once the iterate has been projected onto its ball, the later projections involve only the finitely many programs before it. The number of steps of a useful program is a constant, but we have no practical bound on it, and the algorithm is a proof of principle.
+
+\subsection{Why it works}
+
+By passing to subsequences we may assume that $\nu_n\Rightarrow\nu$. Let $s^2=m_2(\nu)$ and let $g\sim N(0,s^2)$.
+
+\begin{lemma}[Scale and tails]\label{scale}
+Assume $m\ge n$ and \eqref{corr}. Then $\hat s\to2\med|g|\ge s$ in probability, with limit $0$ if $s=0$. For each fixed $A\ge1$,
+\begin{equation}\label{tails}
+ \av{X-T_AX}\pto\bigl(\E(|g|-A)_+^2\bigr)^{1/2}\le\sqrt3\,s^2/A,\qquad
+ \av{P_\Omega(T_AY-T_AX)}\le2A\sqrt{h_n}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The empirical law of the $n^2$ numbers $\sqrt n\,X_{ij}$ tends weakly in probability to the law of $g$. To see this, condition on $V$. The squared lengths of the first two columns of $SV^\top$ converge to $s^2$, by the second and fourth moments of a uniform point on the sphere. Rotate the span of the two columns to the first two coordinates. The upper left $2\times2$ block of $\sqrt n\,U$ tends to four independent standard normals. So one scaled entry of $X$ converges to $g$, and two entries in different rows and columns converge to independent copies, whatever the angle between the two columns, because they use different rows of the block. Pairs that share a row or column are a vanishing proportion, so a second moment argument proves the claim.
+
+Since $\av X^2\to s^2$, the empirical second moment also converges, and with it the average of $(|x|-A)_+^2$. The bound in \eqref{tails} follows from $\E g^4=3s^4$. Sampling without replacement preserves weak convergence when $m\ge n$, and so do changes that satisfy \eqref{corr}, as one sees by testing bounded Lipschitz functions. The median therefore converges, and $\PP(|g|\le s/2)\le1/\sqrt{2\pi}<1/2$ gives $2\med|g|\ge s$. The last bound in \eqref{tails} is deterministic, since clipping changes a difference $x$ of scaled entries into one of size at most $2A\min\{1,|x|\}$.
+\end{proof}
+
+\begin{lemma}[Radii are valid]\label{valid}
+For a fixed program let $C^0$ be its prediction from clean data. At the orders where the program is used,
+\[
+ r=\av{C^0-T_AX}+2(2\med|g|)^2/A+o_{\PP}(1)\qquad\text{and}\qquad(\av{C-X}-r)_+\pto0 .
+\]
+
+\end{lemma}
+\begin{proof}
+The chance of skipping an eligible program because $\Omega$ is too small is $o(1)$ by Chebyshev's inequality. Otherwise the split of clean data can be coupled to independent sampling of the two sets. Filters of singular values are Lipschitz in Frobenius norm when the scalar function is Lipschitz: pass to the symmetric dilation, and note that in the eigenbases of two symmetric matrices the entries of the difference are multiplied by divided differences. So a fixed program has a Lipschitz constant that does not depend on $n$ or $\Gamma$, and \eqref{tails} gives $\av{C-C^0}=o_{\PP}(1)$.
+
+For independent sampling, condition on $X$ and $\Gamma$. The number $\av{P_{\Gamma'}(C^0-T_AX)}^2/\tau$ has mean $\av{C^0-T_AX}^2$, because $C^0$ and $T_AX$ agree on $\Gamma$, and its variance is at most $16A^4/(\tau n^2)$. Returning to the received data costs $o_{\PP}(1)$ by \eqref{tails}, which proves the formula for $r$. The second claim follows from \eqref{tails} and $\sqrt3s^2/A\le2(2\med|g|)^2/A$. Independence was used only for the clean data.
+\end{proof}
+
+\begin{lemma}[A good program exists]\label{witness}
+Let $b\ge d(\nu)$ and $b>0$. For every $u>0$ there is a fixed program whose radius satisfies $r<u$ with probability tending to one.
+\end{lemma}
+\begin{proof}
+Put $e=(u/8)^2$. If $\frac{1-b}bs^2<e/2$, take $T=0$ and a rational $\beta<b$ close to $b$. This covers $s=0$ and $b=1$. Otherwise consider the compact interval $I=[e/2,\frac{1-b}bs^2+1]$ of variances. By Lemma~\ref{room}, $\sup_q\rho_q(v)>1-d(\nu)\ge1-b$ for every $v\in I$. The functions $\rho_q$ are continuous on $I$, since the Gram matrices of the odd powers are positive definite and vary continuously, and they increase with $q$. By compactness one $q$ gives $\rho_q>1-b$ on all of $I$, with a positive margin. Choose a rational $\beta<b$ so close to $b$ that $v_0=\frac{1-\beta}\beta s^2$ lies in $I$ and $\rho_q>1-\beta$ on $I$ with a positive margin. With the filters \eqref{filter}, the variances \eqref{contract} decrease by a fixed factor at each step while they remain in $I$. Stop when $v_T<e/2$. In both cases Lemma~\ref{transfer} gives $\av{Z_T-X}<u/8$ with high probability, for clean and unclipped data and real polynomials.
+
+Four changes turn this into a program of Step 2, and each has a small effect. First, clip the argument of $f_i$ at an integer $K_i$ beyond the support of the limiting singular law at that step. By weak convergence and a bound on a higher moment this changes each filter by $o_{\PP}(1)$ at the ideal input, and the Lipschitz bounds carry the change through the recursion. Secondly, approximate the coefficients by rational numbers, uniformly on the clipping intervals. Together these keep the final error below $u/4$. Thirdly, choose $\tau$ with $\beta+(1-\beta)\tau<b$. Finally, clip the data at $A$. This changes the output by at most a constant times $\av{X-T_AX}$, with a constant that does not depend on $A$, and clipping the prediction and the target together does not increase their distance. By \eqref{tails} and Lemma~\ref{valid}, $r<u$ with high probability once $A$ is large.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:approx}(a)]
+If $b=0$ then $d(\nu)=0$, and since $\nu$ is symmetric this forces $\nu=\delta_0$. Then $\av X\to0$, and the result follows from the last projection or from the case $m<n$.
+
+Let $b>0$. For a program used, put $\zeta_j=(\av{C_j-X}-r_j)_+$, and put $\zeta_j=0$ for a program that was skipped. For the last ball let $\zeta_0=(\av X-\hat s)_+$, which tends to zero by Lemma~\ref{scale}. Projection onto the $j$th ball puts the iterate within $2r_j+\zeta_j$ of $X$. Each later projection, onto the ball of some $i<j$, increases this distance by at most $\zeta_i$, because projections onto convex sets do not increase distances and $X$ is within $\zeta_i$ of that ball. Hence
+\[
+ \av{\widehat X-X}\le2r_j+\sum_{i\le j}\zeta_i .
+\]
+Given $u>0$, let $j$ be the index of the program in Lemma~\ref{witness}. It does not depend on $n$, so the sum has a fixed number of terms and tends to zero by Lemma~\ref{valid}, while $r_j<u$ with high probability. Since $u$ is arbitrary, the theorem follows. The algorithm did not use $\nu$, so it works along every subsequence, and a sequence with several limit laws needs only $b\ge d(\nu)$ for each.
+\end{proof}
+
+The backward projection is related to methods that select an estimator from nested confidence sets, such as that of Su, Srinath and Krishnamurthy \cite{Lepski}. Here the balls need not have a common point, and validity is needed only for each fixed initial part of the list.
+
+\subsection{How much corruption is tolerable}
+
+Theorem~\ref{th:approx}(a) requires the corruption $h_n$ to vanish. The algorithm degrades continuously at zero corruption, but no method survives a fixed positive fraction of replacements at all accuracies.
+
+\begin{proposition}[Small fixed corruption]\label{continuity}
+Fix a sequence that satisfies the hypotheses of Theorem~\ref{th:approx}(a). For every $\eps>0$ there is $\delta>0$ such that $\sup\PP\{\av{\widehat X-X}>\eps\}\to0$, where the supremum is over all measurable rules for changing the data with $h_n\le\delta$.
+\end{proposition}
+\begin{proof}
+Let $b=0$. Then every limit point of $\nu_n$ is $\delta_0$, so $\av X\to0$. For $m<n$ the algorithm returns zero. Otherwise the upper quartile of the clean numbers $\sqrt n\,|X_{ij}|$ on $\Omega$ tends to zero in probability, because the mean of their squares over $\Omega$ has expectation $\av X^2$. If $h_n\le\delta$, at most a fraction $\sqrt\delta$ of the scaled observations move by more than $\delta^{1/4}$. For $\sqrt\delta<\frac14$ this gives $\hat s\le2\delta^{1/4}+o_{\PP}(1)$, uniformly over the allowed changes. The result lies in the ball of radius $\hat s$, which proves the claim for small $\delta$. From now on let $b>0$.
+
+Suppose first that $\nu_n\Rightarrow\nu$. Choose $u<\eps/4$ and the program of Lemma~\ref{witness}. For $h_n\le\delta$, each clipped data matrix differs from its clean version by at most $2A\sqrt\delta$, and through the fixed initial part of the list this changes radii and predictions by at most a constant times $\sqrt\delta$. At most a fraction $\sqrt\delta$ of the scaled observations move by more than $\delta^{1/4}$, so the median lies between the clean quantiles at $\frac12\pm2\sqrt\delta$, moved outward by $\delta^{1/4}$. Both tend to the clean median as first $n\to\infty$ and then $\delta\to0$. So all changes are bounded by a quantity that vanishes with $\delta$, plus $o_{\PP}(1)$, and the proof of the theorem goes through.
+
+In general, suppose that no $\delta$ works. For each $j$ choose a subsequence with corruption at most $1/j$ and probability of failure bounded away from zero, along which $\nu_n\Rightarrow\nu^{(j)}$, and let $\nu^*$ be a limit point of the $\nu^{(j)}$. It is also a limit point of the original sequence. Compare $X$ with the matrix $X^*$ that has the same singular vectors, in the same order, and singular values given by the midpoint quantiles of $|x|$ under $\nu^*$. Along the $j$th subsequence $\av{X-X^*}$ tends to the $L^2$ distance of the quantile functions, which vanishes along a sequence of $j$. The corruption relative to $X^*$ is at most $2/j+(2n^2/m)\av{X-X^*}^2$. The first case, applied to $X^*$ with accuracy $\eps/2$, contradicts the choice of the subsequences for large $j$.
+\end{proof}
+
+\begin{proposition}[A fixed fraction of replacements]\label{wipe}
+Let $b>0$, $s^2=m_2(\nu)>0$ and $0<\delta<1$. There is a rule that changes at most $\delta m$ of the revealed values, after which every estimator has $\av{\widehat X-X}^2\ge\delta s^2/8$ with probability tending to one. This holds even if $b=1$ and $S$ is known.
+\end{proposition}
+\begin{proof}
+Set all revealed values in the first $k=\lfloor\delta n/2\rfloor$ rows to zero. With probability $1-o(1)$ this changes at most $\delta m$ values, and otherwise the rule does nothing. The law of $X$ does not change if these rows are multiplied by independent fair signs. On the main event the data carry no information about the signs, even if $S$ and the rows up to sign are known. For each of the $k$ rows, at least one of the two signs gives a squared error of at least the squared length of the row. The squared lengths are at most $L^2$, and their sum divided by $n$ tends to $\delta s^2/2$. Given everything but the signs, the sum of the squared lengths over the rows with a bad sign, divided by $n$, has mean at least $\delta s^2/4-o(1)$ and variance $O(1/n)$.
+\end{proof}

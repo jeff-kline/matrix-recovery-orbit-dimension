@@ -1,0 +1,12 @@
+\subsection*{2.3 (part). What a sample sees}
+A random set of coordinates captures a subspace of dimension $r$ evenly, provided that no coordinate direction is special for the subspace and that fewer than $r$ coordinates are taken. We state it in the form of elimination pivots.
+
+\begin{lemma}[Successive pivots]\label{pivots}
+Let $P$ be an orthogonal projection of order $N$ and rank $r$ with
+\[
+ \max_{i,j}\bigl|P_{ij}-(r/N)\one_{i=j}\bigr|\le CN^{-1/5}.
+\]
+Choose $k$ indices one at a time, uniformly without replacement, where $r-k\ge cN$ for a fixed $c>0$. Except with probability $O_{C,c}(N^{-11/5})$, the ratio of each principal minor of $P$ along these indices to the preceding one is at least $c/2$. In particular the final minor is at least $(c/2)^k$ and the compression of $P$ to the chosen coordinates is positive definite.
+\end{lemma}
+
+The proof is in Appendix~\ref{app:pivots}.

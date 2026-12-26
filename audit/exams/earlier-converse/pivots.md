@@ -1,0 +1,3 @@
+# Projection claim
+
+Take any deterministic sequence of real orthogonal projections of order N having rank fractions tending to q in (0,1), and maximum entrywise distance from the rank fraction times the identity at most C N^{-1/5}. Choose m_N indices in uniform order without replacement, with m_N/N tending to b<q, b>=0. For each prefix take the determinant of the principal submatrix in the initial projection, with determinant one at the empty prefix. Claim that with probability tending to one every ratio of successive determinants is defined and is at least (q-b)/4. In particular the last determinant is at least ((q-b)/4)^{m_N}. No spectral edge theorem is to be assumed.

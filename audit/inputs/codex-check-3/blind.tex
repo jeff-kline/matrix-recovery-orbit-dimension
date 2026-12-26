@@ -1,0 +1,330 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=15pt]{geometry}
+\usepackage{amsmath,amsthm,amssymb,mathtools,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{174E62}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{ink}Exact completion without spectral information}
+\fancyhead[R]{\small Research draft \quad 26 December 2026}
+\fancyfoot[C]{\small\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\sn}[1]{\lvert #1\rvert_2}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle_n}
+\newcommand{\hlim}{\xrightarrow{\mathbb P}}
+\newcommand{\scv}{\mathrm{SC}_v}
+\newcommand{\K}{\cite{K}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\Gr}{\mathcal G}
+\newtheorem*{headline}{Main theorem}
+\usepackage{booktabs}
+\newcommand{\orb}{\mathcal O}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\mc}{\mathcal N}
+\newcommand{\Lg}{\log_2}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\cE}{\mathcal E}
+\newtheorem{corollary}[theorem]{Corollary}
+\hypersetup{pdftitle={Exact completion without spectral information}}
+\newcommand{\opn}[1]{\|#1\|_{\mathrm{op}}}
+\newcommand{\F}[1]{\|#1\|_F}
+\newcommand{\mx}[1]{\|#1\|_{\max}}
+\newcommand{\ave}[1]{|#1|_2}
+\newcommand{\J}{\mathcal J}
+\newcommand{\B}{\mathcal B}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\vc}{\operatorname{vec}}
+\newcommand{\rowcol}{\operatorname{rc}}
+\widowpenalty=10000\clubpenalty=10000
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\color{ink}Exact completion without spectral information\par}
+\vspace{6pt}
+{\small Separate proof draft \quad 26 December 2026}
+\end{center}
+\noindent\textbf{Abstract.}
+We give a candidate proof that the efficient threshold for separated singular levels survives removal of all spectral side information. A list of tilted sums of Ky Fan norms contains an objective recovering the signal. Its ranks need only fall inside the repeated blocks. Withheld entries reduce the ambiguity between candidates to a few cells. A comparison of eigenvalue counts then resolves those cells, even at arbitrary requested precision. The argument uses the fixed-program transfer of the matrix recovery manuscript and Blanchi's compression theorem through the separated-level note.
+
+\begin{theorem}\label{main}
+Let $X=U\diag(s_1,\ldots,s_n)V^\top$ have independent Haar orthogonal bases and deterministic singular values in $[0,L]$ for some fixed finite $L$. Independently sample $m$ cells uniformly without replacement. Put $N=n^2$ and $b_n=m/N$.
+
+For the hypothesis alone, select any levels whose distances from all other distinct singular values are bounded below by a fixed positive constant. Require the same separation from zero for selected positive levels. Let $z$ be the multiplicity of zero if selected, and zero otherwise. Let $m_j$ denote the selected positive multiplicities. Suppose
+\begin{equation}\label{slack}
+ \liminf_{n\to\infty}
+ \left(b_n+\frac{z^2+\frac12\sum_j m_j(m_j+1)}{N}-1\right)>0 .
+\end{equation}
+There is a single randomized decoder given only $n$, the sampled locations and their exact values. With probability tending to one it gives both of the following outputs.
+\begin{itemize}
+\item A finite implicit specification of $X$ of polynomial size, constructed in polynomial time. Its set of possible output matrices is exactly $\{X\}$.
+\item For any requested $0<\eps<1$, an explicit matrix within Frobenius distance $\eps$ of $X$, using $\operatorname{poly}(n,\log(1/\eps))$ real operations with SVD.
+\end{itemize}
+The success event works simultaneously for all precisions with the same seed. No rank, spectral bound, number of levels, multiplicities, gaps or slack are inputs.
+\end{theorem}
+
+\noindent
+For a fixed finite spectrum with limiting fractions $a_j$ and zero fraction $a_0$, every fixed sampling fraction above $1-a_0^2-\tfrac12\sum_{j>0}a_j^2$ suffices. Below this number even a decoder given the spectrum fails by the orbit dimension bound in \cite{S}. For an orthogonal matrix of unknown positive scale bounded away from zero, every fixed fraction above $1/2$ suffices. With equal positive singular values bounded away from zero and half rank, the corresponding threshold is $5/8$. The other levels in \eqref{slack} can be arbitrary. The threshold is still sharp to leading order if all omitted multiplicities are uniformly $o(n)$.
+
+\begin{corollary}[Unknown rank]
+If the rank fraction tends to $a<1$ and the positive singular values lie in any fixed compact subinterval of $(0,\infty)$, selecting only zero gives recovery at every fixed fraction above $a(2-a)$. The decoder is told neither the interval nor the rank.
+\end{corollary}
+\clearpage
+\section{What the decoder has to distinguish}
+The conclusion concerns exact noiseless data. We use the real arithmetic model with comparisons, square roots and SVD. The exact output is a polynomial system with auxiliary variables and a designated matrix, as specified in Section~\ref{compute}. We make no claim of finite radical expressions for the missing entries, bit complexity, success at the boundary or feasible constants. The proof is conditional on the mathematical inputs identified below. The new parts are the selection argument and the modification of the convex certificate.
+
+Let $\Omega$ be the full observed set, $t=\lceil\log_2 n\rceil$, $h=\lceil N/t\rceil$. Reserve a uniformly chosen subset $V_{\rm test}$ of $h$ observations and write $D_{\rm train}=\Omega\setminus V_{\rm test}$. Fail for $n<4$ or $m\le h$. Under \eqref{slack} this causes no asymptotic loss. The list below uses only training data and independent randomness. Conditional on the training mask, the test mask is uniform in its complement and independent of the signal and list randomness.
+
+\begin{lemma}[A list containing the truth]\label{list}
+There is a polynomial-time construction of at most $n$ strongly convex objectives on the affine space of matrices agreeing with the training data. Under \eqref{slack}, with probability tending to one, one of their unique minimizers is $X$.
+\end{lemma}
+
+We prove the lemma in Sections~\ref{objectives}--\ref{repair}. First we show why a list suffices. The argument works for \emph{any} training-only list of at most $n$ feasible matrices containing $X$. No independence among candidates is needed.
+
+Write $\mathcal D(Y)=\left(\begin{smallmatrix}0&Y\\Y^\top&0\end{smallmatrix}\right)$ for symmetric dilation, and $A=\mathcal D(X)$. Its eigenvalues are the signed singular values, with each zero counted twice. Throughout, $\opn H$ is operator norm, $\F H$ is Frobenius norm and $\mx H$ is the maximum absolute entry. Put
+\[
+             K=t^3,\qquad M=\lceil n/t\rceil .
+\]
+
+\begin{lemma}[Sparse vectors in large spectral windows]\label{window}
+With probability tending to one, every spectral projection $P$ of $A$ onto an interval containing at least $M-4K$ eigenvalues, counted with multiplicity, satisfies
+\[
+            \|P v\|_2\ge t^{-1}\|v\|_2
+       \quad\text{for every vector supported on at most $2K$ coordinates.}
+\]
+\end{lemma}
+\begin{proof}
+There are $O(n^2)$ interval projections since the eigenvalues are deterministic. For each such projection of rank $r$ the mean is $(r/(2n))I$. Indeed each signed singular vector has equal squared length on the two sides and the zero space has equal dimensions there. The two Haar rotations give zero mean across sides and scalar means within sides, also on each pair of connected components. Each entry of the conjugated projection is Lipschitz with absolute constant in the two frames. Haar concentration \cite[Theorem 5.17]{Meckes} and a union bound give maximum entrywise deviation $O(\sqrt{\log n/n})$ simultaneously. On a coordinate set of size at most $2K$ the norm of this deviation is at most $2K$ times the entry bound, hence $o(1/t)$. The lower bound follows from $\|Pv\|_2^2=v^\top Pv$.
+\end{proof}
+
+\section{Choosing the right completion}\label{select}
+For each exact candidate $Y_i$ let $\widehat Y_i$ be any approximation within Frobenius error $\tau$, where $0\le\tau\le n^{-8}$. The case $\tau=0$ describes a finite system of conditions. Numerical evaluation will use $\tau=\eps/n^8$.
+
+\paragraph{Two tests.}
+Keep first those candidates for which the largest absolute discrepancy of $\widehat Y_i$ on $V_{\rm test}$ is at most $\tau$. For each survivor $i$, sort the eigenvalues of $\mathcal D(\widehat Y_i)$. Consider every consecutive string of $\ell\ge M$ eigenvalues in that list with endpoints $a\le b$ and $b-a\le2\tau$. A survivor $j$ qualifies for output if, for every such string from \emph{every} survivor $i$, the dilation of $\widehat Y_j$ has at least $\ell$ eigenvalues in
+\begin{equation}\label{test}
+                  [a-R,b+R],\qquad R=64nt\tau .
+\end{equation}
+Return any qualifying approximation. Declare failure if none qualifies. All tests use polynomially many comparisons. At zero tolerance a qualifying candidate must match each large exact multiplicity of every survivor at that very eigenvalue.
+
+\begin{lemma}[Selection]\label{choose}
+Suppose the exact feasible list contains $X$ and $A$ has an eigenvalue $\lambda$ of multiplicity $r\ge c n$ separated by a gap $\gamma>0$ from every other distinct eigenvalue, with $c,\gamma$ fixed. A sole eigenvalue qualifies with any gap. On the event of Lemma~\ref{window} and a test-mask event of probability $1-o(1)$, for all large $n$ a true candidate qualifies and every qualifying approximation is within $n^8\tau$ of $X$ in Frobenius norm, simultaneously for all indicated $\tau$.
+\end{lemma}
+\begin{proof}
+Condition on $X$, training and the exact list. For each candidate mark the $K$ largest absolute errors outside training, resolving ties by index. The probability the test misses any one marked set is at most $\exp(-hK/N)\le e^{-t^2}$. Take a union bound over at most $n$ candidates. This event concerns only the exact list. For a survivor the exact error on the test is at most $2\tau$, so outside its marked set every exact error is at most $2\tau$ as well.
+
+Consequently each surviving numerical dilation has the form
+\begin{equation}\label{decomp}
+        B=A+E+F,\qquad E=P_S E P_S,\quad |S|\le 2K,\quad
+        \opn F\le 3n\tau .
+\end{equation}
+Here $P_S$ projects onto the endpoints of the marked cells on the two sides. Take $E$ to be the dilation of the exact error on those cells. The other exact errors have Frobenius norm at most $2n\tau$ before dilation, and the approximation adds at most $\tau$ in operator norm. No bound on $\opn E$ is used.
+
+\paragraph{A true candidate qualifies.}
+It passes the test on entries. Consider any string in a surviving $B$ as in \eqref{test}, with midpoint $u$. By Weyl's bound $A+E$ has an $\ell$-dimensional spectral subspace (or a subspace of one) with eigenvalues within $w=4n\tau$ of $u$. Let $P$ project for $A$ onto that same closed interval. The count there drops by at most $2\operatorname{rank}E\le4K$ by interlacing at the two endpoints. In particular Lemma~\ref{window} applies. On the chosen subspace, for any unit vector $v$,
+\begin{equation}\label{project}
+ t^{-1}\|Ev\|_2\le\|PEv\|_2
+ \le\|P(A+E-uI)v\|_2+\|P(A-uI)v\|_2\le 2w.
+\end{equation}
+Thus $\|(A-uI)v\|_2\le(1+2t)w$. The min--max principle applied to $(A-uI)^2$ gives at least $\ell$ eigenvalues of $A$ within $(1+2t)w$ of $u$. A true numerical candidate moves these by at most $\tau$, fitting inside \eqref{test}.
+
+\paragraph{Every qualifier is accurate.}
+The true candidate supplies a string of length $r$ in $[\lambda-\tau,\lambda+\tau]$. For a qualifier use \eqref{decomp} again. By \eqref{test} and Weyl, $A+E$ has an $r$-dimensional invariant subspace with orthogonal projection $Q$ and eigenvalues within $w'=70nt\tau$ of $\lambda$. Let $P$ now be the true $\lambda$ projection. Since $P(A-\lambda I)=0$, the argument of \eqref{project} gives
+\[
+      \opn{EQ}\le t w',\qquad
+      \opn{(I-P)Q}\le(1+t)w'/\gamma .
+\]
+The latter bound is $o(1/t)$ uniformly. For equal-rank projections $\opn{P-Q}=\opn{(I-P)Q}$ by principal angles. Hence $\|Qv\|_2\ge(2t)^{-1}\|v\|_2$ for vectors supported on $S$. Applying this to the range of $E$ and using symmetry gives
+\[
+           \opn E\le 2t\opn{QE}=2t\opn{EQ}\le 2t^2 w' .
+\]
+Thus the matrix error is at most $\sqrt n(2t^2 w'+3n\tau)\le n^8\tau$ for large $n$. This includes exact equality when $\tau=0$.
+\end{proof}
+
+Condition \eqref{slack} ensures such an eigenvalue. There are only boundedly many selected levels by separation and boundedness. At least one must have multiplicity bounded below by a fixed fraction of $n$. The zero block, if used, contributes twice its size in the dilation. No choice of this witness is required from the decoder.
+
+\section{Constructing the list}\label{objectives}
+Write $\sigma_i(Y)$ in decreasing order and $K_r(Y)=\sum_{i=1}^r\sigma_i(Y)$, with $K_0=0$. Enumerate descriptions of the following data.
+\begin{itemize}
+\item A bit $e$ and a finite list of distinct rational fractions $u_j\in(0,1)$. Define
+\[
+       f(Y)=eK_n(Y)+\sum_j K_{\lfloor n u_j\rfloor}(Y).
+\]
+\item A dyadic $0<\beta<1$ and a fixed polynomial pilot program. Independently pilot cells at rate $\beta$, using the training sample as described below. With $D$ the pilot set and $P_D$ the mask setting other entries to zero, compute
+\[
+ Z_0=P_DX/\beta,\qquad
+ Z_{i+1}=f_i[Z_i]+\beta^{-1}P_D(X-f_i[Z_i]),\qquad T=f_*[Z_l].
+\]
+The filters are odd polynomials with rational coefficients applied to singular values, equivalently linear combinations of $Z(Z^\top Z)^a$.
+\end{itemize}
+The candidate $Y$ is the unique minimizer on the training affine space of
+\begin{equation}\label{obj}
+    \Psi(Y)=f(Y)-\langle T,Y\rangle_F+\frac{1}{2n^2}\F Y^2 .
+\end{equation}
+The small quadratic ensures even an unsuccessful description has a unique finite answer.
+
+Use the first $n$ binary strings in length order with lexicographic ties, skipping invalid descriptions. Use explicit lists, unary step counts, degrees and dyadic exponents, and binary rational coefficients. Every fixed description eventually appears. Skip a program if $\F T>n^2$ or if the pilot count overflows training. Fail if the zero-filled training matrix has Frobenius norm above $n^2$. These caps allow uniform computation bounds. Draw a binomial count with $N$ trials at rate $\beta$ and use that many cells in a uniform ordering of training. Conditional on the training mask, this rule uses no information about the held-out values or locations. All uniform orders, including the train-test split, may use independent dyadic keys of mesh at most $n^{-10}$ with failure on a tie. The total collision probability is $o(1)$.
+
+\paragraph{A successful description exists on every subsequence.}
+Pass along any subsequence to one where $b_n$ and the symmetrized singular laws converge, the selected levels and fractions converge, and selection flags and counts are fixed. This is possible by compactness and separation. Discard selected blocks of limiting fraction zero. Put $e=1$ exactly when a selected zero block remains. Order the remaining $k$ positive levels in decreasing order and let $h_j$ count all singular values strictly larger than level $j$. Pass further so $h_j/n$ converge. Write
+\[
+ q_n=\frac{z^2+\tfrac12\sum_{j=1}^k m_j(m_j+1)}{N},\qquad
+ q=\lim q_n,\qquad b=\lim b_n ,
+\]
+using only retained blocks. Then $b+q>1$. Fix a dyadic $\beta<b$ with $p=1-\beta<q$, and for each retained positive level choose one rational $u_j$ such that eventually
+\begin{equation}\label{interior}
+     \theta_j=\frac{\lfloor n u_j\rfloor-h_j}{m_j}\in[1/3,2/3].
+\end{equation}
+The limiting rank intervals have positive length, so this is possible. These choices concern one fixed list member. The algorithm never locates the exact blocks.
+
+\paragraph{The subgradient center.}
+Write $S_j=U_j V_j^\top$ for the partial isometry of block $j$ and use $S_{>j}$ for the sum of the partial isometries at all strictly larger levels. Let $S_+$ be the full positive polar factor, zero on the null block. Define
+\[
+       C_X=eS_++\sum_{j=1}^k(S_{>j}+\theta_j S_j).
+\]
+Let $\B$ be the Frobenius orthogonal projection keeping the entire selected zero block in singular coordinates and the symmetric parts of the selected positive diagonal blocks, zero elsewhere. Use the smaller projection
+\begin{equation}\label{tracefree}
+       \B_0 H=\B H-\sum_{j=1}^k S_j\langle S_j,H\rangle_F/m_j .
+\end{equation}
+It removes exactly one dimension from each positive block.
+
+\begin{lemma}\label{subgrad}
+If $\B_0 H=H$ and $\opn H\le1/4$, then $C_X+H\in\partial f(X)$.
+\end{lemma}
+\begin{proof}
+For the cut in block $j$ take the identity above the block, zero below and the symmetric matrix $\theta_j I+U_j^\top H V_j$ inside. Its block eigenvalues lie in $[0,1]$ and sum to $\lfloor n u_j\rfloor-h_j$ by \eqref{tracefree}. Such a matrix is a convex combination of projections of that rank, by diagonalizing and using the vertices of the sliced unit cube. Each projection gives an active supporting functional for the Ky Fan norm by the singular value trace inequality. When $e=1$, the nuclear norm adds the positive polar factor and any contraction on the null block, which accommodates the remaining part of $H$. Sum these supports.
+\end{proof}
+
+\section{Approximating the center without finding the spectrum}\label{pilot}
+We spell out the inputs from \cite[Lemmas 2--5]{MC} and \cite[Section 5]{S}. We need a single fixed rational program on our extracted subsequence, with arbitrarily small prescribed constant $\eta>0$ in
+\begin{equation}\label{pilotbounds}
+ \rowcol(C_X-T)\le\eta,\qquad \mx{C_X-T}=O(\sqrt{\log n/n})
+\end{equation}
+with probability tending to one. Here $\rowcol$ is the largest Euclidean length of a row or column. The ideal pilot uses independent bits of rate $\beta$.
+
+\paragraph{A fixed polynomial target.}
+In singular coordinates the coefficients of $C_X$ are constant between selected levels, with a specified intermediate value at each selected level. The numbers $\theta_j$ converge. There is a fixed continuous odd scalar function $g_*$ on $[-L,L]$ whose values on the singular list approximate these coefficients uniformly to $o(1)$. Use the limiting intermediate values on small neighborhoods of the selected limiting levels, join to the adjacent constants in the empty gaps, and set $g_*(0)=0$. When $e=1$ a fixed gap separates zero from all positive levels. When $e=0$ the desired coefficients vanish below the lowest selected level. This construction needs no gaps among the other values. Approximate $g_*$ uniformly by a rational odd polynomial $P$ to any fixed tolerance. In particular $\opn{P[X]-C_X}$ can be made smaller than $\eta/8$ eventually.
+
+\paragraph{A fixed program approximates $P[X]$.}
+Let $\nu$ be the symmetrized limiting law. Its squared atom masses sum to at least $q$, since each positive fraction splits equally between two signs. The scalar projection lemmas of \cite{MC} allow the normalized squared error $v$ of a fixed-horizon pilot state to be made arbitrarily small. In detail, start at $v=(p/\beta)\int x^2\,d\nu$. For positive $v$ project the Gaussian noise of variance $v/n$ onto finitely many odd singular powers of the noisy matrix in the limiting normalized trace pairing. Choose the projection $L_v$ with squared length $\rho v$, where $\rho>p+\delta$ for fixed $0<\delta<q-p$. The filter $Z-L_v/\rho$ has noise-orthogonal error. By the transfer lemma the next variance is at most
+\[
+                (p/\beta)((p+\delta)^{-1}-1)v
+\]
+with multiplier strictly below one. Stop at the target or at zero.
+
+The same transfer gives the limiting normalized squared error of $P[Z_l]$ against $P[X]$ by the Gaussian reference at the final variance. It tends to zero as that variance decreases, by expanding the polynomial and using bounded signal norm and Gaussian moments. Continuity in all program coefficients follows from the fixed trace expansion in \cite[Lemma 4]{MC}. Hence a fixed rational perturbation yields $\F{T-P[X]}/\sqrt n<\eta/8$ with probability tending to one. No orthogonality is needed after perturbing. The zero initial variance case uses the zero-step state.
+
+\paragraph{Uniform rows, columns and entries.}
+Apply the row argument in \cite[Section 5]{S} to $T-P[X]$. The extra polynomial in the signal has fixed degree, bounded operator norm and the same row and column permutation symmetries. For clarity, with a fixed mask, truncate intermediate states to sufficiently large fixed operator balls for concentration. Products telescope on these balls, giving a fixed Lipschitz constant in the Haar frames. Bilinear tests have zero untruncated component means by oddness and flipping unused rows in each monomial to compare components. Haar concentration and two sphere nets bound the operator norms except with exponentially small probability, inductively making truncation errors in the means exponentially small by polynomial growth. This gives uniform integrability of the normalized squared error and a maximum-entry bound $O(\sqrt{\log n/n})$.
+
+Squared row lengths concentrate about their conditional means by the same truncation. The untruncated means are uniformly bounded fixed-degree polynomials of the independent mask bits, invariant under row permutations fixing the tested row and all column permutations. Each bit orbit has size at least $n$. Their centered fourth moments are $O(n^{-2})$ by \cite[Lemma 4.3 and its moment estimate]{K}. A union bound and exchangeability thus control all row lengths by the normalized error bound with slack. Transposition handles columns. The residual $P[X]-C_X$ has row and column lengths at most its operator norm and the same maximum-entry bound by Haar concentration on its bounded deterministic coefficients. This proves \eqref{pilotbounds} and makes the tilt cap harmless.
+
+\section{Repair with the trace directions removed}\label{repair}
+We finish Lemma~\ref{list} by checking the precise inputs to the three-round argument of \cite[Sections 2--4]{S}. Constants in this section may depend on the extracted subsequence. Only the successful description is analyzed.
+
+\paragraph{Sampling and compression.}
+Choose a small fixed dyadic $d>0$ so $p+2d<q$ and $1-p(1-d)^3<b$. The training fraction tends to $b$. For analysis, extend the pilot ordering to a uniform ordering of all cells. In the ideal independent pilot its erasures $I=D^c$ undergo three independent rounds, each retaining erasures at rate $1-d$. Couple by the multinomial counts for pilot, first release in each of the three rounds and final erasures, using the same ordering. Conditional on the pilot count, the rest of the counts use the corresponding conditional probabilities. Complete unused retention bits independently. The total revealed fits in training with probability $1-o(1)$, and the pilot has precisely the law used by the list algorithm off overflow. This coupling concerns the marginal law for one successful description.
+
+Let $R_I$ restrict to $I$. The projection $\B_0$ has rank $q_n N-k$. Inside its range in singular coordinates choose a fixed subspace of dimension $\lfloor(p+d)N\rfloor$, possible for large $n$. Upon Haar rotation its projection entries differ from the scalar rank fraction identity by $O(\sqrt{\log n/n})$ with summable failure probability. Indeed each entry is Lipschitz with absolute constant, and signed permutations give the scalar mean on each component as in \cite[Section 2]{S}. Enlarge $I$ independently of the frames in a uniform ordering to fraction $p+d/2$ up to rounding. Blanchi's Theorem 1.1 \cite{Bl} applied conditionally on typical frames gives the positive lower edge
+\[
+       \left(\sqrt{u(1-v)}-\sqrt{v(1-u)}\right)^2,\qquad
+        u=p+d,\quad v=p+d/2 ,
+\]
+and zero multiplicity at the origin. By interlacing and projection domination,
+\begin{equation}\label{gap}
+       G=R_I\B_0 R_I^\top\succeq gI,\qquad g=d^2/64
+\end{equation}
+with probability tending to one. Here and below $I$ as a matrix denotes the identity.
+
+\paragraph{Spreading.}
+Use the original $q_n$ as a scalar normalization, and set
+\[
+ \J=\B/q_n-\mathrm{Id},\qquad
+ J_0=\B_0/q_n-\mathrm{Id},\qquad D_0=\J-J_0 .
+\]
+By \cite[Lemma 2]{S}, $\J$ has bounded induced norms for Frobenius and operator norms and $\mx{\J}=O(\sqrt{\log n/n})$ with high probability. The same holds for $J_0$. Indeed each removed map $H\mapsto S_j\langle S_j,H\rangle_F/m_j$ is contractive in both norms since $\|S_j\|_*=m_j$. Also $\mx{S_j}=O(\sqrt{\log n/n})$ by Haar concentration and $m_j\asymp n$, so $\mx{D_0}=O(\log n/n^2)$ in cell coordinates.
+
+Let $W,W_0,V$ be the entrywise squares of $\J,J_0,D_0$, acting on vectorized arrays. Their row and column sums are bounded by the squared Frobenius-induced bounds. For a nonnegative array $H$ with row and column sums at most $a$, the earlier spreading lemma gives $\mx{W^2 H}=O(a/n)$. Entrywise domination yields
+\[
+             W_0^2 H\le 4(W^2+WV+VW+V^2)H .
+\]
+Every term containing $V$ has maximum entry $O(na\log^2 n/n^4)$ by the total mass bound $na$, the row and column sums and the entrywise estimate on $D_0$. Thus $\mx{W_0^2 H}=O(a/n)$, simultaneously for these arrays. No independence of $H$ from the frames is required.
+
+\paragraph{Application of the repair estimate.}
+Choose a sufficiently large fixed $C\ge1$ bounding both induced norms of $J_0$ and making the last spreading bound at most $16 C^4 a/n$. Write $K_{\rm ret}=2/d$ and take $\eta$ in \eqref{pilotbounds} so small that $69K_{\rm ret}^3 C^2\eta/\sqrt g<1/8$. Start from $r_0=P_I(C_X-T)$. For each fresh retention array $T^i$ put $\xi^i=(T^i-(1-d))/d$ entrywise. The first two rounds use
+\[
+ E_i=\xi^i\odot r_{i-1},\qquad
+ \Delta_i=-(\mathrm{Id}+J_0)E_i,\qquad
+ r_i=-J_0 E_i\qquad (i=1,2).
+\]
+Use the full residual arrays. The third correction is
+\[
+       \Delta_3=-\B_0 R_I^\top G^{-1}R_I(\xi^3\odot r_2).
+\]
+Here $\odot$ denotes entrywise product. On every retained cell the corresponding multiplier equals one, so the sum $\Delta$ of corrections satisfies
+\[
+  \B_0\Delta=\Delta,\qquad
+  P_{D_{\rm train}^c}(C_X-T+\Delta)=0.
+\]
+For the norm estimate, Section 4 of \cite{S} uses just the two induced bounds, the maximum-entry and spreading bounds, \eqref{gap}, the pilot bounds and fresh multipliers. In particular the squared Frobenius norm of its conditional coefficient matrix at cell $i$ is $(W_0^2(r_0\odot r_0))_i\le16C^4\eta^2/n$, while its operator norm is $O(\log n/n)$. The interpolation map has Gram matrix $G^{-1}$ since $\B_0$ is a projection. These substitutions give respectively
+\[
+      \opn{\Delta_1}\le6CK_{\rm ret}\eta,\quad
+      \opn{\Delta_2}\le18 C^2 K_{\rm ret}^2\eta,\quad
+      \opn{\Delta_3}\le45 K_{\rm ret}^3 C^2\eta/\sqrt g
+\]
+with high probability by that estimate, which uses \cite{BB}. In particular $\opn\Delta<1/8$. The normalization needs only $\mathrm{Id}+J_0=\B_0/q_n$ to land in the correct subspace.
+
+\paragraph{Sharpness.}
+For any nonzero training-feasible displacement $H$, \eqref{gap} gives $\F{\B_0 H}\ge\sqrt g\F H$. Apply Lemma~\ref{subgrad} with $\Delta+\B_0 H/(8\F{\B_0 H})$. The term $C_X-T+\Delta$ vanishes against $H$. Hence
+\[
+     \Psi(X+H)-\Psi(X)
+      \ge \left(\sqrt g/8-\F X/n^2\right)\F H+\F H^2/(2n^2)>0
+\]
+eventually. Thus this fixed description has minimizer $X$ with high probability. Every subsequence has a further subsequence with such a witness, proving Lemma~\ref{list} without any estimate uniform in the growing list.
+
+\section{Polynomial computation and exact specification}\label{compute}
+\paragraph{Numerical solver.}
+Identify the affine training space with the free entries, origin $Y_0$ the zero-filled training matrix. For each description, the first two terms of \eqref{obj} together are $4n^2$-Lipschitz in Frobenius norm by the caps and the bound $n+1$ on the largest weight. The squared norm splits orthogonally at $Y_0$. Comparing the minimum to $\Psi(Y_0)$ gives $\F{Y_i-Y_0}\le8n^4$ for each exact candidate. On the ball of radius $n^7$ about $Y_0$ the whole objective is $10n^5$-Lipschitz. One SVD gives a subgradient by taking the ordered weights in its singular bases and adding the linear and quadratic derivatives.
+
+For completeness use central ellipsoid cuts in the free dimension $s$, starting with this ball. Test each center, cutting in the direction retaining the halfspace of nonpositive pairing with the restricted subgradient about that center. A zero restricted subgradient solves the problem. In normalized unit-ball coordinates with cut $x_1\le0$, the covering ellipsoid has center $-e_1/(s+1)$, first radius $s/(s+1)$ and other radii $s/\sqrt{s^2-1}$ for $s\ge2$. Substitution verifies containment and its volume ratio is at most $\exp(-1/(2(s+1)))$ by $\log(1+x)\le x$. Use interval halving for $s=1$ and direct output for $s=0$. Affine changes use polynomial work with square roots.
+
+Set $\delta=\tau^2/(2n^2)$ for $\tau=\eps/n^8$. Unless a tested center has objective gap at most $\delta$, the ball of radius $\delta/(20n^5)$ about the minimizer remains in every ellipsoid by convexity and the local Lipschitz bound. It lies in the starting ball. Comparing volumes gives a bound $O(s(s+1)\log(20 n^{12}/\delta))$ on the number of cuts needed. One can compare squared volume ratios directly. The best tested center is within $\tau$ by strong convexity. This works for every description, even unsuccessful ones. Apply Lemma~\ref{choose} to their numerical answers.
+
+\paragraph{Exact output.}
+There is also a finite polynomial-size specification with a unique designated output matrix. We detail it because repeated numerical approximation alone would not supply this representation. For each objective express $f(Y)=\sum_a w_a\sigma_a(Y)$ for known nonnegative decreasing weights. By the trace inequality this is the support function of the convex hull of $U'\diag(w)V'^\top$ over orthogonal pairs. Introduce variables $Y_i$ with training equalities, and a sorted SVD for each, using orthogonality equations, diagonal nonnegativity and order. These give its value $f(Y_i)$ and the signed dilation eigenvalues.
+
+For each $i$, impose the existence of a convex combination $B_i$ of at most $N+1$ such weighted orthogonal products, each pairing with $Y_i$ to $f(Y_i)$, with
+\[
+          P_{D_{\rm train}^c}(B_i-T_i+Y_i/n^2)=0 .
+\]
+Here $T_i$ is the computed tilt. This is necessary and sufficient for optimality by the support-function subgradient formula, the affine optimality condition for a continuous convex function and Carath\'eodory's theorem. Products and weights are auxiliary variables. Each $Y_i$ is uniquely determined by strong convexity.
+
+Impose the two selection tests of Section~\ref{select} at $\tau=0$ on these exact variables. Return a designated matrix constrained to equal some qualifying $Y_i$. The comparisons and counts have polynomial-size Boolean circuits using the sorted eigenvalues. If only polynomial equations are desired, encode gates with binary variables. Use $x=u^2$ for $x\ge0$ and $xu^2=1$ for $x>0$, using the complementary test on a false branch. Branch equations are multiplied by their activation bits. Thus even exact ties have unambiguous truth values. No auxiliary witness needs to be unique. This system is written directly from the training computations, masks and data. It needs no numerical estimate of an unknown spectral gap. Lemmas~\ref{list} and \ref{choose} make its set of designated matrices precisely $\{X\}$ with probability tending to one. This proves Theorem~\ref{main}.
+
+\paragraph{Scope of the reduction.}
+Only the construction of a successful list member uses the fixed-program comparison, compression and repair estimates. The selection lemma uses the Haar interval projections and a single isolated level of macroscopic multiplicity. It makes no distributional assumption about the errors of the other list members. The proof does not extend the efficient threshold to selected levels whose separation shrinks arbitrarily, nor does it assert stability of exact selection under corruption of the observed entries.
+
+\section*{A finite check of the two new steps}
+The accompanying \texttt{check-blind.rb} tests two algebraic consequences using rational arithmetic. Take $n=9$ and singular list $(3,3,3,3,1,1,1,0,0)$, with frames the Householder reflections for $(1,\ldots,9)$ and its reversal.
+
+For a perturbation of one cell, the dilation error acts only on a pair of coordinates. In the example, projection from that pair into each of the $+3$ and zero eigenspaces is injective. For either eigenvalue $\lambda$, any perturbed eigenvector at $\lambda$ must therefore lie in the original eigenspace and in the kernel of the perturbation, by projecting its eigenvalue equation. This costs exactly two dimensions. The check changes each of the 81 cells separately by $10^{-6}$ and by $-13$. In all 162 cases both multiplicities fall from four to two.
+
+For $f=K_9+K_2+K_5$, the supporting coefficients on the two positive blocks are $5/2$ and $4/3$. The check perturbs them by trace-free diagonal values of magnitude at most $1/4$, rotates within the blocks, and adds a null-block contraction. It verifies equality of the supporting pairing and all nine weak majorization inequalities against the ordered weights of $f$. These are small algebraic controls. They do not test the probabilistic estimates or run the full decoder.
+
+\small\raggedright
+\begin{thebibliography}{99}
+\bibitem{K} J.~Kline, \emph{Matrix completion at the Gaussian threshold}, version 1.1.0, \href{https://hexagonmath.org/pdf/2612.07239v1}{Hexagon 2612.07239v1}, \href{https://doi.org/10.5281/zenodo.25587756}{Zenodo 25587756}.
+\bibitem{Meckes} E.~S. Meckes, \emph{The Random Matrix Theory of the Classical Compact Groups}, Cambridge University Press, 2019, Theorem 5.17 in the \href{https://case.edu/artsci/math/mwmeckes/elizabeth/Haar_book.pdf}{author's copy}.
+\bibitem{Bl} L.~Blanchi, \emph{Logarithmic incoherence bounds for MANOVA edges and random paving}, \href{https://hexagonmath.org/abs/2612.06537v1}{Hexagon 2612.06537v1}, Theorem 1.1.
+\bibitem{BB} A.~S. Bandeira, M.~T. Boedihardjo and R.~van Handel, \emph{Matrix concentration inequalities and free probability}, Invent. Math. 234 (2023), 419--487, \href{https://arxiv.org/abs/2108.06312v2}{arXiv:2108.06312v2}, Corollary 2.2 and Lemma 2.5.
+\bibitem{S} \emph{Efficient exact completion at separated singular levels}, 26 December 2026, frozen companion draft, \texttt{separated-levels/levels.pdf}, Sections 2--5 and the dimension argument in Section 6.
+\bibitem{MC} \emph{Matrix recovery at the free entropy dimension}, 26 December 2026, companion draft, Sections 2--4, particularly the fixed-program transfer in Lemma 5.
+\end{thebibliography}
+\end{document}

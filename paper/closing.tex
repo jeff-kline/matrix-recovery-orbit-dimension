@@ -1,0 +1,12 @@
+\section{Open questions}\label{sec:open}
+
+The first question is whether exact recovery is efficient for every list of singular values. Theorem~\ref{th:exact} needs no separation, but Theorem~\ref{th:isolated} gives credit only for repeated singular values that keep a fixed distance from the others. If half of the singular values are $1$ and the other half are $1+1/n$, then, with probability tending to one, any fixed fraction of the entries above $3/4$ determines $X$ among the matrices with these singular values, and we know of no efficient way to find it. The algorithm of Theorem~\ref{th:convex} also compares multiplicities and so relies on exact data. Can $X$ still be found exactly, in polynomial time and near the count $D$, if a few of the revealed entries are wrong?
+
+A second question concerns the width of the transition. Theorem~\ref{th:exact} does not say what happens between $D$ and $D+\delta n^2$ entries. Every row and column must contain enough entries, so when $D$ is close to $n^2$ or the singular values are special the answer may depend on more than a count. For approximate recovery we have no rate of convergence.
+
+A third question is about particular matrices. Theorem~\ref{th:exact} uses random singular vectors. Theorem~\ref{th:convex} finds a given Hadamard matrix, divided by $\sqrt n$, from slightly more than half of its entries, but it does not say that no other orthogonal matrix has the same revealed entries. Is the matrix determined among all orthogonal matrices by a random set of slightly more than half of its entries? For a fixed matrix of this kind the argument of Section~\ref{sec:exact} gives only local uniqueness.
+
+Finally, we have treated only square real matrices. For rectangular matrices the formula of He et al.\ \cite{He} suggests the threshold for approximation, and the speeds of the corresponding orbit suggest the exact one.
+
+\section*{Role of AI}
+AI assisted the derivations, the literature search and the exposition under the author's direction. Process-separated AI reviews checked the proofs; they are not independent expert peer review, and no independent human expert has examined the proofs. The release repository records the sources, the reviews and their dispositions.

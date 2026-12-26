@@ -1,0 +1,78 @@
+\section{A fixed matrix in place of a random one}\label{app:fixed}
+
+This appendix shows that the iteration of Section~\ref{sec:algo} does the same on a fixed matrix with evenly spread singular vectors as on a random one, down to the length of every row and column. The entries of the iterates are sums over paths, and each summand is a product of entries of $X$ and random bits. We sum over the labels along a path one at a time. Some of these sums can be carried out exactly and produce traces, which depend only on the singular values. In every other sum the labels repeat so often that it is small, because no entry of the matrices along the path is large. Kline \cite[Section 2]{SI} proved this for computations that involve only the two singular spaces of a matrix and the partial isometry between them. We follow that argument and extend it to matrices with any number of distinct singular values.
+
+\begin{lemma}[A fixed matrix behaves like a random one]\label{fixedlem}
+Let $X$ be a fixed matrix with singular values $s_i\le L$ that satisfies \eqref{spreadI}. Fix a rate $\beta\in(0,1)$ and odd polynomials $f_0,\dots,f_{T-1}$ and $f_*$, and run the iteration \eqref{update} with a pilot set of rate $\beta$. Let $h$ be a function on the set of singular values with $h(0)=0$, whose size and total variation are bounded by a constant, and put
+\[
+ Y=f_*[Z_T]-\sum_{s>0}h(s)\Psi_s .
+\]
+There are numbers $t_n$, which depend only on $n$, $S$, $\beta$, $h$ and the polynomials, such that with probability tending to one the squared length of every row and of every column of $Y$ is within $o(1)$ of $t_n$, and $\|Y\|_{\max}\le n^{-1/2+o(1)}$. If $U$ and $V$ are random, the same is true with the same numbers $t_n$.
+\end{lemma}
+
+The last statement follows from the others. By Lemma~\ref{flat}, random singular vectors satisfy \eqref{spreadI} with probability tending to one, with $\mu_n$ of order $\sqrt{\log n}$. The bounds below depend on $X$ only through $L$ and $\mu_n$, so we may condition on $U$ and $V$. For the rest of the appendix $X$ is fixed. We may assume that $\mu_n\ge1$, and we write $\delta_n=\mu_n/\sqrt n=n^{-1/2+o(1)}$.
+
+\subsection{Matrices along a path}
+
+An index of a row of $X$ and an index of a column of $X$ are labels of two different \emph{types}. Let $g$ be a function on the set of singular values, with zero included. It defines the matrices
+\[
+ \sum_sg(s)P_s,\qquad\sum_sg(s)Q_s,\qquad\sum_{s>0}g(s)\Psi_s
+\]
+and the transpose of the last one. For the last two we require $g(0)=0$. We call these matrices \emph{edges} with coefficients $g$. The first two connect labels of the same type and the last two connect labels of different types. A product of compatible edges with coefficients $g$ and $g'$ is an edge with coefficients $gg'$. We consider only edges whose coefficients have size and total variation bounded by a constant, where the variation is taken along the singular values in increasing order, beginning with zero. Products keep this property, with another constant. The matrix $X$ is an edge with $g(s)=s$. The normalized trace of an edge between labels of the same type is $\sum_sg(s)m_s/n$, where $m_s$ is the multiplicity of $s$, and it does not depend on the singular vectors.
+
+The entries of an edge are $O(\delta_n)$, except for those on the diagonal of an edge between labels of the same type, which differ from the normalized trace by $O(\delta_n)$. Indeed, for $s>0$ the sums of $P_{s'}-\frac{m_{s'}}nI$, of $Q_{s'}-\frac{m_{s'}}nI$ and of $\Psi_{s'}$ over all $s'\ge s$ are twice the blocks of $\Pi_J-\frac{\operatorname{rank}\Pi_J}{2n}I$ for $J=[s,\infty)$. By \eqref{spreadI} their entries are at most $2\delta_n$. Summation by parts gives the claim for the sum over the positive singular values, however many there are, and $J=\{0\}$ gives it for the term with $s=0$.
+
+We need a slightly larger class. Let $\mathcal M$ consist of the sums of an edge and a matrix of operator norm $O(\delta_n)$, with constants that may grow a bounded number of times. Products of compatible members of $\mathcal M$ belong to $\mathcal M$. If a member connects labels of the same type, then its diagonal part is, up to an error $O(\delta_n)$ in operator norm, the normalized trace of its edge times the identity, and this belongs to $\mathcal M$ too. All other entries of members of $\mathcal M$ are $O(\delta_n)$.
+
+\subsection{Means}
+
+Expand all polynomials and masks in the definition of $Y$. A mask is applied to a matrix whose rows and columns have different types, and it multiplies the entry at a position by a bit that depends on the position. So the entry of $Y$ at $(a,b)$ is a linear combination of boundedly many sums of the following kind, with bounded coefficients. There is a path from a vertex with label $a$ to a vertex with label $b$ whose edges are $X$, $X^\top$ or $\sum_{s>0}h(s)\Psi_s$, and certain pairs of vertices of different types are marked. The sum extends over all labels of the inner vertices. The summand is the product of the corresponding entries of the edges and of the bits at the marked pairs, where a bit is one if the position belongs to $\Gamma$ and zero otherwise.
+
+Fix $a$. The entry of $YY^\top$ at $(a,a)$ is a combination of such sums over closed paths, or cycles, through a vertex with label $a$, the \emph{root}. We sort the terms according to which vertices of the same type have equal labels. This divides the vertices into classes. For a given division the mean of the product of the bits is a constant, namely $\beta$ to the number of distinct marked pairs of classes. What remains is a sum
+\begin{equation}\label{cyc}
+ \sum\ \prod_eM_e(x_e,x_e')
+\end{equation}
+over the labels of all classes except that of the root, where different classes of the same type must have different labels, $M_e\in\mathcal M$ is the edge number $e$ of the cycle, and $x_e,x_e'$ are the labels of its ends.
+
+We simplify \eqref{cyc} by two operations, for as long as one of them applies.
+\begin{enumerate}
+\item[(i)] If two neighboring vertices are in the same class and the cycle has more than one edge, replace the edge between them by its diagonal part, multiply this into the next edge, and merge the two vertices. The cycle loses one edge.
+\item[(ii)] If a class other than that of the root has only one vertex, sum over its label. The sum over all labels of its type multiplies the two edges at the vertex. From it we subtract, for every other class of the same type, the sum in which the vertex joins that class. In each of these terms there is one class fewer, and there are not more edges.
+\end{enumerate}
+After boundedly many operations two kinds of terms remain. The first is a single edge from the root to itself. It contributes the normalized trace of an edge, up to $O(\delta_n)$. The second is a cycle to which neither operation applies. Let it have $v$ classes and $l$ edges. Every class except that of the root has at least two vertices, so $l\ge2v-1$. Neighboring vertices are in different classes, so all entries in the product are $O(\delta_n)$, and the term is at most
+\[
+ n^{v-1}\,O(\delta_n)^l\le n^{v-1-l/2+o(1)}\le n^{-1/2+o(1)} .
+\]
+Since the operations depend only on the division into classes, the terms of the first kind add up to a number that is determined by $S$, $h$, $\beta$ and the polynomials. It is the same for all roots. We take it as $t_n$, and obtain
+\[
+ \E(YY^\top)_{aa}=t_n+n^{-1/2+o(1)}\qquad\text{uniformly in }a .
+\]
+The same argument applies to $(Y^\top Y)_{bb}$. Since $YY^\top$ and $Y^\top Y$ have the same trace, the number for the columns differs from $t_n$ by at most $n^{-1/2+o(1)}$.
+
+\subsection{Fluctuations}
+
+The variance of $(YY^\top)_{aa}$ is a combination of sums over pairs of cycles with the same root. We now divide the vertices of both cycles together into classes. The covariance of the two products of bits is bounded, and it vanishes unless some marked pair of the first cycle and some marked pair of the second have the same labels. So we need only divisions in which at least one class of each type meets both cycles. Apply operations (i) and (ii) to the two cycles, where a class is summed in (ii) only if it has a single vertex in both cycles together. A class that meets both cycles has more than one vertex, so (ii) does not remove it, and (i) leaves at least one of its vertices in each cycle. Hence at the end there is still a class of each type that meets both cycles. In particular neither cycle has shrunk to a single edge, and neighboring vertices are in different classes. Every class has at least two vertices, the class of the root included, so the two cycles have $l\ge2v$ edges in all. Each of these boundedly many terms is at most $n^{v-1}\,O(\delta_n)^l\le n^{-1+o(1)}$, and therefore
+\[
+ \operatorname{Var}(YY^\top)_{aa}\le n^{-1+o(1)} .
+\]
+For $\E Y_{ab}^2$ we join two paths from $a$ to $b$ into one cycle and never sum the classes of $a$ and $b$. These have different types, so they are different, and at the end every other class has at least two vertices. Hence $l\ge2(v-2)+2$, each term is at most $n^{v-2}\,O(\delta_n)^l$, and $\E Y_{ab}^2\le n^{-1+o(1)}$. Columns are treated in the same way.
+
+It remains to pass from second moments to all rows, columns and entries at once. Both $Y_{ab}$ and $(YY^\top)_{aa}$ are polynomials of bounded degree in the independent bits of $\Gamma$. For such a polynomial $F$ of degree $k$ and every fixed integer $r\ge1$,
+\begin{equation}\label{hyper}
+ \E F^{2r}\le C_{r,\beta}^{kr}\,(\E F^2)^r .
+\end{equation}
+To see this, let $\zeta$ be a bit of $\Gamma$, centered and divided by its standard deviation. For real $x,y$ the expansion of $\E(x+y\zeta)^{2r}$ begins with $x^{2r}$ and has no term that is linear in $y$. For odd $j\ge3$ we have
+\[
+ 2|x|^{2r-j}|y|^j\le|x|^{2r-j+1}|y|^{j-1}+|x|^{2r-j-1}|y|^{j+1},
+\]
+so the terms with odd powers of $y$ can be absorbed into those with even powers from $y^2$ on, at the cost of larger coefficients. Hence there is a constant $C_{r,\beta}\ge1$ with
+\[
+ \E(x+y\zeta)^{2r}\le x^{2r}+C_{r,\beta}\sum_{i=1}^rx^{2r-2i}y^{2i}\le(x^2+C_{r,\beta}\,y^2)^r .
+\]
+Write $F=F_0+\zeta F_1$, where $F_0,F_1$ do not involve $\zeta$ and $F_1$ has degree at most $k-1$. The inequality just proved and the triangle inequality in $L^r$ give
+\[
+ (\E F^{2r})^{1/r}\le(\E F_0^{2r})^{1/r}+C_{r,\beta}(\E F_1^{2r})^{1/r},
+\]
+and since $\E F^2=\E F_0^2+\E F_1^2$, \eqref{hyper} follows by induction on the number of bits.
+
+Now fix $c>0$ and choose $r$ with $rc>2$. By \eqref{hyper} and Markov's inequality each of the events $|Y_{ab}|>n^{-1/2+c}$ and $|(YY^\top)_{aa}-\E(YY^\top)_{aa}|>n^{-1/2+c}$ has probability at most $n^{-2rc+o(1)}\le n^{-3}$ for large $n$, and so has the corresponding event for each column. There are at most $n^2+2n$ of these events. Since $c$ was arbitrary, this proves Lemma~\ref{fixedlem}.

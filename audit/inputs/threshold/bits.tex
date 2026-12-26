@@ -1,0 +1,153 @@
+\section{How much information is missing}\label{sec:bits}
+
+We now count the bits that the data leave open. The main result of this section, Theorem~\ref{joint}, holds at a specified resolution and allows the observations themselves to be rounded. It implies Theorem~\ref{th:bits}. A single estimate in its proof, the list bound \eqref{list}, also gives the negative halves of Theorems~\ref{th:approx} and~\ref{th:gauss}.
+
+\subsection{The count at a specified resolution}
+
+Let $R$ be either kind of data from Section~\ref{sec:geometry}. For $h>0$ let $Q_h$ round each coordinate to the nearest multiple of $h/\sqrt n$, with a fixed rule for ties, and let $Q_0y=y$. The decoder holds $R$ and $Q_hRX$. Rounding moves the vector by at most $h\sqrt n/2$, so every matrix with the same rounded data as $X$ lies in
+\[
+ \mathcal F_h(X,R)=\{Z\in\orb:\ \|R(Z-X)\|\le h\sqrt n\},
+\]
+and $\mathcal F_0$ is the set of matrices with exactly the same data. Define the number of missing bits by
+\begin{equation}\label{missing}
+ \miss(\eps,h)=\Phi(\eps)-\Phi_m(\max\{\eps,h\}),\qquad\text{so that}\qquad
+ \miss(\eps,0)=\sum_{j>m}\log_2\max(1,\lambda_j/\eps).
+\end{equation}
+For exact data the count is what one would obtain if the $m$ observations fixed the $m$ fastest directions and gave no information about the others. The theorem says that this is right to leading order, although no observation corresponds to a particular direction.
+
+\begin{theorem}[Missing bits at a given resolution]\label{joint}
+Let the singular values be deterministic numbers in $[0,L]$, let $0\le m\le N$, let $\eps=\eps_n\to0$ and $0\le h=h_n\le1$, and put $T=N\log_2(1/\eps)$. Then
+\begin{equation}\label{geo}
+ \log_2\cov_\eps(\mathcal F_h(X,R))=\miss(\eps,h)+o_{\PP}(T).
+\end{equation}
+For every fixed $\eta>0$ the following hold.
+\begin{enumerate}
+\item[(a)] A message of $\lceil\miss(\eps,h)+\eta T\rceil$ bits suffices for the decoder to return $\widehat X$ with $\av{\widehat X-X}\le\eps$ with probability tending to one. The encoder sees $X$ and needs neither $R$ nor the data. The same event covers all changes of $RX$ of Euclidean norm at most $h\sqrt n$.
+\item[(b)] With at most $\miss(\eps,h)-\eta T$ bits the probability of success tends to zero for the rounded data, or for the exact data if $h=0$, even if the encoder sees $R$ and the data.
+\end{enumerate}
+\end{theorem}
+
+Here a code is a pair of measurable maps, possibly with shared randomness independent of $X$ and $R$. It may depend on $S$. At the end of this section we show that the encoder can instead send a short description of $S$.
+
+The order of limits in Theorem~\ref{th:bits} matters when singular values cluster. Take $\lfloor n/2\rfloor$ singular values $1+n^{-\kappa}i/n$ with $\kappa>0$, let the others be zero, and let $m/N\to b$ with exact data. A fraction $5/8$ of the speeds has order one. Another fraction $1/8$ comes from differences of positive singular values and has order $n^{-\kappa}$. If $\eps=n^{-a}$ with $a>0$, then $\miss(\eps,0)/T$ tends to
+\[
+ (5/8-b)_++(1-\kappa/a)_+\bigl[(3/4-b)_+-(5/8-b)_+\bigr].
+\]
+At $b=5/8$ nothing is missing, to leading order, until the resolution becomes finer than the width of the cluster. After that the additional speeds must be paid for. This is how the approximate count of Theorem~\ref{th:approx} turns into the exact count of Theorem~\ref{th:exact}.
+
+\subsection{A change of variables}
+
+Fix a row design $R$ and $k\le D_0$, put $f=R_kF$ and $l=D_0-k$, and let $\pi_I$ be the restriction of the pair $(U,V)$ to a set $I$ of $l$ of its $2N$ coordinates. At every point with $J_k>0$,
+\[
+ J_k\le\sum_{|I|=l}|\det\dd(f,\pi_I)| .
+\]
+To see this, use an orthonormal tangent basis that ends in a basis of $\ker\dd f$. Each determinant is, in absolute value, $J_k$ times a minor of the kernel basis, and the squares of these minors sum to one.
+
+Each map $(f,\pi_I)$ takes any value at no more than $2^{2N}$ regular points. In the $2N$ unknown entries of $U$ and $V$ this is a square system: the $n(n+1)$ orthogonality equations, the $k$ observations and the $l$ coordinates, all of degree at most two. The orthogonality equations have independent gradients at every orthogonal pair, so a regular point on the group is a nonsingular isolated solution in complex affine space. The B\'ezout bound applies to such solutions even if the system has other components, because any finite set of them persists under a small generic perturbation.
+
+Now let $E$ be a Borel set in $\Gr$ on which $J_k\ge j_*>0$, and suppose that for each $I$ the coordinates $\pi_I$ of the points of $E$ with observation $y$ have $l$-dimensional volume at most $v(y)$. Integrate the determinants by the change of variables formula over countably many regular charts, use the bound on the number of preimages and the $2^{2N}$ choices of $I$, and divide by the volume \eqref{volume}. This gives
+\begin{equation}\label{area}
+ \PP(E\mid R)\le C^Nn^{D_0/2}j_*^{-1}\int_{\R^k}v(y)\,\dd y .
+\end{equation}
+
+We use this inequality twice. The first use bounds the chance that the data fall near a given point. Fix $0<t\le1$, let $r_t=\#\{j:\lambda_j>t\}$, and put $k=\min(m,(r_t-p)_+)$. Let $\mathcal E$ be the event of Lemma~\ref{jac} for this $k$, or the certain event if $k=0$. Then for each fixed $c_1$ and any center $a=a(R)$,
+\begin{equation}\label{small}
+ \PP\{\mathcal E,\ \|RX-a\|\le c_1t\sqrt n\mid R\}\le C_\delta^N\,2^{-\Phi_m(t)+p\log_2(\Lambda/t)} .
+\end{equation}
+Indeed the first $k$ observations lie in a ball of volume at most $C^Nn^{-k/2}t^k$, and there $v(y)\le C^Nn^{-l/2}$ since the pair of frames has norm $\sqrt{2n}$. By \eqref{area} and Lemma~\ref{jac} the exponent is $-\sum_{j\le k}\ell_t(\lambda_{j+p})$, which differs from $-\Phi_m(t)$ by at most $p\log_2(\Lambda/t)$. The event $\mathcal E$ does not depend on the center, which will allow us to sum over many centers.
+
+\subsection{The list bound}
+
+The second use of \eqref{area} bounds the success of a list. Consider any measurable list of at most $K$ matrices computed from $R$, $RX$, $S$ and an independent seed. For every $0<\eps\le1$,
+\begin{equation}\label{list}
+ \PP\{\text{some matrix in the list is within }\eps\text{ of }X\}\le o(1)+K\,C_\delta^N\,2^{-\miss(\eps,0)+2p\log_2(\Lambda/\eps)} ,
+\end{equation}
+where the $o(1)$ does not depend on $K$ or on the list. If at most $m+p$ speeds exceed $\eps$, the right side is at least one when $K\ge1$. Otherwise take $k=m$ and $u=\lambda_{m+p}>\eps$. On the event of Lemma~\ref{jac},
+\[
+ J_m\ge C_\delta^{-N}\prod_{j=p+1}^{m+p}\lambda_j=C_\delta^{-N}u^m\,2^{\Phi(u)-\Phi_p(u)} .
+\]
+By Lemma~\ref{image} the observations range over a set of volume at most $C^Nn^{-m/2}u^m2^{\Phi(u)}$. Dividing by the lower bound for $J_m$ leaves $C_\delta^Nn^{-m/2}2^{\Phi_p(u)}$. For each fixed $y$ the list has fixed centers. Cover their preimages by \eqref{tube} with $t=\eps$ and this $u$, and project the covering balls to the $l=D_0-m$ coordinates in $I$. This gives
+\[
+ v(y)\le K\,C^N(u/\eps)^{D_0}\,2^{-\Phi(\eps)+\Phi(u)}\,n^{-l/2}(\eps/u)^l .
+\]
+The balls have radius proportional to $\eps/u$ rather than $\eps$, which is what keeps the estimate sharp when $u$ is small. In \eqref{area} the powers of $n$ cancel, and apart from $\log_2K+O_\delta(N)$ the exponent is
+\begin{align*}
+ -\Phi(\eps)+\Phi(u)+m\log_2(u/\eps)+\Phi_p(u)
+ &=-\miss(\eps,0)+\sum_{j=m+1}^{m+p}\ell_u(\lambda_j)+\Phi_p(u)\\
+ &\le-\miss(\eps,0)+2p\log_2(\Lambda/\eps).
+\end{align*}
+This proves \eqref{list}.
+
+For rounded data there is a similar bound. If $h\ge\eps$, then for fixed $R$ the rounded data take at most $C^N2^{\Phi_m(h)}$ values by Lemma~\ref{image}. The union of the corresponding lists is one list, and \eqref{masshi} bounds its success probability by $KC^N2^{-\miss(\eps,h)}$. If $h<\eps$, exact data can simulate rounded data, and \eqref{list} applies. In all cases
+\begin{equation}\label{alllists}
+ \PP\{\text{list success}\}\le o(1)+K\,C_\delta^N\,2^{-\miss(\eps,h)+2p\log_2(\Lambda/\eps)} .
+\end{equation}
+If the tolerance $\eps$ is replaced by a fixed multiple of $\eps$, the bound changes by a factor $C^N$, since a larger ball can be covered by $C^N$ balls of radius $\eps$.
+
+\subsection{Proof of Theorem~\texorpdfstring{\ref{joint}}{on missing bits}}
+
+We begin with the upper bound. Put $t=\max(\eps,h)$. By Lemma~\ref{orbit} there is a deterministic $\eps/2$-net $\mathcal C$ of $\orb$ with at most $C^N2^{\Phi(\eps)}$ points. Let
+\[
+ Z=\#\{c\in\mathcal C:\ \|Rc-RX\|\le3t\sqrt n\}
+\]
+be the number of net points that nearly agree with the data. Apply \eqref{small} to each center $Rc$ and add. The event $\mathcal E$ is the same for every term, so
+\[
+ \E[\one_{\mathcal E}Z]\le C_\delta^N\,2^{\miss(\eps,h)+p\log_2(\Lambda/t)} .
+\]
+Given $\eta>0$, choose $\delta$ small. Since $\PP(\mathcal E^c)=o(1)$, Markov's inequality gives $Z\le2^{\miss(\eps,h)+\eta T/2}$ with probability tending to one. Every point of $\mathcal F_h$ is within $\eps/2$ of a net point counted by $Z$, which proves the upper bound in \eqref{geo}.
+
+To turn the count into a code, give each net point an independent uniform label of $\sigma=\lceil\miss(\eps,h)+\eta T\rceil$ bits. The encoder sends the label of the first net point within $\eps/2$ of $X$. The decoder keeps the net points with this label whose observations are within $(h+\eps/2)\sqrt n$ of the received data, outputs the survivor if there is exactly one, and otherwise declares failure. For every allowed change of the data the right net point survives, and all its competitors are counted by $Z$. Given $X$ and $R$, the probability that some competitor has the same label is at most $(Z-1)2^{-\sigma}$, which is small on the event just established. The bound covers all perturbations at once, even those chosen after the labels are seen. This is the binning argument of Wyner and Ziv \cite{WZ}. The encoder did not use $R$, and averaging over the labels gives a deterministic code for each $S$. This proves (a).
+
+For (b), a decoder that receives $\sigma$ bits has at most $2^\sigma$ possible outputs once the data and the seed are fixed. Apply \eqref{alllists} with $K=2^\sigma$ and $\delta$ small compared with $\eta$.
+
+It remains to prove the lower bound in \eqref{geo}, and here the list must be chosen from the data alone. Let $K=\lfloor2^{\miss(\eps,h)-\eta T}\rfloor$, which we may assume is positive. From $v=Q_hRX$ form the compact set of points of $\orb$ whose data lie in the closed rounding cell of $v$, or equal $v$ if $h=0$. It contains $X$ and is contained in $\mathcal F_h$. If $\cov_\eps(\mathcal F_h)\le K$, then $K$ open balls of radius $2\eps$ with rational centers cover this compact set. Enumerate all such tuples of centers and use the first that covers, or a default if none does. For a fixed tuple the existence of an uncovered point is a closed condition on $(R,v)$, so the rule is measurable. Thus a small covering number would give a successful list at radius $2\eps$, and \eqref{alllists} makes this unlikely. This completes the proof of Theorem~\ref{joint}. The same argument gives \eqref{geo} for the closed cell itself.
+
+The code can be made independent of $S$. Suppose that only $L$ and the length of the message are given. Round each singular value down to a multiple of $\eps/8$ and send the rounded list first, at a cost of $n\lceil\log_2(2+8L/\eps)\rceil=o(T)$ bits. For each rounded list fix an $\eps/4$-net of its orbit. Rounding moves $X$ by at most $\eps/8$ and changes each speed by at most $\eps$, so $\Phi(\eps/4)$ for the rounded list is at most $\Phi(\eps)+O(N)$ for the true one, and the rest of the argument is unchanged.
+
+\subsection{Limiting laws and the negative results}
+
+We now let $m/N\to b$ and $\nu_n\Rightarrow\nu$ and deduce Theorem~\ref{th:bits}. For fixed $t>0$ the function $\ell_t$ is bounded and continuous on $[0,\Lambda]$, so $\Phi(t)/N$ converges by Lemma~\ref{counts}. So does $\Phi_m(t)/N$, because
+\[
+ \frac{\Phi_m(t)}N=\min_{0\le x\le\ell_t(\Lambda)}\Bigl\{\frac mN\,x+\frac1N\sum_{j=1}^N(\ell_t(\lambda_j)-x)_+\Bigr\}
+\]
+and the expression in braces converges uniformly in $x$. After division by $\log_2(1/t)$, the function $\ell_t$ tends to the indicator of $(0,\infty)$ in $L^1$ of the limiting law of the speeds as $t\to0$. Hence the limit of $\Phi(t)/(N\log_2(1/t))$ as $n\to\infty$ tends to $d(\nu)$ as $t\to0$, and the corresponding limit for $\Phi_m$ tends to $\min(b,d(\nu))$. In particular
+\begin{equation}\label{coefficient}
+ \lim_{\eps\to0}\lim_{n\to\infty}\frac{\miss(\eps,0)}{N\log_2(1/\eps)}=(d(\nu)-b)_+ ,
+\end{equation}
+and for data rounded at $h=\eps^\alpha$ with $0\le\alpha\le1$ the limit is $d(\nu)-\alpha\min(b,d(\nu))$.
+
+\begin{proof}[Proof of Theorem~\ref{th:bits}]
+Suppose that the least number of bits, divided by $N\log_2(1/\eps)$, had an inner upper or lower limit that stayed away from $(d(\nu)-b)_+$ along some $\eps_i\to0$. Choose $n_i$ increasing so quickly that the normalized sums at $(n_i,\eps_i)$ are within $1/i$ of their limits in $n$ and the gap is still present. This contradicts Theorem~\ref{joint} along the sequence $(n_i,\eps_i)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:approx}(b) and Theorem~\ref{th:gauss}(b)]
+Let $b<d(\nu)$ and put $\delta=(d(\nu)-b)/9$. An estimator is a list with $K=1$. By \eqref{coefficient}, when $\eps$ is small enough and fixed,
+\[
+ \miss(\eps,0)-2p\log_2(\Lambda/\eps)\ \ge\ \tfrac12(d(\nu)-b)\,N\log_2(1/\eps)
+\]
+for all large $n$. Decrease $\eps$ further, if necessary, so that the right side exceeds $(1+\log_2C_\delta)N$. Then \eqref{list} shows that the probability of success tends to zero, uniformly over estimators. With $R$ the list of revealed entries this is Theorem~\ref{th:approx}(b).
+
+For Gaussian measurements, average over independent Haar singular vectors. With probability one $B$ has full row rank, and the data $(B,B\operatorname{vec}(X))$ are equivalent to $(R,RX)$ together with $BB^\top$, where $R=(BB^\top)^{-1/2}B$ is the second kind of data and $BB^\top$ is independent of $(R,X)$. So \eqref{list} applies. The infimum over $\orb$ is at most the average.
+\end{proof}
+
+\subsection{Entropy}
+
+The count of missing bits can also be read as an entropy. Round all $N$ entries of $X$ to multiples of $\eps/\sqrt n$, call the result $W=Q_\eps X$, and let $Y=(R,Q_hRX)$ be the decoder's data.
+
+\begin{corollary}[Conditional entropy]\label{shannon}
+In the setting of Theorem~\ref{joint}, the conditional probability of the value that $W$ actually takes satisfies
+\[
+ -\log_2\PP(W=w\mid Y)\big|_{w=W}=\miss(\eps,h)+o_{\PP}(T),
+\]
+and the Shannon entropies and mutual information, in bits, satisfy
+\begin{align*}
+ H(W)&=\Phi(\eps)+O(N),\\
+ H(W\mid Y)&=\miss(\eps,h)+o(T),\\
+ I(W;Q_hRX\mid R)&=\Phi_m(\max(\eps,h))+o(T).
+\end{align*}
+\end{corollary}
+\begin{proof}
+A ball of radius $\eps$ meets at most $C^N$ rounding cells, so $W$ takes at most $C^N2^{\Phi(\eps)}$ values, each with probability at most $C^N2^{-\Phi(\eps)}$ by Lemma~\ref{orbit}. This gives $H(W)$. For given $Y$, the cells of conditional probability greater than $2^{-\miss(\eps,h)+\eta T}$ form a measurable list of length at most $2^{\miss(\eps,h)-\eta T}$. By \eqref{alllists} the probability that $W$ falls on this list tends to zero.
+
+Conversely, for almost every $Y$ the conditional support of $X$ lies in the compact set used in the proof of Theorem~\ref{joint}. With probability tending to one this set meets at most $C^N2^{\miss(\eps,h)+\eta T/2}$ cells, so the cells of probability below $2^{-\miss(\eps,h)-\eta T}$ have total mass at most $C^N2^{-\eta T/2}$. This proves the first claim. The conditional entropy is at most the logarithm of the size of the conditional support, and on the exceptional event it is still $O(T)$. Taking expectations gives $H(W\mid Y)$, and the last formula follows because $R$ and $W$ are independent.
+\end{proof}

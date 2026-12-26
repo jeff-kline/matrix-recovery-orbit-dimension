@@ -1,0 +1,60 @@
+\section{Recovery in polynomial time}\label{sec:algo}
+
+We now prove Theorem~\ref{th:approx}(a). The method is an iteration that filters the singular values of its current guess and then restores the revealed entries. We first explain why it works in an idealized form, in which the filters may depend on the limiting law $\nu$. We then remove that knowledge and allow corrupted data.
+
+Throughout, $\ip YZ=n^{-1}\tr(Y^\top Z)$, so that $\ip ZZ=\av Z^2$. For an odd function $f$ we write $f[Z]$ for the matrix obtained by applying $f$ to the singular values of $Z$, and $m_j(\nu)$ is the $j$th moment of $\nu$. For a set $\Gamma$ of entries, $P_\Gamma$ keeps the entries in $\Gamma$ and replaces the others by zero.
+
+\subsection{An iteration that reuses its data}\label{sec:iteration}
+
+Let $\Gamma$ contain each entry independently with probability $\beta\in(0,1)$. We call it the pilot set. Start from $Z_0=P_\Gamma X/\beta$ and iterate
+\begin{equation}\label{update}
+ Z_{i+1}=f_i[Z_i]+\beta^{-1}P_\Gamma\bigl(X-f_i[Z_i]\bigr).
+\end{equation}
+The new error is $Z_{i+1}-X=(I-P_\Gamma/\beta)(f_i[Z_i]-X)$. It arises from the error of the filtered matrix by multiplying each entry by $1$ if it is erased and by $-(1-\beta)/\beta$ if it is in the pilot set. These multipliers have mean zero and variance
+\[
+ \omega^2=\frac{1-\beta}\beta .
+\]
+If the pilot set were drawn afresh at each step, the new error would act on singular values like Gaussian noise of variance $\omega^2\av{f_i[Z_i]-X}^2/n$ per entry. But the set is the same each time, and in general this prediction is wrong. With $f_0(z)=z$, for example, the error after one step is $-(I-P_\Gamma/\beta)^2X$, whose squared norm tends to $m_2(\nu)\bigl((1-\beta)+(1-\beta)^4/\beta^3\bigr)$. The predicted value is $\omega^4m_2(\nu)$, which is smaller unless $\beta=\frac12$ or $m_2(\nu)=0$.
+
+The prediction becomes right if each filter is chosen so that its error is uncorrelated with the noise already present. The next lemma makes this precise. The \emph{reference model} at variance $v$ is $Z=X+G$, where $G$ has independent $N(0,v/n)$ entries.
+
+\begin{lemma}[One sample acts like fresh noise]\label{transfer}
+Let $X=USV^\top$ with bounded singular values and $\nu_n\Rightarrow\nu$, where $U$ and $V$ are independent Haar matrices, independent of $\Gamma$. Put $v_0=\omega^2m_2(\nu)$. Suppose that $f_0,f_1,\dots$ are fixed odd polynomials such that, in the reference model at variance $v_i$,
+\begin{equation}\label{orth}
+ \ip{f_i[Z]-X}{G}\longrightarrow0,\qquad v_{i+1}=\omega^2\lim\av{f_i[Z]-X}^2 .
+\end{equation}
+Then for each fixed $i$ every normalized trace of a product whose factors are taken alternately from $\{X,Z_i\}$ and $\{X^\top,Z_i^\top\}$ has the same limit in probability as in the reference model at variance $v_i$. In particular $\av{Z_i-X}^2\to v_i$ in probability.
+\end{lemma}
+
+The proof is in Appendix~\ref{app:traces}. It extends the analysis of Kline \cite[Section 2]{MC} from one deterministic matrix to an algebra of several.
+
+\subsection{How much noise a filter can remove}
+
+It remains to choose filters that satisfy \eqref{orth} and reduce the error. In the reference model at variance $v>0$, let $L_q$ be the projection of $G$ onto the span of the first $q$ odd powers $Z,\ ZZ^\top Z,\ \dots$, taken in the limiting inner product, and put
+\[
+ \rho_q(v)=\lim\av{L_q}^2/v .
+\]
+This is the fraction of the noise that an odd polynomial of degree at most $2q-1$ in $Z$ can identify. Consider the filter
+\begin{equation}\label{filter}
+ f[Z]=Z-L_q/\rho_q(v),
+\end{equation}
+which is an odd polynomial applied to $Z$. Its error is $G-L_q/\rho_q$. Since $\ip G{L_q}\to v\rho_q$, the error is orthogonal to $G$ in the limit, and its squared norm tends to $v(1/\rho_q-1)$. So \eqref{orth} holds, and the recursion for the variance is
+\begin{equation}\label{contract}
+ v_{i+1}=\frac{1-\beta}\beta\Bigl(\frac1{\rho_q(v_i)}-1\Bigr)v_i .
+\end{equation}
+The factor is less than one exactly when $\rho_q(v_i)>1-\beta$. Without the division by $\rho_q$, the limit of the filter as $q$ grows is the optimal denoiser of Troiani et al.\ \cite[Result 1]{Tr}. The division costs some accuracy in a single step, and it is what keeps the noise fresh.
+
+The question is therefore how large $\rho_q(v)$ can be. The answer is where the threshold comes from.
+
+\begin{lemma}[Room at every noise level]\label{room}
+Let $\nu$ be a symmetric law with compact support and let $p_v$ be the density of its free convolution with the semicircle law of variance $v>0$. As $q\to\infty$,
+\[
+ \rho_q(v)\ \uparrow\ \rho(v)=\frac{4\pi^2v}3\int_{\R}p_v^3\ \ge\ \sum_x\nu(\{x\})^2=1-d(\nu),
+\]
+and the inequality is strict unless $\nu=\delta_0$.
+\end{lemma}
+
+In the reference model $1-\rho(v)$ is the limit of the least mean squared error of a denoiser that acts on singular values, divided by the noise variance. The strict inequality is thus the monotonicity theorem of He et al.\ \cite[Lemma 1 and Theorem 2]{He}, for laws without a singular continuous part. Appendix~\ref{app:room} gives a proof for all $\nu$, by an exact formula for $\int p_v^3$ as an integral over the upper half plane in which each atom contributes separately.
+
+If $b\ge d(\nu)$ then $\rho(v)>1-b$ at every $v>0$, and for $\beta$ slightly less than $b$ the factor in \eqref{contract} stays below one on any interval of variances bounded away from zero. This is why the threshold itself is included. The margin may shrink as $v\to0$, but for a fixed target accuracy only a fixed number of steps is needed.
+

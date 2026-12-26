@@ -1,0 +1,12 @@
+\begin{theorem}[Gaussian measurements]\label{th:gauss}
+Let $X$ be a deterministic $n\times n$ matrix with singular values $s_i\in[0,L]$, let $\nu_n\Rightarrow\nu$, and let $B$ be an $m\times N$ matrix of independent $N(0,1/N)$ entries, with $m\le N$ and $m/N\to b$. The data are $B$ and $y=B\operatorname{vec}(X)+e$.
+\begin{enumerate}
+\item[(a)] If $b\ge d(\nu)$, then one polynomial-time algorithm, which receives only $n$, $B$ and $y$, returns $\widehat X$ with $\av{\widehat X-X}\to0$ in probability whenever $\frac1{m\vee1}\sum_i\min\{1,ne_i^2\}\to0$ in probability. The errors $e$ may depend on $X$ and $B$.
+\item[(b)] If $b<d(\nu)$, then there is $\eps>0$ such that, even with $e=0$ and $S$ known,
+\[
+ \sup_{\widehat X}\ \inf_{X\in\orb}\ \PP\{\av{\widehat X-X}\le\eps\}\longrightarrow0 .
+\]
+The same holds if the infimum is replaced by the average over independent Haar singular vectors.
+\end{enumerate}
+\end{theorem}
+

@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Please cite this work using the version information below."
+title: "A random orthogonal matrix is determined by about half of its entries"
+type: software
+version: "1.0.0"
+repository-code: "https://github.com/jeff-kline/matrix-recovery-orbit-dimension"
+authors:
+  - family-names: Kline
+    given-names: Jeffery
+license: GPL-3.0-only
+keywords:
+  - matrix completion
+  - random orthogonal matrices
+  - singular values
+  - phase transitions
+  - free entropy dimension

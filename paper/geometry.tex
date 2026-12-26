@@ -1,0 +1,117 @@
+\section{The geometry of a list of singular values}\label{sec:geometry}
+
+This section turns the list of speeds \eqref{speeds} into estimates. We first derive the list and the two counts. We then find how many balls of a given radius cover the set $\orb$, and how the revealed entries see the directions in which $X$ can move.
+
+\subsection{Speeds and counts}
+
+Write $\Gr=O(n)\times O(n)$ with the product Frobenius metric, let $D_0=n(n-1)$ be its dimension, and let $F(U,V)=USV^\top$. The normalized volume on $\Gr$ is the product of the Haar probabilities. A tangent vector at $(U,V)$ has the form $(UA,VB)$ with $A,B$ skew-symmetric, and
+\begin{equation}\label{diff}
+ \dd F_{(U,V)}(UA,VB)=U\,T(A,B)\,V^\top,\qquad T(A,B)=AS-SB .
+\end{equation}
+For $i<j$ use the unit skew matrix $(e_ie_j^\top-e_je_i^\top)/\sqrt2$ in each factor and the output entries $(i,j)$ and $(j,i)$. In these coordinates $T$ has the block
+\[
+ \frac1{\sqrt2}\begin{pmatrix}s_j&-s_i\\-s_i&s_j\end{pmatrix},
+\]
+whose singular values are the two numbers in \eqref{speeds}. Thus $\lambda_1,\dots,\lambda_{D_0}$ are the singular values of $\dd F$ at every point of $\Gr$.
+
+\begin{lemma}[The two counts]\label{counts}
+The set $\orb$ is a compact real analytic manifold of dimension $D=\#\{j:\lambda_j>0\}$, given by \eqref{D}. If the $s_i$ are bounded and $\nu_n\Rightarrow\nu$, then the empirical law of $\lambda_1,\dots,\lambda_N$ converges weakly to a law $\kappa$ with $\kappa((0,\infty))=d(\nu)$.
+\end{lemma}
+\begin{proof}
+The set $\orb$ is an orbit of the compact group $\Gr$, so it is a compact analytic manifold whose dimension is the rank of $\dd F$. A sum $s_i+s_j$ vanishes only if both terms are zero, which happens for $z(z-1)/2$ pairs. A difference vanishes for these pairs and for the $\frac12\sum_jm_j(m_j-1)$ pairs of equal positive values. This gives \eqref{D}.
+
+Let $\mu$ be the law of $|x|$ under $\nu$, and let $s,t$ be independent with law $\mu$. The $n$ appended zeros and the omitted diagonal pairs change averages by $O(1/n)$, so the empirical law tends to
+\[
+ \kappa=\tfrac12\,\mathcal L\bigl(|s-t|/\sqrt2\bigr)+\tfrac12\,\mathcal L\bigl((s+t)/\sqrt2\bigr).
+\]
+Its mass away from zero is $1-\mu(\{0\})^2-\frac12\sum_{x>0}\mu(\{x\})^2$. Since $\nu$ is symmetric, each $x>0$ gives two atoms $\nu(\{\pm x\})=\mu(\{x\})/2$, and the expression equals $1-\sum_x\nu(\{x\})^2$.
+\end{proof}
+
+\subsection{Volume and covering}
+
+For the rest of this section and the next, $0\le s_i\le L$ with $L$ fixed, and $C$ depends only on $L$ unless we say otherwise. Put $\Lambda=\max(2,\sqrt2L)$, which bounds every speed. For $t>0$ let
+\[
+ \ell_t(x)=\log_2\max(1,x/t),\qquad
+ \Phi(t)=\sum_{j=1}^N\ell_t(\lambda_j),\qquad
+ \Phi_m(t)=\sum_{j=1}^m\ell_t(\lambda_j).
+\]
+The number $\ell_t(\lambda_j)$ is the cost in bits of fixing the $j$th direction at resolution $t$. The next lemma confirms that $\Phi(t)$ is the cost of describing a point of $\orb$, up to $O(N)$ bits. We write $\cov_t(E)$ for the least number of closed balls of radius $t$ in the norm $\av\cdot$ that cover $E$, with centers anywhere in the ambient space. For vectors $y$ of measurements we use the same normalization, $\|y\|/\sqrt n$.
+
+\begin{lemma}[Volume and covering]\label{orbit}
+For $0<t\le\Lambda$,
+\begin{align}
+ C^{-N}2^{-\Phi(t)}&\le\PP\{\av{X-S}\le t\},\label{masslo}\\
+ \sup_Y\PP\{\av{X-Y}\le t\}&\le C^N2^{-\Phi(t)},\label{masshi}\\
+ \cov_t(\orb)&\le C^N2^{\Phi(t)}.\label{orbitnet}
+\end{align}
+For $0<t\le1$ and $t\le u\le\Lambda$, the set of $(U,V)\in\Gr$ with $\av{USV^\top-Y}\le t$ can be covered, for every $Y$, by at most
+\begin{equation}\label{tube}
+ C^N(u/t)^{D_0}\,2^{-\Phi(t)+\Phi(u)}
+\end{equation}
+balls of Euclidean radius $C(t/u)\sqrt n$ in $\R^{2N}$.
+\end{lemma}
+\begin{proof}
+We need the volume of the group,
+\begin{equation}\label{volume}
+ C^{-N}n^{-D_0/2}\le\vol_{D_0}(\Gr)\le C^Nn^{-D_0/2}.
+\end{equation}
+For the map $O(j)\to S^{j-1}$ given by the first column, the horizontal singular values are $1/\sqrt2$ and the fibers are isometric to $O(j-1)$. The coarea formula gives a factor $2^{(j-1)/2}|S^{j-1}|$ at each step, starting from $O(1)$, which has volume two. Now \eqref{volume} follows from the area of the sphere, Stirling's formula and $\sum_{j\le n}j\log(n/j)=O(N)$.
+
+The Cayley transform $c(A)=2(I+A)^{-1}-I$ maps skew-symmetric matrices to orthogonal ones, and
+\begin{equation}\label{cayley}
+ (I+A)\bigl(c(A)S-S\,c(B)\bigr)(I+B)=-2(AS-SB)
+\end{equation}
+holds exactly. The factors $(I+A)^{-1}$ and $(I+B)^{-1}$ have operator norm at most one. The derivative of $c$ is $H\mapsto-2(I+A)^{-1}H(I+A)^{-1}$, so on a fixed operator-norm ball the chart and its inverse have bounded derivatives between tangent spaces, and the volume element differs from the Euclidean one by a factor between $C^{-N}$ and $C^N$. Exactness of \eqref{cayley} matters because a first-order expansion would leave a quadratic error that is not small compared with $t$ when speeds are small.
+
+For \eqref{masslo} take independent centered normal coordinates along the $D_0$ right singular directions of $T$, with standard deviations $c\,w_j/\sqrt n$, where $w_j=1/\max(1,\lambda_j/t)$. If the constant $c$ is small, then with probability at least $1/2$ both $A$ and $B$ have operator norm at most one and $\|T(A,B)\|_F\le t\sqrt n/2$. Indeed the expected square of the last norm is at most $c^2D_0t^2/n$. Each bilinear form of $A$ or $B$ in unit vectors has variance at most $c^2/n$, so nets of at most $9^n$ unit vectors on each side and a Gaussian tail bound control the operator norms. By \eqref{cayley} the image lies in the required ball. The Gaussian density is at most $C^Nn^{D_0/2}2^{\Phi(t)}$, and \eqref{masslo} follows from this, the comparison of volumes and \eqref{volume}. By homogeneity the same bound holds around every point of $\orb$. The balls of half the radius around a maximal separated set are disjoint, and $\Phi(t/2)\le\Phi(t)+N$, which proves \eqref{orbitnet}.
+
+For the other two bounds, cover $\Gr$ in the maximum of the two operator norms by at most $9^{2N}$ balls of radius $1/4$ centered in the group. In each ball that meets the preimage of $\{Z:\av{Z-Y}\le t\}$, use one such point as the origin by left translation. The relative orthogonal factors are within $1/2$ of the identity, so their skew coordinates have operator norm at most $1/3$, and \eqref{cayley} with the triangle inequality gives $\|T(A,B)\|_F\le2t\sqrt n$. Together with the bounds on $A$ and $B$, this confines the coordinates $x_j$ along the singular directions to the ellipsoid $\sum_jx_j^2/w_j^2\le Cn$. Its volume is at most $C^Nn^{-D_0/2}2^{-\Phi(t)}$, which proves \eqref{masshi}.
+
+For \eqref{tube} put $a=t/u$ and enlarge every semiaxis $w_j$ to $\max(a,w_j)$. Volume packing at radius $a$ bounds the number of balls by
+\[
+ C^N\prod_{j\le D_0}\max(1,w_j/a)=C^N(u/t)^{D_0}2^{-\Phi(t)+\Phi(u)} .
+\]
+The equality can be checked separately for $\lambda_j\le t$, for $t<\lambda_j\le u$ and for $\lambda_j>u$. The map from skew coordinates to the group is Lipschitz, so the cover carries over.
+\end{proof}
+
+\subsection{What a sample sees}
+
+We treat two kinds of data together. In the first, $R:\R^{n\times n}\to\R^m$ lists the entries of a matrix in a uniformly random sample without replacement, in random order. In the second, $R$ consists of the first $m$ rows of a Haar orthogonal matrix of order $N$, applied to the vectorized matrix. In both cases $R$ is independent of $X$ and has orthonormal rows. The second kind represents Gaussian measurements: if $B$ is Gaussian, then $(BB^\top)^{-1/2}B$ has the law of $R$ and is independent of $BB^\top$. The first lemma bounds the set of possible observations. It holds for each fixed $R$.
+
+\begin{lemma}[Possible observations]\label{image}
+For every $R$ with orthonormal rows and $0<t\le\Lambda$,
+\[
+ \cov_t(R\orb)\le C^N2^{\Phi_m(t)},\qquad
+ \vol_m(R\orb)\le C^Nn^{-m/2}t^m2^{\Phi(t)} .
+\]
+If each coordinate is rounded to the nearest multiple of $t/\sqrt n$, the rounded vector takes at most $C^N2^{\Phi_m(t)}$ values on $\orb$.
+\end{lemma}
+\begin{proof}
+Project the cover of $\orb$ at a scale $u\ge t$ and cover each projected ball at scale $t$. This costs at most $C^N2^{\Phi(u)}(u/t)^m$ balls, and $u=\max(t,\lambda_m)$ gives the first bound for $m>0$. For the volume, project the cover at scale $t$. A ball of radius $ct\sqrt n$ in $\R^m$ has volume at most $C_c^Nn^{-m/2}t^m$, because $(N/m)^{m/2}\le C^N$. By the same bound, after enlarging the radius by $t\sqrt n$, such a ball meets at most $C_c^N$ cubes of side $t/\sqrt n$. For $m=0$ the image is a point, of volume one.
+\end{proof}
+
+The second lemma is the source of every lower bound on the information in a sample. A random set of coordinates captures a subspace of dimension $r$ evenly, provided that no coordinate direction is special for the subspace and that fewer than $r$ coordinates are taken. We state it in the form of elimination pivots.
+
+\begin{lemma}[Successive pivots]\label{pivots}
+Let $P$ be an orthogonal projection of order $N$ and rank $r$ with
+\[
+ \max_{i,j}\bigl|P_{ij}-(r/N)\one_{i=j}\bigr|\le CN^{-1/5}.
+\]
+Choose $k$ indices one at a time, uniformly without replacement, where $r-k\ge cN$ for a fixed $c>0$. Except with probability $O_{C,c}(N^{-11/5})$, the ratio of each principal minor of $P$ along these indices to the preceding one is at least $c/2$. In particular the final minor is at least $(c/2)^k$ and the compression of $P$ to the chosen coordinates is positive definite.
+\end{lemma}
+
+The proof is in Appendix~\ref{app:pivots}. It follows the matrix that remains after each elimination step, which is again a projection. We apply the lemma first to the fast directions of $X$. Fix $0<\delta<1/8$, put $p=\lceil\delta N\rceil$, and let $R_k$ consist of the first $k$ rows of $R$. Constants $C_\delta$ may depend on $\delta$ and $L$ but not on the singular values or on the resolution.
+
+\begin{lemma}[The sample responds to fast directions]\label{jac}
+Let $k\le m$ be deterministic with $k+p\le D_0$ and $\lambda_{k+p}>0$. With probability tending to one,
+\[
+ J_k=\sqrt{\det\bigl(\dd(R_kF)\,\dd(R_kF)^\top\bigr)}\ \ge\ C_\delta^{-N}\prod_{j=1}^k\lambda_{j+p}.
+\]
+\end{lemma}
+\begin{proof}
+Fix the first $r=k+p$ left singular directions of $T$ before drawing $U$ and $V$. At $(U,V)$ they are rotated by $Z\mapsto UZV^\top$. Let $P$ be the projection onto the rotated space.
+
+Suppose first that $R$ lists entries. Every element of $P$ has mean $(r/N)\one_{i=j}$, by changes of sign and permutations of the rows and columns. The mean is the same on each component of $\Gr$, because every monomial has degree two in each factor and, for $n>2$, one can flip a row that it does not use. Each element is $2\sqrt2$-Lipschitz in the product Frobenius distance. Concentration of Haar measure on each component \cite[Theorem 5.17]{Meckes} and a union bound over $N^2$ elements give a maximal deviation $O(\sqrt{\log n/n})$ with high probability, which is $O(N^{-1/5})$. Condition on $U$ and $V$ and apply Lemma~\ref{pivots}. If $R$ comes from a Haar matrix, first rotate $P$ by an independent Haar matrix of order $N$ and then choose ordered coordinates uniformly. This gives the right law, and the same argument applies with deviation $O(\sqrt{\log N/N})$. In both cases $\det(R_kPR_k^\top)\ge(\delta/2)^k$ with high probability.
+
+Let $W$ be the $N\times r$ matrix of the rotated directions. Then $J_k^2$ is at least the determinant of the Gram matrix of the rows of $R_kW\diag(\lambda_1,\dots,\lambda_r)$. In its Cauchy--Binet expansion each squared minor of $R_kW$ has weight at least $\prod_{j=1}^k\lambda_{p+j}^2$, and the unweighted sum is $\det(R_kPR_k^\top)$.
+\end{proof}

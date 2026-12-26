@@ -1,0 +1,78 @@
+\subsection{One list of numbers}
+
+Let $S=\diag(s_1,\dots,s_n)$ with $s_i\ge0$, let $U$ and $V$ be independent uniformly random (Haar) matrices in the orthogonal group $O(n)$, and put
+\[
+ X=USV^\top,\qquad N=n^2 .
+\]
+A set $\Omega$ of $m$ entries, chosen uniformly and independently of $X$, is revealed. We measure errors by $\av Z=\|Z\|_F/\sqrt n$. Since $\av X^2$ is the mean of the $s_i^2$, an error $\av{\widehat X-X}$ that tends to zero is small on the scale of the matrix itself.
+
+Both counts come from one list. If the $i$th and $j$th singular vectors are rotated into each other, on the left and on the right, then $X$ moves at speeds
+\begin{equation}\label{speeds}
+ \frac{s_i+s_j}{\sqrt2}\quad\text{and}\quad\frac{|s_i-s_j|}{\sqrt2},\qquad 1\le i<j\le n,
+\end{equation}
+according to the sense of the two rotations. Let $\lambda_1\ge\lambda_2\ge\dots\ge\lambda_N$ be these $n(n-1)$ numbers in decreasing order, followed by $n$ zeros. A rotation of speed zero does not change $X$, and a rotation of very small speed changes it very little. The first kind matters for exact recovery and the second for approximation.
+
+The \emph{exact count} is the number of nonzero speeds. If $z$ of the singular values are zero and the distinct positive ones have multiplicities $m_1,m_2,\dots$, it equals
+\begin{equation}\label{D}
+ D=\#\{j:\lambda_j>0\}=n(n-1)-z(z-1)-\tfrac12\sum_j m_j(m_j-1).
+\end{equation}
+This is the dimension of the set $\orb=\{USV^\top:U,V\in O(n)\}$ of all matrices with the given singular values.
+
+The \emph{approximate count} is the fraction of speeds that stay away from zero as $n$ grows. Suppose that the $2n$ signed singular values have a limiting distribution,
+\begin{equation}\label{law}
+ \nu_n=\frac1{2n}\sum_{i=1}^n(\delta_{s_i}+\delta_{-s_i})\Longrightarrow\nu .
+\end{equation}
+Then the fraction of speeds above $t$, as first $n\to\infty$ and then $t\to0$, tends to
+\begin{equation}\label{d}
+ d(\nu)=1-\sum_x\nu(\{x\})^2 ,
+\end{equation}
+where the sum runs over the atoms of $\nu$ (Lemma~\ref{counts}). A positive singular value shared by a proportion $w$ of the list contributes two atoms of mass $w/2$, and zero contributes one. The number $d(\nu)$ is the free entropy dimension of a single self-adjoint variable with law $\nu$ \cite{V,Sh}.
+
+The two counts agree when nearly equal singular values are exactly equal, and they differ when distinct singular values merge in the limit.
+\begin{center}\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Singular values & Approximate, $d(\nu)$ & Exact, $\lim D/n^2$\\ \midrule
+All equal to $1$ (orthogonal matrices) & $1/2$ & $1/2$\\
+Half equal to $1$, half zero & $5/8$ & $5/8$\\
+Half of the form $1+i/n^2$, half zero & $5/8$ & $3/4$\\
+Half spread over an interval, half zero & $3/4$ & $3/4$\\
+All distinct and spread over an interval & $1$ & $1$\\
+A proportion $a$ equal to $1$, the rest zero & $2a-\frac32a^2$ & $2a-\frac32a^2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the third row the positive singular values differ by multiples of $1/n^2$. That is too little to matter for approximation, but it costs a further eighth of the entries if the matrix must be found exactly.
+
+\subsection{Results}
+
+Our first theorem says that $d(\nu)$ is the threshold for approximate recovery. Algorithms are measured in real arithmetic operations, with square roots and singular value decompositions allowed. Below the threshold there is no restriction on computation.
+
+\begin{theorem}[Approximate recovery]\label{th:approx}
+Let $0\le s_i\le L$ for a fixed $L$, let $\nu_n\Rightarrow\nu$ and let $m/N\to b$.
+\begin{enumerate}
+\item[(a)] If $b\ge d(\nu)$, then a randomized polynomial-time algorithm that receives only $n$, $\Omega$ and the revealed values returns $\widehat X$ with $\av{\widehat X-X}\to0$ in probability. The same algorithm serves all $S$, $L$ and $b$. The conclusion still holds if the revealed values $X_{ij}$ are replaced by numbers $Y_{ij}$ for which
+\begin{equation}\label{corr}
+ h_n=\frac1{m\vee1}\sum_{(i,j)\in\Omega}\min\{1,\,n(Y_{ij}-X_{ij})^2\}\longrightarrow0\quad\text{in probability.}
+\end{equation}
+The changes may depend on $X$, on $\Omega$ and on the random choices of the algorithm.
+\item[(b)] If $b<d(\nu)$, then there is $\eps>0$ such that
+\[
+ \sup_{\widehat X}\ \PP\{\av{\widehat X-X}\le\eps\}\longrightarrow0 .
+\]
+The supremum is over all measurable functions of $S$, $\Omega$, the revealed entries of $X$ and an independent random seed.
+\end{enumerate}
+\end{theorem}
+
+The entries of $X$ have size of order $n^{-1/2}$, which explains the factor $n$ in \eqref{corr}. The condition allows a vanishing fraction of the revealed values to be replaced by arbitrary numbers and the others to carry noise that is small relative to $X$. It cannot be relaxed to a fixed positive fraction of replacements, which defeats every method even when all entries are revealed (Proposition~\ref{wipe}). If $\nu_n$ has several limit points, vanishing error is possible exactly when $b\ge d(\nu)$ for each of them.
+
+Below the threshold one can ask how much the revealed entries leave open. Suppose that an encoder sees $X$ and may send a message to a decoder who holds the revealed entries. Theorem~\ref{th:approx}(b) says that with no message the decoder fails. The next theorem gives the length of the message that is needed.
+
+\begin{theorem}[Missing information]\label{th:bits}
+In the setting of Theorem~\ref{th:approx}, let the revealed values be exact and fix an allowed failure probability in $(0,1)$. The least number of bits that lets a decoder who knows $S$, $\Omega$ and the revealed entries return $\widehat X$ with $\av{\widehat X-X}\le\eps$ is
+\[
+ \bigl[(d(\nu)-b)_++o(1)\bigr]\,n^2\log_2(1/\eps),
+\]
+where first $n\to\infty$ and then $\eps\to0$. The encoder need not know which entries were revealed. Knowing them does not change the leading term.
+\end{theorem}
+

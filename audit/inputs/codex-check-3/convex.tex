@@ -1,0 +1,336 @@
+\section{Exact recovery in polynomial time}\label{sec:convex}
+
+Theorem~\ref{th:exact} says that slightly more than $D$ entries determine $X$, but it gives no way to find it. In this section we prove Theorem~\ref{th:convex}, which finds $X$ in polynomial time when distinct singular values stay apart and the singular vectors are evenly spread. The matrix $X$ is fixed, and only the revealed positions and the choices of the algorithm are random. The algorithm solves a list of convex programs, one of which has $X$ as its exact solution, and then recognizes $X$ among the solutions. It is not told the singular values or their multiplicities.
+
+The convex program is easiest to describe for an orthogonal matrix $X$. A small change of $X$ has a part along the set of orthogonal matrices and a part normal to it, of the form $XM$ with $M$ symmetric. Consider the sum of the $\lfloor n/2\rfloor$ largest singular values. All singular values of $X$ are equal, so this convex function has a corner at $X$, and it can charge at first order for every normal change except a multiple of $X$ itself. There are $n(n+1)/2$ normal directions and, above the threshold, fewer missing entries than that. A random set of positions sees the normal directions evenly, so every change of the missing entries has a substantial normal part and is charged for it. It remains to cancel the first-order effect of the function in all other directions, which a linear term can do. The right linear term is $\frac12X$, which we do not know. We replace it by an approximation $A$ from the iteration of Section~\ref{sec:algo}, and we show that the small error of $A$ can be corrected exactly by a normal direction, with the help of revealed entries that were held back when $A$ was computed. The matrix $X$ is then the exact minimizer although $A$ is only approximate. This use of held-back entries comes from Kline \cite[Sections 4 and 6]{MC}.
+
+For other matrices the function must have a corner at each repeated singular value. A sum of the $r$ largest singular values has a corner when $r$ falls inside a block of equal ones, wherever the block lies and whatever the common value is. So it is enough to guess a few numbers $r/n$ to a fixed accuracy, and the guesses can be listed. Wrong guesses give wrong solutions. We remove them in two steps. Entries that were kept from all the programs eliminate every solution that differs from $X$ in many positions. A solution that differs from $X$ in a few positions only cannot have the same large multiplicities as $X$, because the singular vectors of $X$ are spread over all coordinates, and this singles out $X$.
+
+The even spread of the singular vectors is used for four things: to run the iteration, to see that the missing entries respond to the normal directions, to keep errors from concentrating on a few positions, and to recognize $X$ at the end. The first needs an argument of its own, because Section~\ref{sec:algo} analyzes the iteration for random singular vectors. Appendix~\ref{app:fixed} shows that it does the same on $X$ as on a random matrix with the same singular values.
+
+\subsection{Isolated singular values}
+
+The argument does not need all singular values to stay apart. It gives credit for those that do. For $\kappa>0$ call a singular value \emph{isolated} if its distance from every other distinct singular value is at least $\kappa$ and it is either zero or at least $\kappa$. Choose any set of isolated singular values and call them \emph{counted}. Let $z$ be the multiplicity of zero if zero is counted, and $z=0$ otherwise. Let $m_1,m_2,\dots$ be the multiplicities of the counted positive singular values, and put
+\begin{equation}\label{Dkappa}
+ D_*=N-z^2-\tfrac12\sum_jm_j(m_j+1).
+\end{equation}
+If every singular value is isolated and counted, then $z+\sum_jm_j=n$ and \eqref{D} gives $D_*=D$. In general $D_*\ge D$. The choice is made in the proof only, and the algorithm does not know it.
+
+When singular values may be close to each other, we measure the spread of the singular vectors for whole groups of them. For a matrix $Y$ of order $n$ let
+\[
+ \mathcal D(Y)=\begin{pmatrix}0&Y\\Y^\top&0\end{pmatrix},
+\]
+a symmetric matrix of order $2n$ whose eigenvalues are the numbers $\pm\sigma_i(Y)$, where $\sigma_i(Y)$ are the singular values of $Y$. For an interval $J\subseteq\R$, which may be a single point, let $\Pi_J$ be the spectral projection of $\mathcal D(X)$ for $J$. We assume that
+\begin{equation}\label{spreadI}
+ \Bigl\|\Pi_J-\frac{\operatorname{rank}\Pi_J}{2n}I\Bigr\|_{\max}\le\frac{\mu_n}{\sqrt n}\qquad\text{for every interval }J,
+\end{equation}
+where $\|\cdot\|_{\max}$ is the largest absolute value of an entry, and that
+\begin{equation}\label{spreadF}
+\begin{minipage}{.86\linewidth}
+for every counted singular value $s$ the fourth powers of the entries in each row and in each column of the matrices \eqref{spreadmat} add up to at most $C/n$.
+\end{minipage}
+\end{equation}
+A positive singular value $s_i$ gives the eigenvectors $(u_i,\pm v_i)/\sqrt2$ of $\mathcal D(X)$, and a zero singular value gives $(u_i,0)$ and $(0,v_i)$. So for $s>0$ the projection $\Pi_{\{s\}}$ has the blocks $\frac12P_s$, $\frac12Q_s$ and $\frac12\Psi_s$, and $\Pi_{\{0\}}$ has the blocks $P_0$ and $Q_0$. By \eqref{spreadI} the entries of the matrices \eqref{spreadmat} are therefore at most $2\mu_n/\sqrt n$ for every $s$. Conversely, under the hypotheses of Theorem~\ref{th:convex} $\mathcal D(X)$ has at most $1+2L/\delta$ distinct eigenvalues, and adding up their contributions gives \eqref{spreadI} with $(1+2L/\delta)\mu_n$ in place of $\mu_n$.
+
+\begin{theorem}[Isolated singular values]\label{th:isolated}
+Fix $L,\kappa,C>0$ and numbers $\mu_n=n^{o(1)}$. For each $n$ let $X$ be a fixed matrix with singular values $s_i\le L$ that satisfies \eqref{spreadI} and \eqref{spreadF}, and let $m\ge D_*+\kappa n^2$. Assume \cite[Theorem 1.1]{Bl}. Then the algorithm of Theorem~\ref{th:convex} finds $X$ in the sense of that theorem. The convergence is uniform in $X$ and $m$ for given $L$, $\kappa$, $C$ and $\mu_n$.
+\end{theorem}
+
+Theorem~\ref{th:convex} for fixed matrices is the case $\kappa=\delta$, in which every singular value is isolated and counted. If only zero is known to be isolated, the count is the one for matrices of given rank.
+
+\begin{corollary}[Unknown rank]\label{unknownrank}
+Let $0<c<L$, $0\le a<1$ and $b>a(2-a)$ be fixed. Suppose that $k$ singular values are positive, that these lie in $[c,L]$, and that $k/n\to a$ and $m/N\to b$. Let $X$ be a fixed matrix that satisfies \eqref{spreadI} and, for the singular value zero, \eqref{spreadF}, with numbers $\mu_n=n^{o(1)}$ and a constant $C$, or let $X$ have random singular vectors. Assume \cite[Theorem 1.1]{Bl}. Then the algorithm of Theorem~\ref{th:convex} finds $X$ in the sense of that theorem. It is told neither the rank nor $c$.
+\end{corollary}
+\begin{proof}
+For $\kappa\le c$ zero is isolated. If only zero is counted, then $D_*=N-(n-k)^2=(a(2-a)+o(1))N$. Take $\kappa$ smaller than $c$ and than $b-a(2-a)$ and apply Theorem~\ref{th:isolated}. Random singular vectors satisfy both conditions with probability tending to one by Lemma~\ref{flat}.
+\end{proof}
+
+If the singular values that are not counted have multiplicities $o(n)$, uniformly, then $D_*=D+o(n^2)$, and the algorithm still works down to the exact threshold. The third row of the table in Section~\ref{sec:intro} is an example. Only zero is isolated there, and $D_*/n^2\to3/4$. On the other hand, if half of the singular values are $1$ and the other half are $1+1/n$, then $D/n^2\to3/4$, but no singular value is isolated for large $n$ and Theorem~\ref{th:isolated} says nothing.
+
+\subsection{The algorithm}
+
+For $0\le r\le n$ let $\|Y\|_{(r)}$ be the sum of the $r$ largest singular values of $Y$. This is the largest value of $\langle G,Y\rangle=\tr(G^\top Y)$ over the matrices $G=\sum_{i\le r}x_iy_i^\top$ with orthonormal $x_1,\dots,x_r$ and orthonormal $y_1,\dots,y_r$, so it is a convex function of $Y$. Put $\ell=\lceil\log_2n\rceil$. The algorithm receives $n$, $\Omega$, the revealed entries and $\eps\in(0,1)$, and works with the tolerance $\tau=\eps/n^2$. Its random choices are made once and do not depend on $\eps$.
+
+\paragraph{Step 1: test set.} Choose a uniformly random set $\Gamma'$ of $\lceil N/\ell\rceil$ positions in $\Omega$, and let $\Omega_0=\Omega\setminus\Gamma'$. If $\Omega$ is too small, or if the squares of the revealed entries add up to more than $n^4$, return $0$.
+
+\paragraph{Step 2: candidates.} List all descriptions, written as strings over a finite alphabet, in order of length. A description consists of a number $e\in\{0,1\}$, a finite list of distinct rational numbers $u_j\in(0,1)$, a dyadic rate $\beta\in(0,1)$, and finitely many odd polynomials $f_0,\dots,f_{T-1}$ and $f_*$ with rational coefficients. We allow $T=0$, and we write $T$ and the degrees in unary, so that the length of a description bounds them. Go through the first $n$ descriptions. For each, draw a number from the binomial law with $N$ trials and probability $\beta$, let the pilot set $\Gamma$ consist of that many uniformly random positions of $\Omega_0$, run the iteration \eqref{update} from $Z_0=P_\Gamma X/\beta$, and put $A=f_*[Z_T]$. Skip the description if $\Omega_0$ is too small or if $\|A\|_F>n^2$. Otherwise let $Y$ be the minimizer of
+\begin{equation}\label{program}
+ \mathcal L(Y)=f(Y)-\langle A,Y\rangle+\frac{\|Y\|_F^2}{2n^2},\qquad f(Y)=e\,\|Y\|_{(n)}+\sum_j\|Y\|_{(\lfloor u_jn\rfloor)},
+\end{equation}
+among all matrices $Y$ that have the revealed entries at the positions in $\Omega_0$. It is unique because $\mathcal L$ is strongly convex. Compute $\widehat Y$ with $\|\widehat Y-Y\|_F\le\tau$, as explained in Section~\ref{sec:compute}.
+
+\paragraph{Step 3: selection.} Keep the candidates $\widehat Y$ whose entries at all positions in $\Gamma'$ are within $\tau$ of the revealed ones, and call them survivors. For each survivor sort the $2n$ eigenvalues of $\mathcal D(\widehat Y)$. A \emph{cluster} is a run of at least $n/\ell$ consecutive eigenvalues in this order whose first and last members $x\le y$ satisfy $y-x\le2\tau$. Return the first survivor $\widehat Y$ with the following property. For every cluster of every survivor, with first and last members $x,y$ and $r$ members in all, $\mathcal D(\widehat Y)$ has at least $r$ eigenvalues in
+\begin{equation}\label{window}
+ [x-R,\,y+R],\qquad R=64\,n\ell\tau .
+\end{equation}
+If there is no such survivor, return $0$.
+
+\medskip
+The selection step does not know which multiplicities $X$ has. It asks the answer to have every large multiplicity that any survivor has. We first show that this rule finds $X$ whenever $X$ is among the solutions, and afterwards that $X$ is among them.
+
+\subsection{Which singular vectors are evenly spread}\label{sec:spread}
+
+Before we begin the proof we show that random singular vectors satisfy the two conditions, and we give examples of fixed matrices that do and of some that do not.
+
+\begin{lemma}[Random singular vectors]\label{flat}
+Let $X=USV^\top$ with $0\le s_i\le L$ and independent Haar matrices $U,V$, and let $\kappa>0$ be fixed. With probability tending to one, \eqref{spreadI} holds with $\mu_n=O(\sqrt{\log n})$, and \eqref{spreadF} holds with $C=16$ if all isolated singular values are counted.
+\end{lemma}
+\begin{proof}
+The mean of $\Pi_J$ is $\frac{\operatorname{rank}\Pi_J}{2n}I$, also over each component of $\Gr$ if $n\ge3$. The entries of $\Pi_J$ are Lipschitz functions of $(U,V)$, and since the eigenvalues are deterministic there are only $O(n^2)$ different projections. Concentration of Haar measure on each component \cite[Theorem 5.17]{Meckes} and a union bound prove \eqref{spreadI}.
+
+For \eqref{spreadF}, the part of row $i$ of $P_s-\frac{m_s}nI$ off the diagonal has length at most one and, given its length, a uniformly random direction in dimension $n-1$. A row of $\Psi_s$ has length at most one and a uniformly random direction in dimension $n$. For a uniformly random unit vector in these dimensions the fourth powers of the coordinates add up to at most $8/n$ with probability $1-O(n^{-2})$, by a fourth moment bound for sums of functions of independent Gaussians. The diagonal entries contribute $o(1/n)$ by \eqref{spreadI}. There are at most $1+L/\kappa$ isolated singular values, so a union bound covers all rows. Columns are similar.
+\end{proof}
+
+If $X=sO$ with $O$ orthogonal and $s>0$, then $P_s=Q_s=I$, and only the entries of $\Psi_s=O$ matter. For a Hadamard matrix divided by $\sqrt n$ the conditions hold with $\mu_n=C=1$. An example of rank $n/2$ is due to Kline \cite[Appendix A]{SI}. Let $n=2r$ with $r=4^t$ and even $t\ge2$. Walsh matrices give orthogonal matrices $B_1,\dots,B_4$ of order $r$ such that every entry of $B_iB_j^\top$ is $\pm1/\sqrt r$ when $i\ne j$. Put
+\[
+ X=\frac12\begin{pmatrix}B_1B_3^\top&B_1B_4^\top\\B_2B_3^\top&B_2B_4^\top\end{pmatrix}.
+\]
+This is a partial isometry of rank $r$. Its entries, and those of $P_1-\frac12I$ and $Q_1-\frac12I$ outside the diagonal blocks of order $r$, have absolute value $1/\sqrt{2n}$. Inside these blocks $P_1-\frac12I$ and $Q_1-\frac12I$ vanish. The matrices for the singular value zero are $\frac12I-P_1$ and $\frac12I-Q_1$. So Theorem~\ref{th:convex} finds $X$ from any fixed fraction of its entries above $5/8$.
+
+Some condition on the singular vectors is needed. If $X$ is diagonal with diagonal entries $\pm1$, then an entry on the diagonal that is not revealed can have either sign. A random sample of a fixed fraction below one misses many of them, so no method finds all matrices of this kind. A bound on the entries of $X$ alone is not enough either. Let $n=2r$, let $O$ be a Hadamard matrix of order $r$ divided by $\sqrt r$, and let $X$ have the diagonal blocks $O$ and $ue_1^\top$, where $e_1$ is the first unit vector and the entries of $u$ are $\pm1/\sqrt r$. The entries of $X$ are at most $\sqrt{2/n}$ in absolute value and its positive singular values are all one, but an entry of $u$ that is not revealed can again have either sign. Here $Q_1$ has a diagonal entry equal to one, and \eqref{spreadI} fails.
+
+For the rest of this section $X$ is a fixed matrix that satisfies the hypotheses of Theorem~\ref{th:isolated}. What holds for large $n$ holds from some $n$ on that depends only on $L$, $\kappa$, $C$ and the numbers $\mu_n$, and on the choices made in Section~\ref{sec:corners}.
+
+\subsection{Recognizing the matrix in a list}
+
+By \eqref{spreadI} a vector with few nonzero coordinates cannot be nearly orthogonal to a large group of eigenvectors of $\mathcal D(X)$.
+
+\begin{lemma}[Sparse vectors]\label{sparse}
+For large $n$ the following holds. If the interval $J$ contains at least $n/(2\ell)$ eigenvalues of $\mathcal D(X)$, counted with multiplicity, then $\|\Pi_Jv\|\ge\ell^{-1}\|v\|$ for every vector $v$ with at most $2\ell^3$ nonzero coordinates.
+\end{lemma}
+\begin{proof}
+On a set of at most $2\ell^3$ coordinates the matrix $\Pi_J-\frac{\operatorname{rank}\Pi_J}{2n}I$ has operator norm at most $2\ell^3\mu_n/\sqrt n=o(1/\ell)$. So $\|\Pi_Jv\|^2=v^\top\Pi_Jv\ge(\frac1{4\ell}-o(\frac1\ell))\|v\|^2\ge\ell^{-2}\|v\|^2$ for large $n$.
+\end{proof}
+
+\begin{lemma}[Selection]\label{choose}
+Suppose that at most $n$ matrices $Y_1,Y_2,\dots$ are computed from $\Omega_0$, the entries of $X$ in $\Omega_0$ and independent random choices, and that each agrees with $X$ on $\Omega_0$. There is an event of probability tending to one on which the following holds for every $\eps\in(0,1)$. If $X$ is among the $Y_i$ and $\|\widehat Y_i-Y_i\|_F\le\tau$ for each $i$, then Step~3 applied to the matrices $\widehat Y_i$ returns a matrix within $\eps$ of $X$ in Frobenius norm.
+\end{lemma}
+\begin{proof}
+For each $i$ mark the $\ell^3$ positions outside $\Omega_0$ at which $|Y_i-X|$ is largest. Given $\Omega_0$ and the matrices $Y_i$, the test set is a uniformly random set of $\lceil N/\ell\rceil$ positions outside $\Omega_0$. It misses all marked positions of a given $Y_i$ with probability at most $(1-\ell^3/N)^{N/\ell}\le e^{-\ell^2}$. So with probability tending to one it contains a marked position of every $Y_i$. We assume this. It does not depend on $\eps$. We also take $n$ so large that Lemma~\ref{sparse} applies.
+
+If $\widehat Y_i$ survives, then $|Y_i-X|\le2\tau$ on the test set, hence at some marked position, and hence at every position that is not marked. Therefore
+\begin{equation}\label{EF}
+ \mathcal D(\widehat Y_i)=\mathcal D(X)+E+F,\qquad\|F\|_{\op}\le3n\tau,
+\end{equation}
+where $E$ is the dilation of the error $Y_i-X$ at the marked positions. The range of $E$ consists of vectors supported on a set of at most $2\ell^3$ coordinates, and $E$ has rank at most $2\ell^3$. We know nothing about its size.
+
+\emph{The matrix $X$ passes.} Let $X=Y_{i_0}$. Clearly $\widehat Y_{i_0}$ survives. Take a cluster of a survivor, with $r$ members, and let $u$ be the midpoint of its first and last member. In the notation \eqref{EF} for this survivor, $\mathcal D(X)+E$ has at least $r$ eigenvalues within $w=4n\tau$ of $u$. Let $\mathcal V$ be the span of $r$ corresponding eigenvectors, and let $P$ be the spectral projection of $\mathcal D(X)$ for $[u-w,u+w]$. On the kernel of $E$ in $\mathcal V$, which has dimension at least $r-2\ell^3$, the matrix $\mathcal D(X)-uI$ has norm at most $w$. So the rank of $P$ is at least $r-2\ell^3\ge n/(2\ell)$ for large $n$, and Lemma~\ref{sparse} applies to $P$. For a unit vector $v\in\mathcal V$ it gives
+\[
+ \ell^{-1}\|Ev\|\le\|PEv\|\le\|P(\mathcal D(X)+E-uI)v\|+\|P(\mathcal D(X)-uI)v\|\le2w .
+\]
+Hence $\|(\mathcal D(X)-uI)v\|\le(1+2\ell)w$ on $\mathcal V$, and $\mathcal D(X)$ has at least $r$ eigenvalues within $(1+2\ell)w$ of $u$. The eigenvalues of $\mathcal D(\widehat Y_{i_0})$ differ from these by at most $\tau$, and $(1+2\ell)w+\tau\le13n\ell\tau\le R$. So $\widehat Y_{i_0}$ has the property in Step~3, and the algorithm returns some survivor.
+
+\emph{Whatever passes is close to $X$.} Since $m\le N$, the hypothesis $m\ge D_*+\kappa N$ gives $z^2+\frac12\sum_jm_j(m_j+1)\ge\kappa N$, and at most $1+L/\kappa$ singular values are counted. So one of them, $\lambda$ say, has multiplicity at least $cn$, where $c>0$ depends only on $\kappa$ and $L$. Let $r$ be its multiplicity as an eigenvalue of $\mathcal D(X)$. All other eigenvalues of $\mathcal D(X)$ are at distance at least $\kappa$ from $\lambda$. For large $n$ the matrix $\mathcal D(\widehat Y_{i_0})$ has a cluster with $r$ members in $[\lambda-\tau,\lambda+\tau]$. If the algorithm returns $\widehat Y$, then $\mathcal D(\widehat Y)$ has at least $r$ eigenvalues within $\tau+R$ of $\lambda$. In the notation \eqref{EF} for $\widehat Y$, the matrix $\mathcal D(X)+E$ has at least $r$ eigenvalues within $w'=70n\ell\tau$ of $\lambda$. Let $Q$ be the projection onto the span $\mathcal V$ of $r$ corresponding eigenvectors, and let $P$ now be the projection onto the eigenspace of $\mathcal D(X)$ for $\lambda$. Since $P(\mathcal D(X)-\lambda I)=0$, for unit $v\in\mathcal V$
+\[
+ \ell^{-1}\|Ev\|\le\|PEv\|=\|P(\mathcal D(X)+E-\lambda I)v\|\le w',\qquad
+ \kappa\|(I-P)v\|\le\|(\mathcal D(X)-\lambda I)v\|\le(1+\ell)w' .
+\]
+So $\|EQ\|_{\op}\le\ell w'$ and $\|(I-P)Q\|_{\op}\le(1+\ell)w'/\kappa=O(\ell^2/n)$. The projections $P$ and $Q$ have equal rank, and therefore $\|P-Q\|_{\op}=\|(I-P)Q\|_{\op}=o(1/\ell)$. By Lemma~\ref{sparse}, $\|Qv\|\ge\frac1{2\ell}\|v\|$ for every vector $v$ in the range of $E$ when $n$ is large. Since $E$ and $Q$ are symmetric,
+\[
+ \|E\|_{\op}\le2\ell\,\|QE\|_{\op}=2\ell\,\|EQ\|_{\op}\le2\ell^2w'=140\,n\ell^3\tau .
+\]
+Hence $\|\widehat Y-X\|_F\le\sqrt n\,(140n\ell^3+3n)\tau\le n^2\tau=\eps$ for large $n$.
+\end{proof}
+
+The lemma does not ask how the list was made, and it does not use the hypothesis from \cite{Bl}. One counted singular value of multiplicity proportional to $n$ is enough for it.
+
+\subsection{A convex program with the right solution}\label{sec:corners}
+
+It remains to show that, with probability tending to one, $X$ is among the solutions computed in Step~2. For this it is enough that every subsequence of the orders $n$ has a further subsequence along which it is true. We may therefore pass to subsequences, and we use this to fix several quantities. Along the subsequence let $m/N\to b$ and $\nu_n\Rightarrow\nu$, let the number of counted singular values be constant, and let these values, their proportions, and the proportions of singular values above each of them converge. Singular values whose proportion tends to zero are no longer counted from here on. This changes $D_*$ by $o(N)$. Let $a_1>\dots>a_k$ be the positive counted singular values that remain, and let $h_j$ be the number of singular values greater than $a_j$. Let $U_j$ and $V_j$ consist of the left and right singular vectors that belong to $a_j$, and write $P_j=U_jU_j^\top$, $Q_j=V_jV_j^\top$, $\Psi_j=U_jV_j^\top$ and $\alpha_j=m_j/n$. For the singular value zero write $P_0$, $Q_0$ and $\alpha_0=z/n$, where $P_0=Q_0=0$ if zero is not counted. Put
+\[
+ q_n=1-\frac{D_*}N=\frac1N\Bigl(z^2+\tfrac12\sum_{j=1}^km_j(m_j+1)\Bigr)\longrightarrow q .
+\]
+The hypothesis of Theorem~\ref{th:isolated} gives $b+q\ge1+\kappa$.
+
+We now choose a description. Let $e=1$ if zero is still counted, and $e=0$ otherwise. Let $\beta$ be a dyadic number with $1-q<\beta<b$, and let $p=1-\beta$, so that $p<q$. For each $j\le k$ let $u_j$ be a rational number near the middle of the limiting interval from $h_j/n$ to $(h_j+m_j)/n$, so that for large $n$
+\begin{equation}\label{inside}
+ \theta_j=\frac{\lfloor u_jn\rfloor-h_j}{m_j}\in\bigl[\tfrac13,\tfrac23\bigr].
+\end{equation}
+The polynomials will be chosen in Section~\ref{sec:pilot}. All these choices are fixed along the subsequence, so the description has a fixed place in the list. They are made in the proof only. The algorithm finds them by trying all descriptions.
+
+For this $e$ and these $u_j$ the function $f$ in \eqref{program} has a corner at $X$ in the following sense. Let $\Psi_{>j}$ be the sum of $u_iv_i^\top$ over all $i$ with $s_i>a_j$, let $\Psi_+$ be the same sum over all $i$ with $s_i>0$, and put
+\begin{equation}\label{centre}
+ \Xi=e\,\Psi_++\sum_{j=1}^k\bigl(\Psi_{>j}+\theta_j\Psi_j\bigr).
+\end{equation}
+For $S=I$ this is a multiple $\theta_1X$ of $X$ with $\theta_1$ close to $\frac12$. Moreover, let
+\begin{equation}\label{normal}
+ \mathcal B(H)=P_0HQ_0+\tfrac12\sum_{j=1}^k\bigl(P_jHQ_j+\Psi_jH^\top\Psi_j\bigr)-\sum_{j=1}^k\frac{\langle\Psi_j,H\rangle}{m_j}\,\Psi_j .
+\end{equation}
+In the bases given by the singular vectors, $\mathcal B$ keeps the block of $H$ that belongs to zero and the symmetric part with trace zero of the diagonal block that belongs to each $a_j$, and it removes everything else. It is an orthogonal projection of rank $q_nN-k$. If all singular values are counted, its range is the normal space of $\orb$ at $X$, except for one direction for each positive singular value.
+
+\begin{lemma}[Corners]\label{corner}
+If $\mathcal B(W)=W$ and $\|W\|_{\op}\le\frac14$, then $\Xi+W$ is a subgradient of $f$ at $X$.
+\end{lemma}
+\begin{proof}
+Let $r=\lfloor u_jn\rfloor$. If $\Pi$ is an orthogonal projection of rank $r-h_j$ in $\R^{m_j}$, then $G=\Psi_{>j}+U_j\Pi V_j^\top$ is one of the matrices in the definition of $\|\cdot\|_{(r)}$, and $\langle G,X\rangle=\|X\|_{(r)}$. So $G$ is a subgradient of $\|\cdot\|_{(r)}$ at $X$, and so is every convex combination of such matrices. Let $W_j=U_j^\top WV_j$, which is symmetric with trace zero. The eigenvalues of $\theta_jI+W_j$ lie in $[0,1]$ and add up to $\theta_jm_j=r-h_j$. A vector in $[0,1]^{m_j}$ with this sum is a convex combination of vectors with $r-h_j$ ones and zeros elsewhere, so $\theta_jI+W_j$ is a convex combination of projections of rank $r-h_j$. Hence $\Psi_{>j}+\theta_j\Psi_j+U_jW_jV_j^\top$ is a subgradient of $\|\cdot\|_{(\lfloor u_jn\rfloor)}$ at $X$. If $e=1$, then $\Psi_++P_0WQ_0$ is a subgradient of the sum of all singular values at $X$, because $P_0WQ_0$ has norm at most one and lives on the null spaces. The sum of these subgradients is $\Xi+W$.
+\end{proof}
+
+\begin{lemma}[Certificate]\label{cert}
+Let $I_*\subseteq I$ be sets of positions, where $I_*$ contains the complement of $\Omega_0$, and let $g>0$. Suppose that
+\begin{equation}\label{gap}
+ \|\mathcal B(H)\|_F^2\ge g\|H\|_F^2\qquad\text{for all }H\text{ supported on }I,
+\end{equation}
+and that there is a matrix $\Delta$ with $\mathcal B(\Delta)=\Delta$ and $\|\Delta\|_{\op}\le\frac18$ such that $\Xi-A+\Delta$ vanishes on $I_*$. Then
+\[
+ \mathcal L(X+H)-\mathcal L(X)\ \ge\ \Bigl(\frac{\sqrt g}8-\frac{\|X\|_F}{n^2}\Bigr)\|H\|_F\qquad\text{for all }H\text{ that vanish on }\Omega_0 .
+\]
+\end{lemma}
+\begin{proof}
+Let $H\ne0$. Then $\mathcal B(H)\ne0$. By Lemma~\ref{corner}, $\Xi+\Delta+\frac18\mathcal B(H)/\|\mathcal B(H)\|_F$ is a subgradient of $f$ at $X$. Since $H$ is supported on $I_*$,
+\[
+ f(X+H)-f(X)-\langle A,H\rangle\ge\langle\Xi-A+\Delta,H\rangle+\tfrac18\|\mathcal B(H)\|_F=\tfrac18\|\mathcal B(H)\|_F\ge\tfrac18\sqrt g\,\|H\|_F .
+\]
+The quadratic term of $\mathcal L$ adds at least $\langle X,H\rangle/n^2\ge-\|X\|_F\|H\|_F/n^2$.
+\end{proof}
+
+Since $\|X\|_F\le L\sqrt n$, the right side is positive for large $n$ and $H\ne0$, and then $X$ is the solution of the program. The matrices $\Xi$ and $\Delta$ and the projection $\mathcal B$ are needed only in the proof.
+
+\subsection{Dividing the training set}
+
+Fix a number $\gamma\in(0,1)$ with $p+2\gamma<q$ and $1-p(1-\gamma)^3<b$, which is possible because $p<q$ and $1-p=\beta<b$. Put
+\[
+ g=\frac{\gamma^2}{64},\qquad K=\frac2\gamma,\qquad M=\frac{16(k+2)}q,\qquad\eta=\frac{\sqrt g}{150\sqrt C\,K^3M^2},
+\]
+where $C$ is the constant in \eqref{spreadF}. We may assume that $C\ge16$. Let $\Gamma$ be a pilot set of rate $\beta$, and let $I$ be its complement. For $t=1,2,3$ let $\chi_t$ be an array of $N$ independent bits that equal one with probability $1-\gamma$, independent of each other and of $\Gamma$. A position of $I$ stays missing after round $t$ if its bits in the first $t$ rounds are all one. Let $I_*$ be the set of positions missing after round three. The other positions are revealed. Their expected number is $N(1-p(1-\gamma)^3)$, which is smaller than $bN$ by a fixed proportion of $N$, while $\Omega_0$ has $m-\lceil N/\ell\rceil=(b+o(1))N$ positions. So, with probability tending to one, this design can be realized with positions of $\Omega_0$, in such a way that $\Gamma$ is the pilot set drawn in Step~2: draw the sizes of the pilot set and of the three groups revealed later from the multinomial law, and fill them from a random ordering of $\Omega_0$. This does not determine the bits of $\chi_t$ at positions that are in $\Gamma$ or were revealed in an earlier round, and we draw those independently. Positions of $\Omega_0$ that are not used are treated as missing in the proof, which only makes $I_*$ larger.
+
+\begin{lemma}[Missing entries see the normal directions]\label{normalgap}
+Assume \cite[Theorem 1.1]{Bl}. With probability tending to one, \eqref{gap} holds.
+\end{lemma}
+\begin{proof}
+We first look at the entries of $\mathcal B$ as a matrix of order $N$. The map $H\mapsto P_jHQ_j$ has the entries $(P_j)_{ac}(Q_j)_{db}$, and $P_j-\alpha_jI$ and $Q_j-\alpha_jI$ have entries $O(\mu_n/\sqrt n)$. The entries of the maps that involve $\Psi_j$ are products of two entries of $\Psi_j$, divided by $m_j$ in the last sum of \eqref{normal}. So $\mathcal B$ differs from $(\alpha_0^2+\frac12\sum_j\alpha_j^2)\,\mathrm{Id}$ by a matrix with entries at most $n^{-1/2+o(1)}$. Let $r_0=q_nN-k$ be the rank of $\mathcal B$. Since $r_0/N$ and $\alpha_0^2+\frac12\sum_j\alpha_j^2$ differ by $O(1/n)$, the same is true with $\frac{r_0}N\,\mathrm{Id}$.
+
+Next we pass to a smaller projection, whose rank is a fixed proportion of $N$ away from the number of missing entries and from $N$. Let $r=\lfloor(p+\gamma)N\rfloor$, which is less than $r_0$ for large $n$ because $p+\gamma<q$, and let $P$ be the projection onto a uniformly random subspace of dimension $r$ in the range of $\mathcal B$. The mean of $P$ is $\frac r{r_0}\mathcal B$. Its entries are Lipschitz functions of a Haar matrix of order $r_0$, which we may take of determinant one because $r<r_0$. So by concentration \cite[Theorem 5.17]{Meckes} and a union bound they are within $O(\sqrt{\log n}/n)$ of their means with positive probability. Fix a subspace with this property. It depends on $X$ but not on the sample. The entries of $P$ differ from those of $\frac rN\,\mathrm{Id}$ by at most $n^{-1/2+o(1)}$.
+
+The set $I$ contains each position independently with probability $p$, so with high probability it is contained in a uniformly random set $I'$ of $\lfloor(p+\gamma/2)N\rfloor$ positions. The theorem \cite[Theorem 1.1]{Bl} holds for every sequence of fixed projections with entries of the size just found. With $u=p+\gamma$ and $v=p+\gamma/2$ it says that the compression of $P$ to $I'$ has no eigenvalue zero with high probability, and its least eigenvalue tends to
+\[
+ \bigl(\sqrt{u(1-v)}-\sqrt{v(1-u)}\bigr)^2=\frac{(u-v)^2}{\bigl(\sqrt{u(1-v)}+\sqrt{v(1-u)}\bigr)^2}\ge\frac{\gamma^2}{16}>g .
+\]
+Compressing further to $I$ does not lower the least eigenvalue, and $\mathcal B\ge P$.
+\end{proof}
+
+For orthogonal matrices an earlier theorem is enough. If $S=I$, then $\mathcal B(H)=\frac12(H+XH^\top X)-\frac1n\langle X,H\rangle X$ has rank $n(n+1)/2-1$, and by \eqref{spreadI} its entries differ from those of half the identity by at most $n^{-1+o(1)}=N^{-1/2+o(1)}$. A theorem of Jiang and Xu \cite[Theorem 4.1]{JX} applies to this projection, and it can be used in place of \cite{Bl} with $P=\mathcal B$. In general, entries of order $n^{-1/2}$ occur, which are too large for that theorem.
+
+\subsection{An approximation with small rows and columns}\label{sec:pilot}
+
+The matrix $A$ must approximate $\Xi$, which depends on $X$ through the singular vectors and through the order and the multiplicities of the singular values. It comes from the iteration \eqref{update}, followed by one more polynomial $f_*$ that turns an approximation of $X$ into one of $\Xi$. We need more than a small average error, namely that no single row or column carries much of it. Write $\|H\|_{\mathrm{rc}}$ for the largest Euclidean length of a row or column of $H$.
+
+\begin{lemma}\label{pilotlem}
+The polynomials in the description can be chosen so that, with probability tending to one,
+\[
+ \|\Xi-A\|_{\mathrm{rc}}\le\eta\qquad\text{and}\qquad\|\Xi-A\|_{\max}\le n^{-1/2+o(1)} .
+\]
+\end{lemma}
+\begin{proof}
+In the bases given by the singular vectors $\Xi$ is diagonal, and its coefficient at a singular value $s$ depends only on $s$. The coefficient is constant between consecutive counted values, equals an intermediate number at each $a_j$, and vanishes at zero. The numbers $\theta_j$ converge by \eqref{inside}. The $a_j$ converge to distinct limits, and for large $n$ no other singular value is within $\kappa/2$ of the limit of $a_j$. If $e=1$, no positive singular value is less than $\kappa$, and if $e=0$, the coefficients vanish below $a_k$. So there is a fixed continuous odd function on $[-L,L]$ whose values at the singular values differ from the coefficients by $o(1)$, uniformly. Approximate it by an odd polynomial $f_*$ with rational coefficients, so closely that $\|f_*[X]-\Xi\|_{\op}\le\eta/8$ for large $n$.
+
+Next we choose the filters. The counted values have distinct limits, so $\nu$ has an atom of mass at least $\lim z/n$ at zero and two atoms of mass at least $\lim m_j/(2n)$ for each $j$. Therefore $\sum_x\nu(\{x\})^2\ge q>p$. By Lemma~\ref{room} there is, for every $v>0$, an $r$ with $\rho_r(v)>\bar p=\frac12(p+q)$. With the filters \eqref{filter} and such $r$, \eqref{contract} gives
+\[
+ v_{i+1}\le\frac{p}{1-p}\Bigl(\frac1{\bar p}-1\Bigr)v_i,
+\]
+where the factor is less than one. So a fixed number of steps makes the variance as small as we like, and if $m_2(\nu)=0$ no step is needed.
+
+To fix this number, consider a matrix $\widetilde X$ with the same singular values as $X$ and with random singular vectors, and mark by a tilde the matrices that the same definitions and the same polynomials give for it. By Lemma~\ref{transfer} the limit of $\av{f_*[\widetilde Z_T]-f_*[\widetilde X]}^2$ is the one in the reference model at variance $v_T$. It tends to zero with $v_T$, as one sees by expanding the polynomial. Choose $T$ so that the limit is less than $\eta^2/32$. By Lemma~\ref{moments} it depends continuously on the coefficients of the filters, so these can be made rational with a limit below $\eta^2/16$. This completes the description, and $A=f_*[Z_T]$. With probability tending to one $\av{\widetilde A-\widetilde\Xi}\le\frac\eta4+\frac\eta8<\frac\eta2$.
+
+Finally we return to $X$. The coefficients of $\Xi$ have bounded size and bounded total variation along the singular values, so Lemma~\ref{fixedlem} applies to $A-\Xi$. It gives the bound on the entries. It also gives numbers $t_n$ such that, with probability tending to one, the squared lengths of all rows and columns are $t_n+o(1)$, both for $A-\Xi$ and for $\widetilde A-\widetilde\Xi$. In the second case their average is $\av{\widetilde A-\widetilde\Xi}^2\le\eta^2/4$. So $t_n\le\eta^2/4+o(1)$, and all rows and columns of $A-\Xi$ have length at most $\eta$ for large $n$.
+\end{proof}
+
+\subsection{How the projection spreads an error}
+
+Let $\mathcal J=q_n^{-1}\mathcal B-\mathrm{Id}$. We will correct the error of $A$ in rounds, and each round applies $\mathcal J$ to what is left. If the error could concentrate on a few positions, the next round would fail. The entries of $\mathcal J$ do not exclude this by themselves, because those along a common row or column can be much larger than the others. The next lemma shows that two applications of $\mathcal J$ spread every error evenly. Let $\mathcal W$ be the matrix of order $N$ whose entries are the squares of the entries of $\mathcal J$.
+
+\begin{lemma}[Spreading]\label{spread}
+For large $n$ the map $\mathcal J$ has norm at most $M$ both as a map in the Frobenius norm and as a map in the operator norm, its entries are at most $n^{-1/2+o(1)}$, and
+\[
+ \|\mathcal W^2H\|_{\max}\le CM^4\,\frac an
+\]
+for all nonnegative matrices $H$ with row and column sums at most $a$.
+\end{lemma}
+\begin{proof}
+Call a matrix small if it is $I/n$, or $P_j-\alpha_jI$ or $Q_j-\alpha_jI$ for some $j\ge0$, or $\Psi_j$ or $\Psi_j^\top$ for some $j\ge1$. Small matrices have operator norm at most one, their entries are at most $n^{-1/2+o(1)}$ by \eqref{spreadI}, and the fourth powers of the entries in each row and in each column add up to at most $C/n$ by \eqref{spreadF}.
+
+We first leave out the last sum in \eqref{normal}. Let $\mathcal J'=q_n^{-1}\mathcal B'-\mathrm{Id}$, where $\mathcal B'$ is given by the other terms, and let $\mathcal W'$ be the matrix of the squared entries of $\mathcal J'$. Expand $\mathcal B'$ with $P_j=\alpha_jI+(P_j-\alpha_jI)$ and the same for $Q_j$. Since $q_n=\alpha_0^2+\frac12\sum_j\alpha_j^2+\frac1{2n}\sum_j\alpha_j$, the terms of $\mathcal J'(H)$ that are multiples of $H$ add up to
+\[
+ \Bigl[q_n^{-1}\Bigl(\alpha_0^2+\tfrac12\sum_{j\ge1}\alpha_j^2\Bigr)-1\Bigr]H=-\frac{\sum_{j\ge1}\alpha_j}{2q_n}\,\Bigl(\frac1nI\Bigr)H .
+\]
+So $\mathcal J'=\sum_lc_l\mathcal T_l$, where each $\mathcal T_l$ maps $H$ to $FHG^\top$ or to $FH^\top G^\top$, each of $F,G$ is small or the identity, and at least one of them is small. The coefficients satisfy $\sum_l|c_l|\le q_n^{-1}(2k+4)\le M/4$ for large $n$. So $\mathcal J'$ has norm at most $M/4$ in both norms, and its entries are at most $n^{-1/2+o(1)}$.
+
+Let $\mathcal T_l'$ be the map $\mathcal T_l$ with the entries of $F$ and $G$ squared. By the Cauchy--Schwarz inequality the entries of $\mathcal W'$ are at most those of $\frac M4\sum_l|c_l|\mathcal T_l'$. We claim that the entries of $\mathcal T_l'\mathcal T_{l'}'H$ are at most $Ca/n$ for all $l,l'$. This matrix has the form $F_1F_2HG_2^\top G_1^\top$, or the same with $H^\top$, where the four factors are squared small matrices or the identity, and at least two of them are not the identity. All four have row and column sums at most one, hence operator norm at most one. The rows and columns of a squared small matrix have length at most $\sqrt{C/n}$. If $F_1F_2$ and $G_1G_2$ each contain a small factor, then their rows have length at most $\sqrt{C/n}$. Since $\|H\|_{\op}\le a$, every entry of the product is at most $Ca/n$. Otherwise both small factors are on the same side, say in $F_1F_2$, and the other side is the identity. Then the entries of $F_1F_2$ are at most $C/n$, and those of $F_1F_2H$ are at most $C/n$ times a column sum of $H$ or $H^\top$. This proves the claim, and it gives $\|\mathcal W'^2H\|_{\max}\le C(M/4)^4a/n$.
+
+It remains to restore the last sum in \eqref{normal}. Each map $H\mapsto m_j^{-1}\langle\Psi_j,H\rangle\Psi_j$ has norm at most one in both norms, because $\langle\Psi_j,H\rangle\le m_j\|H\|_{\op}$. Its entries are products of two entries of $\Psi_j$ divided by $m_j$, so they are at most $n^{-2+o(1)}$, since $m_j$ is a fixed proportion of $n$. As $k/q_n\le M/4$ for large $n$, the claims about norms and entries of $\mathcal J$ follow. Moreover $\mathcal W\le2\mathcal W'+2\mathcal V$ entry by entry, where the entries of $\mathcal V$ are at most $n^{-4+o(1)}$, and hence
+\[
+ \mathcal W^2H\le4\bigl(\mathcal W'^2+\mathcal W'\mathcal V+\mathcal V\mathcal W'+\mathcal V^2\bigr)H .
+\]
+The entries of $H$ add up to at most $na$. The row and column sums of $\mathcal W'$ are at most the square of the norm of $\mathcal J'$ in the Frobenius norm. So the last three terms have entries at most $an^{-3+o(1)}$, and for large $n$ the entries of $\mathcal W^2H$ are at most $5C(M/4)^4a/n\le CM^4a/n$.
+\end{proof}
+
+\subsection{Three rounds of correction}
+
+The singular vectors of $X$ are fixed, so they offer no randomness that could make the error of $A$ and the normal directions independent. The randomness comes from the rounds in which the held-back entries are revealed. Put $\zeta_t=(\chi_t-1+\gamma)/\gamma$. The entries of these arrays are independent with mean zero, they are at most $1/\gamma$ in absolute value, and they equal one at every position still missing after round $t$. We need one estimate for random sums.
+
+\begin{lemma}[Random sums]\label{series}
+Let $\zeta_\iota$ be independent copies of an entry of $\zeta_t$, let $g_\iota$ be independent standard normal variables, and let $C_\iota$ be fixed matrices, whose number and dimensions are polynomial in $n$. For every norm and every convex nondecreasing function $\psi$ on $[0,\infty)$,
+\begin{equation}\label{dom}
+ \E\,\psi\Bigl(\Bigl\|\sum_\iota\zeta_\iota C_\iota\Bigr\|\Bigr)\le\E\,\psi\Bigl(K\Bigl\|\sum_\iota g_\iota C_\iota\Bigr\|\Bigr).
+\end{equation}
+Suppose that $\|\sum_\iota C_\iota C_\iota^\top\|_{\op}\le s^2$ and $\|\sum_\iota C_\iota^\top C_\iota\|_{\op}\le s^2$ for a fixed $s>0$, and that $\sum_\iota\langle C_\iota,Y\rangle^2\le n^{-c}\|Y\|_F^2$ for all $Y$ and a fixed $c>0$. Then $\|\sum_\iota\zeta_\iota C_\iota\|_{\op}\le3Ks$ with probability tending to one, uniformly in the $C_\iota$.
+\end{lemma}
+\begin{proof}
+Subtract an independent copy of each $\zeta_\iota$. The differences are symmetric and at most $1/\gamma$ in absolute value, so by contraction they can be replaced by random signs divided by $\gamma$. Since $\E|g_\iota|=\sqrt{2/\pi}$, Jensen's inequality replaces the signs by $\sqrt{\pi/2}\,g_\iota$, and $\sqrt{\pi/2}<2$. This proves \eqref{dom}. By Bandeira, Boedihardjo and van Handel \cite[Corollary 2.2 and Lemma 2.5]{BBvH}, applied to the symmetric dilation, the Gaussian sum has expected operator norm at most $2s+o(1)$. By the last hypothesis it is a Lipschitz function of the $g_\iota$ with constant $n^{-c/2}$, so it exceeds $\frac94s$ with exponentially small probability in a power of $n$. Apply \eqref{dom} with $\psi(x)=(x-\frac52Ks)_+$ and Markov's inequality.
+\end{proof}
+
+We call the larger of the two operator norms in the lemma the variance of the sum, and the least constant $w$ with $\sum_\iota\langle C_\iota,Y\rangle^2\le w\|Y\|_F^2$ for all $Y$ its weak variance. For $\sum_\iota\zeta_\iota r_\iota e_\iota$, where $e_\iota$ is the unit matrix at position $\iota$ and $r$ is a fixed matrix, the variance is $\|r\|_{\mathrm{rc}}^2$ and the weak variance is $\|r\|_{\max}^2$.
+
+\begin{lemma}[Correction]\label{correction}
+With probability tending to one there is a matrix $\Delta$ with $\mathcal B(\Delta)=\Delta$ and $\|\Delta\|_{\op}\le\frac18$ such that $\Xi-A+\Delta$ vanishes on $I_*$.
+\end{lemma}
+\begin{proof}
+Condition on $\Gamma$, and assume that the conclusions of Lemmas~\ref{normalgap} and~\ref{pilotlem} hold and that $n$ is large enough for Lemma~\ref{spread}. The three rounds are independent of all this. Let $r_0$ be the matrix that agrees with $\Xi-A$ on $I$ and vanishes on $\Gamma$. For $t=1,2$ let
+\[
+ E_t=\zeta_t\odot r_{t-1},\qquad\Delta_t=-q_n^{-1}\mathcal B(E_t)=-E_t-\mathcal J(E_t),\qquad r_t=-\mathcal J(E_t),
+\]
+where $\odot$ is the entrywise product. At a position still missing after round $t$ we have $E_t=r_{t-1}$, so $r_{t-1}+\Delta_t=r_t$ there. By induction $\Xi-A+\Delta_1+\dots+\Delta_t$ agrees with $r_t$ at every position that is still missing after round $t$. Each $\Delta_t$ is in the range of $\mathcal B$.
+
+In the first round, Lemma~\ref{series} gives $\|E_1\|_{\op}\le3K\eta$. The map $q_n^{-1}\mathcal B=\mathrm{Id}+\mathcal J$ has norm at most $1+M\le2M$ by Lemma~\ref{spread}, so $\|\Delta_1\|_{\op}\le6KM\eta$ and $\|r_1\|_{\mathrm{rc}}\le\|r_1\|_{\op}\le3KM\eta$. In the same way $\|E_2\|_{\op}\le9K^2M\eta$ and $\|\Delta_2\|_{\op}\le18K^2M^2\eta$. The weak variances are small enough: each entry of $r_t$ is a sum of independent terms with coefficients of total squared length at most $M^2\|r_{t-1}\|_{\max}^2$, so Hoeffding's inequality gives $\|r_t\|_{\max}=O(\sqrt{\log n})\,\|r_{t-1}\|_{\max}$, and hence $\|r_t\|_{\max}\le n^{-1/2+o(1)}$ for $t\le2$.
+
+After two rounds the error is $r_2$, and it must now be removed completely. By \eqref{gap} we can do this position by position. Let $R_0$ list the entries in $I$, let $G_0=R_0\mathcal BR_0^\top$, and for $\iota\in I$ put $F_\iota=\mathcal BR_0^\top G_0^{-1}R_0e_\iota$. Then $F_\iota$ is in the range of $\mathcal B$, and among the positions in $I$ it is one at $\iota$ and zero elsewhere. The matrix with columns $F_\iota$ has Gram matrix $G_0^{-1}\le g^{-1}$, so $\|F_\iota\|_F^2\le1/g$, and summing over the $n$ entries of a row or column gives
+\begin{equation}\label{Fsum}
+ \sum_\iota F_\iota F_\iota^\top\le\frac ngI,\qquad\sum_\iota F_\iota^\top F_\iota\le\frac ngI .
+\end{equation}
+Let $\Delta_3=-\sum_{\iota\in I}\zeta_{3,\iota}r_{2,\iota}F_\iota$. Then $\Delta=\Delta_1+\Delta_2+\Delta_3$ is in the range of $\mathcal B$, and $\Xi-A+\Delta$ vanishes on $I_*$. It remains to bound $\|\Delta_3\|_{\op}$. If all $|r_{2,\iota}|$ were at most a small constant times $n^{-1/2}$, then \eqref{Fsum} and Lemma~\ref{series} would do. The bound on $\|r_2\|_{\max}$ misses this by a factor $n^{o(1)}$. Instead we show that the \emph{variances} of the entries of $r_2$ are of the right size, and we use the randomness of the second round.
+
+We first bound the variances. Given $r_1$, the entry of $r_2$ at $\iota$ is a random sum with coefficients $\mathcal J_{\iota\iota'}r_{1,\iota'}$. Since $r_1=-\mathcal J(\zeta_1\odot r_0)$,
+\[
+ \sum_{\iota'}\mathcal J_{\iota\iota'}^2r_{1,\iota'}^2=\|\mathcal K_\iota\zeta_1\|^2,\qquad\mathcal K_\iota=\diag(\mathcal J_{\iota\,\cdot})\,\mathcal J\diag(r_0).
+\]
+The sum of the squared entries of $\mathcal K_\iota$ is the entry at $\iota$ of $\mathcal W^2(r_0\odot r_0)$. The row and column sums of $r_0\odot r_0$ are at most $\eta^2$, so Lemma~\ref{spread} bounds it by $CM^4\eta^2/n$. Moreover $\|\mathcal K_\iota\|_{\op}\le M\max|\mathcal J_{\iota\iota'}|\,\|r_0\|_{\max}\le n^{-1+o(1)}$. For a standard normal vector $\mathbf g$ the norm $\|\mathcal K_\iota\mathbf g\|$ has mean at most $\sqrt C\,M^2\eta/\sqrt n$ and is Lipschitz with constant $\|\mathcal K_\iota\|_{\op}$. Apply \eqref{dom} with $\psi(x)=e^{\lambda x}$ and optimize over $\lambda$. For each $\iota$ the bound $\|\mathcal K_\iota\zeta_1\|\le\frac54\sqrt C\,KM^2\eta/\sqrt n$ fails with probability at most $\exp(-n^{1-o(1)})$. So with probability tending to one
+\begin{equation}\label{rowvar}
+ \max_\iota\sum_{\iota'}\mathcal J_{\iota\iota'}^2r_{1,\iota'}^2\le\tfrac{25}{16}\,CK^2M^4\,\frac{\eta^2}n .
+\end{equation}
+
+To use this, consider the wide matrix $\mathcal F=[\,r_{2,\iota}F_\iota\,]_{\iota\in I}$, with $|I|$ blocks side by side. Given $r_1$ it is a random sum in the bits of round two. To find its variance, replace $\zeta_2$ by a standard normal array. Then $r_2$ becomes a Gaussian vector whose covariance $\Sigma$ has diagonal entries at most $\frac{25}{16}CK^2M^4\eta^2/n$ by \eqref{rowvar} and satisfies $\|\Sigma\|_{\op}\le M^2\|r_1\|_{\max}^2$. By \eqref{Fsum}, $\E\mathcal F\mathcal F^\top=\sum_\iota\Sigma_{\iota\iota}F_\iota F_\iota^\top\le\frac{25}{16}CK^2M^4\eta^2/g$. For a vector $(x_\iota)$ in blocks,
+\[
+ \E\Bigl\|\sum_\iota r_{2,\iota}F_\iota x_\iota\Bigr\|^2\le\|\Sigma\|_{\op}\sum_\iota\|F_\iota x_\iota\|^2\le\frac{\|\Sigma\|_{\op}}g\sum_\iota\|x_\iota\|^2,
+\]
+which tends to zero, and the weak variance is also at most $\|\Sigma\|_{\op}/g$. So Lemma~\ref{series} gives $\|\mathcal F\|_{\op}\le\frac{15}4\sqrt C\,K^2M^2\eta/\sqrt g$. The same bound holds for $[\,r_{2,\iota}F_\iota^\top\,]_\iota$. The squares of these two norms bound the variance of the random sum $\Delta_3$ given $r_2$, and its weak variance is at most $\|r_2\|_{\max}^2/g$. By Lemma~\ref{series} once more, $\|\Delta_3\|_{\op}\le\frac{45}4\sqrt C\,K^3M^2\eta/\sqrt g$. Altogether, since $\sqrt C\ge4$,
+\[
+ \|\Delta\|_{\op}\le\frac{6+18+45}4\cdot\frac{\sqrt C\,K^3M^2\eta}{\sqrt g}=\frac{69}{600}<\frac18 .\qedhere
+\]
+\end{proof}
+
+\subsection{Proof of the theorems}\label{sec:compute}
+
+\begin{proof}[Proof of Theorems~\ref{th:convex} and~\ref{th:isolated}]
+We first prove Theorem~\ref{th:isolated}. The algorithm does not depend on $X$ or $m$. So for uniformity it is enough to choose for each $n$ a matrix $X$ and a number $m$, among those allowed, for which the probability of failure is within $1/n$ of its supremum, and to show that it tends to zero for this sequence. Consider first a subsequence of the kind fixed in Section~\ref{sec:corners}. The description chosen there and in Lemma~\ref{pilotlem} is among the first $n$ for large $n$. By Lemma~\ref{pilotlem} and the bound on the size of $\Omega_0$ it is not skipped, with probability tending to one. By Lemmas~\ref{normalgap} and~\ref{correction} the hypotheses of Lemma~\ref{cert} hold with probability tending to one, and then the solution of its program is $X$. Hence, along the whole sequence, $X$ is among the solutions computed in Step~2 with probability tending to one. All solutions depend only on $\Omega_0$, the entries of $X$ in $\Omega_0$ and independent random choices. So Lemma~\ref{choose} applies, and it gives the conclusion for all $\eps\in(0,1)$ simultaneously.
+
+Theorem~\ref{th:convex} for fixed $X$ is the case described after Theorem~\ref{th:isolated}. If $U$ and $V$ are random, then $X$ is evenly spread with probability tending to one by Lemma~\ref{flat}, with $C=16$ and $\mu_n=O(\sqrt{\log n})$. Given $X$ the set $\Omega$ is still uniformly random, so the uniform statement for fixed matrices applies.
+
+It remains to compute the approximations $\widehat Y$. Let $Y_0$ be the matrix that has the revealed entries at the positions in $\Omega_0$ and zeros elsewhere. By the checks in Steps~1 and~2, $\|Y_0\|_F\le n^2$ and $\|A\|_F\le n^2$. For large $n$ the function $f$ is Lipschitz with constant $n^2$ in the Frobenius norm, since $\|Y\|_{(r)}\le\sqrt n\,\|Y\|_F$ and a description among the first $n$ has $O(\log n)$ terms. If $H$ vanishes on $\Omega_0$, then $\|Y_0+H\|_F^2=\|Y_0\|_F^2+\|H\|_F^2$, and therefore
+\[
+ \mathcal L(Y_0+H)-\mathcal L(Y_0)\ge-2n^2\|H\|_F+\frac{\|H\|_F^2}{2n^2} .
+\]
+So the minimizer is within $4n^4$ of $Y_0$, and on the ball of this radius $\mathcal L$ varies by $O(n^6)$. A subgradient of $\mathcal L$ can be read off from a singular value decomposition. By the standard analysis of the ellipsoid method \cite[Theorem 2.4]{Bub}, $O(N^2\log(n/\tau))$ steps of polynomial cost give a point at which $\mathcal L$ exceeds its minimum by at most $\tau^2/(2n^2)$. Since $\mathcal L$ is strongly convex with constant $1/n^2$, this point is within $\tau$ of the minimizer. The other steps of the algorithm have polynomial cost, and $\tau=\eps/n^2$.
+\end{proof}
+
+Like the algorithm of Section~\ref{sec:algo}, this one is a proof of principle. It succeeds only once the list is long enough to contain a good description, and we have no practical bound on the place of the first one.
+
+Corollary~\ref{unknownrank} asks the positive singular values to stay away from zero. We expect that a vanishing proportion of small ones does no harm, because it hardly affects the convex program or the approximation $A$. The selection step, however, uses the gap next to a repeated singular value, and we have not carried out the extension.

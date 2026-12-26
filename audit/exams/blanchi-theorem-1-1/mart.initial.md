@@ -1,0 +1,11 @@
+STAGE: INITIAL  
+VERDICT: NOT-BROKEN  
+Revision 1, probability examiner
+
+EVIDENCE. For N=2m, P=1/2 [[I,U],[U*,I]] with U the normalized m-point DFT squares to P, has trace m and maximum deviation 1/(2√m), sufficient e.g. a_N=√loglog N. More generally rank r near qN is attainable in each dimension using a uniformly sampled subset of r columns of the normalized DFT. Each diagonal is r/N and the off-diagonals are centered bounded sums of roots of unity scaled by N. Exposing the sample sequentially gives real and imaginary conditional-expectation martingale increments ≤2/N by transposing two choices. Azuma plus union bound then gives simultaneous O(√(log N/N)) for some choice. Thus the hypothesis has room. A sparse kernel vector with support s obeys q_N ||x||∞ ≤ s max|P−q_N I| ||x||∞, forcing s≫log N. Hence the obvious obstruction of a polynomial family of prescribed supports surviving uniform sampling is summably unlikely, since each survives with probability ≤(p+o(1))^s. In a direct sum each block has size at least order max|P−q_N I|^(−2) by row ℓ², and changing the sampling density by any fixed amount on a block is likewise unlikely. Neither argument controls exponentially many supports or almost-kernel vectors.
+
+COVERAGE. Positive gap is algebraically equivalent here to p<q, with the endpoint p=q excluded. An atom at 1 for p+q>1 does not affect the minimum. For I−P a bound on the maximum of the complementary compression would suffice. A permutation coupling and interlacing allow fixed-size to be sandwiched by Bernoulli samples with nearby fixed probabilities if summable errors are available. A weak spectral limit alone would miss outliers. For two tensor factors, an O(√(log n/n)) bound on deviations for each gives the required entry estimate for N=n² by expanding the product. Rank density must converge and the sample law must hold conditionally on the factors. No full edge proof attempted.
+
+DEPENDENCIES. Standard Azuma inequality used for nonvacuity. Source proof, rates of exceptional probabilities and Haar concentration pending.
+EXPOSURE. Coordinator statement only, global instructions, installed cold-examiner skill, directory metadata, no proof or prior review.
+RESOURCES. Allocation 70 s wall, 5 s CPU, single-core text tools only. Two short shell calls including sealing, no enumeration.

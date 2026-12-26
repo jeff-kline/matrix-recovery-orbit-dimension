@@ -1,0 +1,30 @@
+\section{Recovery in polynomial time}\label{sec:algo}
+
+We now prove Theorem~\ref{th:approx}(a). The method is an iteration that filters the singular values of its current guess and then restores the revealed entries. We first explain why it works in an idealized form, in which the filters may depend on the limiting law $\nu$. We then remove that knowledge and allow corrupted data.
+
+Throughout, $\ip YZ=n^{-1}\tr(Y^\top Z)$, so that $\ip ZZ=\av Z^2$. For an odd function $f$ we write $f[Z]$ for the matrix obtained by applying $f$ to the singular values of $Z$, and $m_j(\nu)$ is the $j$th moment of $\nu$. For a set $\Gamma$ of entries, $P_\Gamma$ keeps the entries in $\Gamma$ and replaces the others by zero.
+
+\subsection{An iteration that reuses its data}\label{sec:iteration}
+
+Let $\Gamma$ contain each entry independently with probability $\beta\in(0,1)$. We call it the pilot set. Start from $Z_0=P_\Gamma X/\beta$ and iterate
+\begin{equation}\label{update}
+ Z_{i+1}=f_i[Z_i]+\beta^{-1}P_\Gamma\bigl(X-f_i[Z_i]\bigr).
+\end{equation}
+The new error is $Z_{i+1}-X=(I-P_\Gamma/\beta)(f_i[Z_i]-X)$. It arises from the error of the filtered matrix by multiplying each entry by $1$ if it is erased and by $-(1-\beta)/\beta$ if it is in the pilot set. These multipliers have mean zero and variance
+\[
+ \omega^2=\frac{1-\beta}\beta .
+\]
+If the pilot set were drawn afresh at each step, the new error would act on singular values like Gaussian noise of variance $\omega^2\av{f_i[Z_i]-X}^2/n$ per entry. But the set is the same each time, and in general this prediction is wrong. With $f_0(z)=z$, for example, the error after one step is $-(I-P_\Gamma/\beta)^2X$, whose squared norm tends to $m_2(\nu)\bigl((1-\beta)+(1-\beta)^4/\beta^3\bigr)$ and not to $\omega^4m_2(\nu)$.
+
+The prediction becomes right if each filter is chosen so that its error is uncorrelated with the noise already present. The next lemma makes this precise. The \emph{reference model} at variance $v$ is $Z=X+G$, where $G$ has independent $N(0,v/n)$ entries.
+
+\begin{lemma}[One sample acts like fresh noise]\label{transfer}
+Let the singular values of $X$ be bounded with $\nu_n\Rightarrow\nu$. Put $v_0=\omega^2m_2(\nu)$. Suppose that $f_0,f_1,\dots$ are fixed odd polynomials such that, in the reference model at variance $v_i$,
+\begin{equation}\label{orth}
+ \ip{f_i[Z]-X}{G}\longrightarrow0,\qquad v_{i+1}=\omega^2\lim\av{f_i[Z]-X}^2 .
+\end{equation}
+Then for each fixed $i$ every normalized trace of a product whose factors are taken alternately from $\{X,Z_i\}$ and $\{X^\top,Z_i^\top\}$ has the same limit in probability as in the reference model at variance $v_i$. In particular $\av{Z_i-X}^2\to v_i$ in probability.
+\end{lemma}
+
+The proof is in Appendix~\ref{app:traces}. It extends the analysis of Kline \cite[Section 2]{MC} from one deterministic matrix to an algebra of several.
+

@@ -1,0 +1,74 @@
+\section{A determinant bound by successive pivots}\label{pivotsection}
+
+The next lemma replaces a spectral edge estimate. Its update is the projection form of Schur elimination. The use of two different powers for diagonal and off-diagonal errors is adapted from the power-sum argument in the earlier working notes on \cite{B}. Here the remaining matrix is itself a projection, and it suffices to keep the pivots positive. We include all estimates. No eigenvalue edge result is assumed.
+
+\begin{lemma}\label{pivots}
+Let $P$ be a real orthogonal projection of order $N$ and rank $k$, with $k/N\to q\in(0,1)$ and
+\[
+ \max_{i,h}|P_{ih}-(k/N){\bf1}_{i=h}|\le C N^{-1/5}.
+\]
+Take $m$ coordinate indices in uniform random order without replacement, $m/N\to b<q$. With probability tending to one every successive principal determinant ratio along these prefixes is defined and at least $\gamma=(q-b)/4$, starting with determinant one. In particular the principal determinant at size $m$ is at least $\gamma^m$.
+\end{lemma}
+
+\begin{proof}
+Start with $Q=P$. At size $j$ choose a uniform live index $l$. When $Q_{ll}>0$, put
+\[
+ Q'_{ih}=Q_{ih}-Q_{il}Q_{lh}/Q_{ll},\qquad i,h\ne l .
+\]
+Before the zero row and column are removed this subtracts the orthogonal projection onto $Qe_l$ from $Q$. Hence the next matrix is a projection of rank one less. By successive Schur complements $Q_{ll}$ is the next determinant ratio. At size $j$ the rank fraction and its update are
+\[
+ a=(k-N+j)/j,\qquad a'=a-(1-a)/(j-1).
+\]
+For all sufficiently large $N$, throughout the first $m$ removals $a\ge2\gamma$ and $j$ is bounded below by a positive multiple of $N$.
+
+Write $u_i=Q_{ii}-a$, let $r=8$, $s=r+2$, and put
+\[
+ Y=\sum_i |u_i|^r,\qquad Z=\sum_{i\ne h}|Q_{ih}|^s,\qquad H=Y+Z .
+\]
+Freeze the process upon first seeing $\max_i|u_i|\ge\gamma$, retaining that value of $H$. Before this stopping time all diagonal entries exceed $\gamma$. We show that the next potential satisfies
+\begin{equation}\label{rec}
+             \E_j H'\le(1+C_1/j)H+C_1 j^{-r/2},
+\end{equation}
+where $\E_j$ conditions on the current matrix and past choices. The constant depends only on the fixed margins. The same inequality is automatic after freezing.
+
+For the off-diagonal entries include the deleted row and column with updated value zero. Their increments are $v_{ih}=-Q_{il}Q_{lh}/Q_{ll}$ for every $l$, including $l=i,h$. For the diagonal errors keep the old error on the deleted label temporarily, which only increases the next potential. Their increments are
+\[
+ w_i={\bf1}_{l\ne i}\left(-Q_{il}^2/Q_{ll}+(1-a)/(j-1)\right).
+\]
+Set $E=Q\,\operatorname{diag}(1/a-1/Q_{ll})_{l=1}^j Q$. Using $Q^2=Q$ and summing over $l$ gives exactly
+\[
+ j\E_j v_{ih}=-Q_{ih}/a+E_{ih},\qquad
+ j\E_j w_i=1-a+Q_{ii}-Q_{ii}/a+E_{ii}
+            =(1-1/a)u_i+E_{ii}.
+\]
+For $t=r,s$,
+\[
+ \sum_{i,h}|E_{ih}|^t\le \|E\|_{S_t}^t\le C_2Y ,
+\]
+where $S_t$ denotes the unnormalized Schatten norm. The first inequality follows by bounding each column by its Euclidean norm and applying convexity to the diagonal of $E^\top E$. The second follows by the ideal inequality, $|1/a-1/Q_{ll}|\le C|u_l|$ and $|u_l|\le1$.
+
+Apply the elementary inequality
+\[
+ |x+v|^t\le |x|^t+t|x|^{t-2}xv+
+ C_t\left(|x|^{t-2}v^2+|v|^t\right).
+\]
+The expected linear terms sum to at most $CH/j$ by the preceding identities and Young's inequality. In the diagonal remainder separate the deterministic shift of size $O(1/j)$ using the power triangle inequality. Its total cost is at most $CY/j+Cj^{-r/2}$, since
+\[
+ |u_i|^{r-2}j^{-2}\le Cj^{-1}(|u_i|^r+j^{-r/2}).
+\]
+For the other remainders sum over the deleted index before dividing by $j$. All denominators are bounded away from zero. On the diagonal the required bound is
+\[
+ \sum_{i\ne l}\left(|u_i|^{r-2}|Q_{il}|^4+|Q_{il}|^{2r}\right)
+ \le C(Y+Z).
+\]
+For the mixed term factor out $|Q_{il}|^2$ and bound the remaining product by $C(|u_i|^r+|Q_{il}|^r)$. Use $\sum_l Q_{il}^2=Q_{ii}\le1$ and $r+2=s$. The pure power uses $2r\ge s$.
+
+Off the diagonal, $\sum_l\sum_{i\ne h}|Q_{il}Q_{hl}|^s\le 2Z$, where the sum means all triples with $i\ne h$. Indeed at least one factor is off diagonal and each column has sum of $s$th powers at most one. For the mixed terms, when $l\ne i$ use
+\[
+ |Q_{ih}|^{s-2}|Q_{il}|^2|Q_{hl}|^2
+ \le C\bigl(|Q_{ih}|^s+|Q_{il}|^s\bigr)|Q_{hl}|^2 .
+\]
+Summing the first term over $l$ and the second over $h$ gives $O(Z)$ by row and column square sums. For $l=i$ interchange $i,h$. This proves \eqref{rec}.
+
+Initially $Y\le C N^{1-r/5}$ and $Z\le C N^{-(s-2)/5}\|P\|_F^2\le C N^{1-r/5}$. The product of the factors $1+C_1/j$ stays bounded, so the expected final stopped potential is $O(N^{1-r/5}+N^{1-r/2})=o(1)$. A stopped path retains at least $\gamma^r$ in the potential. Markov's inequality therefore gives the result, simultaneously along all the sampled prefixes.
+\end{proof}

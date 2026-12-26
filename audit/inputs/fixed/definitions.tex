@@ -1,0 +1,13 @@
+\subsection*{From Section 1}
+To say what this means, let $u_i$ and $v_i$ be the columns of $U$ and $V$ in a singular value decomposition $X=USV^\top$. For a singular value $s$ of multiplicity $m_s$ let $P_s$ be the sum of $u_iu_i^\top$, $Q_s$ the sum of $v_iv_i^\top$ and $\Psi_s$ the sum of $u_iv_i^\top$ over all $i$ with $s_i=s$. The projections $P_s$ and $Q_s$ and, for $s>0$, the matrix $\Psi_s$ depend only on $X$. We call the singular vectors of $X$ \emph{evenly spread} with constants $C$ and $\mu$ if for every singular value $s$ the matrices
+\begin{equation}\label{spreadmat}
+ P_s-\frac{m_s}nI,\qquad Q_s-\frac{m_s}nI\qquad\text{and, if }s>0,\quad\Psi_s
+\end{equation}
+have two properties. No entry exceeds $\mu/\sqrt n$ in absolute value, and the fourth powers of the entries in each row and in each column add up to at most $C/n$. Both hold with $\mu=c$ and $C=c^2$ if no entry of these matrices exceeds $c/\sqrt n$, because their rows and columns have length at most one. Random singular vectors are evenly spread with probability tending to one, for $C=16$ and $\mu$ of order $\sqrt{\log n}$, if distinct singular values stay apart (Lemma~\ref{flat}).
+
+\begin{theorem}[Exact recovery in polynomial time]\label{th:convex}
+Fix $L,\delta,C>0$ and numbers $\mu_n=n^{o(1)}$. For each $n$ let $X$ be a fixed matrix with singular values $s_i\le L$ such that any two distinct numbers among $0,s_1,\dots,s_n$ differ by at least $\delta$, and suppose that its singular vectors are evenly spread with constants $C$ and $\mu_n$. Let $m\ge D+\delta n^2$. Assume \cite[Theorem 1.1]{Bl}. There is a randomized algorithm that receives only $n$, $\Omega$, the revealed entries and a number $\eps\in(0,1)$, takes time polynomial in $n$ and $\log(1/\eps)$, and has the following property. With probability tending to one, for every $\eps\in(0,1)$ the matrix it returns is within $\eps$ of $X$ in Frobenius norm. The same algorithm serves all $X$, $L$, $\delta$, $C$ and $\mu_n$, and for given $L$, $\delta$, $C$ and $\mu_n$ the convergence is uniform in $X$ and $m$.
+
+The same holds if the singular vectors are random, that is, if $X=USV^\top$ with independent Haar matrices $U$ and $V$.
+\end{theorem}
+

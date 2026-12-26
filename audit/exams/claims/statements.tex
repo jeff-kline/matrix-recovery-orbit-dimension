@@ -1,0 +1,244 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{22,65,110}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\hypersetup{pdfauthor={Jeffery Kline},pdftitle={A random orthogonal matrix is determined by about half of its entries}}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\med}{\operatorname{median}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\av}[1]{\lvert #1\rvert_2}
+\newcommand{\ip}[2]{\langle #1,#2\rangle_n}
+\newcommand{\pto}{\xrightarrow{\ \mathbb P\ }}
+\newcommand{\orb}{\mathcal O_S}
+\newcommand{\Gr}{\mathcal G}
+\newcommand{\cov}{\mathcal N}
+\newcommand{\miss}{\mathcal M}
+\newcommand{\lgt}{\log_2}
+\newcommand{\one}{\mathbf 1}
+\title{\vspace{-2em}\bfseries A random orthogonal matrix is determined\\ by about half of its entries}
+\author{Jeffery Kline}
+\date{December 26, 2026\\[3pt]\small Draft for review, not yet released}
+\ifdefined\pdfgentounicode\input{glyphtounicode}\pdfgentounicode=1\fi
+\begin{document}
+\title{Definitions and statements}\author{}\date{}\maketitle
+\noindent Numbers are those of the paper. All matrices are real and $n\to\infty$ unless another limit is named. Algorithms are measured in real arithmetic operations, with square roots and singular value decompositions allowed.
+
+\section*{The model}
+Let $S=\diag(s_1,\dots,s_n)$ with $s_i\ge0$, let $U$ and $V$ be independent uniformly random (Haar) matrices in the orthogonal group $O(n)$, and put
+\[
+ X=USV^\top,\qquad N=n^2 .
+\]
+A set $\Omega$ of $m$ entries, chosen uniformly and independently of $X$, is revealed. We measure errors by $\av Z=\|Z\|_F/\sqrt n$. 
+
+The \emph{speeds} are\begin{equation}\tag{1}
+ \frac{s_i+s_j}{\sqrt2}\quad\text{and}\quad\frac{|s_i-s_j|}{\sqrt2},\qquad 1\le i<j\le n,
+\end{equation}
+according to the sense of the two rotations. Let $\lambda_1\ge\lambda_2\ge\dots\ge\lambda_N$ be these $n(n-1)$ numbers in decreasing order, followed by $n$ zeros.
+
+The \emph{exact count} is the number of nonzero speeds. If $z$ of the singular values are zero and the distinct positive ones have multiplicities $m_1,m_2,\dots$, it equals
+\begin{equation}\tag{2}
+ D=\#\{j:\lambda_j>0\}=n(n-1)-z(z-1)-\tfrac12\sum_j m_j(m_j-1).
+\end{equation}
+This is the dimension of the set $\orb=\{USV^\top:U,V\in O(n)\}$ of all matrices with the given singular values.
+
+The \emph{approximate count} is the fraction of speeds that stay away from zero as $n$ grows. Suppose that the $2n$ signed singular values have a limiting distribution,
+\begin{equation}\tag{3}
+ \nu_n=\frac1{2n}\sum_{i=1}^n(\delta_{s_i}+\delta_{-s_i})\Longrightarrow\nu .
+\end{equation}
+Then the fraction of speeds above $t$, as first $n\to\infty$ and then $t\to0$, tends to
+\begin{equation}\tag{4}
+ d(\nu)=1-\sum_x\nu(\{x\})^2 ,
+\end{equation}
+
+
+\section*{Main theorems}
+\setcounter{theorem}{0}
+\begin{theorem}[Approximate recovery]
+Let $0\le s_i\le L$ for a fixed $L$, let $\nu_n\Rightarrow\nu$ and let $m/N\to b$.
+\begin{enumerate}
+\item[(a)] If $b\ge d(\nu)$, then a randomized polynomial-time algorithm that receives only $n$, $\Omega$ and the revealed values returns $\widehat X$ with $\av{\widehat X-X}\to0$ in probability. The same algorithm serves all $S$, $L$ and $b$. The conclusion still holds if the revealed values $X_{ij}$ are replaced by numbers $Y_{ij}$ for which
+\begin{equation}\tag{5}
+ h_n=\frac1{m\vee1}\sum_{(i,j)\in\Omega}\min\{1,\,n(Y_{ij}-X_{ij})^2\}\longrightarrow0\quad\text{in probability.}
+\end{equation}
+The changes may depend on $X$, on $\Omega$ and on the random choices of the algorithm.
+\item[(b)] If $b<d(\nu)$, then there is $\eps>0$ such that
+\[
+ \sup_{\widehat X}\ \PP\{\av{\widehat X-X}\le\eps\}\longrightarrow0 .
+\]
+The supremum is over all measurable functions of $S$, $\Omega$, the revealed entries of $X$ and an independent random seed.
+\end{enumerate}
+\end{theorem}
+
+\setcounter{theorem}{1}
+\begin{theorem}[Missing information]
+In the setting of Theorem~1, let the revealed values be exact and fix an allowed failure probability in $(0,1)$. The least number of bits that lets a decoder who knows $S$, $\Omega$ and the revealed entries return $\widehat X$ with $\av{\widehat X-X}\le\eps$ is
+\[
+ \bigl[(d(\nu)-b)_++o(1)\bigr]\,n^2\log_2(1/\eps),
+\]
+where first $n\to\infty$ and then $\eps\to0$. The encoder need not know which entries were revealed. Knowing them does not change the leading term.
+\end{theorem}
+
+\setcounter{theorem}{2}
+\begin{theorem}[Exact recovery]
+For each $n$ let $S$ be any nonnegative diagonal matrix, with no bound on its entries, and let $D$ be the exact count (2).
+\begin{enumerate}
+\item[(a)] If $m<D$, then every measurable function of $S$, $\Omega$, the revealed entries and an independent random seed equals $X$ with probability zero.
+\item[(b)] Fix $\delta>0$ and let $m\ge D+\delta n^2$. Then, with probability tending to one, $X$ is the only matrix with singular values $s_1,\dots,s_n$ that has the revealed entries.
+\end{enumerate}
+\end{theorem}
+
+\subsection*{Evenly spread singular vectors}
+Let $u_i$ and $v_i$ be the columns of $U$ and $V$ in a singular value decomposition $X=USV^\top$. For a singular value $s$ of multiplicity $m_s$ let $P_s$ be the sum of $u_iu_i^\top$, $Q_s$ the sum of $v_iv_i^\top$ and $\Psi_s$ the sum of $u_iv_i^\top$ over all $i$ with $s_i=s$. The projections $P_s$ and $Q_s$ and, for $s>0$, the matrix $\Psi_s$ depend only on $X$. We call the singular vectors of $X$ \emph{evenly spread} with constants $C$ and $\mu$ if for every singular value $s$ the matrices
+\begin{equation}\tag{6}
+ P_s-\frac{m_s}nI,\qquad Q_s-\frac{m_s}nI\qquad\text{and, if }s>0,\quad\Psi_s
+\end{equation}
+have two properties. No entry exceeds $\mu/\sqrt n$ in absolute value, and the fourth powers of the entries in each row and in each column add up to at most $C/n$.
+
+\setcounter{theorem}{3}
+\begin{theorem}[Exact recovery in polynomial time]
+Fix $L,\delta,C>0$ and numbers $\mu_n=n^{o(1)}$. For each $n$ let $X$ be a fixed matrix with singular values $s_i\le L$ such that any two distinct numbers among $0,s_1,\dots,s_n$ differ by at least $\delta$, and suppose that its singular vectors are evenly spread with constants $C$ and $\mu_n$. Let $m\ge D+\delta n^2$. Assume [4, Theorem 1.1]. There is a randomized algorithm that receives only $n$, $\Omega$, the revealed entries and a number $\eps\in(0,1)$, takes time polynomial in $n$ and $\log(1/\eps)$, and has the following property. With probability tending to one, for every $\eps\in(0,1)$ the matrix it returns is within $\eps$ of $X$ in Frobenius norm. The same algorithm serves all $X$, $L$, $\delta$, $C$ and $\mu_n$, and for given $L$, $\delta$, $C$ and $\mu_n$ the convergence is uniform in $X$ and $m$.
+
+The same holds if the singular vectors are random, that is, if $X=USV^\top$ with independent Haar matrices $U$ and $V$.
+\end{theorem}
+
+\setcounter{theorem}{4}
+\begin{theorem}[Gaussian measurements]
+Let $X$ be a deterministic $n\times n$ matrix with singular values $s_i\in[0,L]$, let $\nu_n\Rightarrow\nu$, and let $B$ be an $m\times N$ matrix of independent $N(0,1/N)$ entries, with $m\le N$ and $m/N\to b$. The data are $B$ and $y=B\operatorname{vec}(X)+e$.
+\begin{enumerate}
+\item[(a)] If $b\ge d(\nu)$, then one polynomial-time algorithm, which receives only $n$, $B$ and $y$, returns $\widehat X$ with $\av{\widehat X-X}\to0$ in probability whenever $\frac1{m\vee1}\sum_i\min\{1,ne_i^2\}\to0$ in probability. The errors $e$ may depend on $X$ and $B$.
+\item[(b)] If $b<d(\nu)$, then there is $\eps>0$ such that, even with $e=0$ and $S$ known,
+\[
+ \sup_{\widehat X}\ \inf_{X\in\orb}\ \PP\{\av{\widehat X-X}\le\eps\}\longrightarrow0 .
+\]
+The same holds if the infimum is replaced by the average over independent Haar singular vectors.
+\end{enumerate}
+\end{theorem}
+
+\section*{Other statements that the text refers to}
+\setcounter{theorem}{5}
+\begin{lemma}[The two counts]
+The set $\orb$ is a compact real analytic manifold of dimension $D=\#\{j:\lambda_j>0\}$, given by (2). If the $s_i$ are bounded and $\nu_n\Rightarrow\nu$, then the empirical law of $\lambda_1,\dots,\lambda_N$ converges weakly to a law $\kappa$ with $\kappa((0,\infty))=d(\nu)$.
+\end{lemma}
+
+\setcounter{theorem}{8}
+\begin{lemma}[Successive pivots]
+Let $P$ be an orthogonal projection of order $N$ and rank $r$ with
+\[
+ \max_{i,j}\bigl|P_{ij}-(r/N)\one_{i=j}\bigr|\le CN^{-1/5}.
+\]
+Choose $k$ indices one at a time, uniformly without replacement, where $r-k\ge cN$ for a fixed $c>0$. Except with probability $O_{C,c}(N^{-11/5})$, the ratio of each principal minor of $P$ along these indices to the preceding one is at least $c/2$. In particular the final minor is at least $(c/2)^k$ and the compression of $P$ to the chosen coordinates is positive definite.
+\end{lemma}
+
+For the rest of this section and the next, $0\le s_i\le L$ with $L$ fixed, and $C$ depends only on $L$ unless we say otherwise. Put $\Lambda=\max(2,\sqrt2L)$, which bounds every speed. For $t>0$ let
+\[
+ \ell_t(x)=\log_2\max(1,x/t),\qquad
+ \Phi(t)=\sum_{j=1}^N\ell_t(\lambda_j),\qquad
+ \Phi_m(t)=\sum_{j=1}^m\ell_t(\lambda_j).
+\]
+The number $\ell_t(\lambda_j)$ is the cost in bits of fixing the $j$th direction at resolution $t$. The next lemma confirms that $\Phi(t)$ is the cost of describing a point of $\orb$, up to $O(N)$ bits. We write $\cov_t(E)$ for the least number of closed balls of radius $t$ in the norm $\av\cdot$ that cover $E$, with centers anywhere in the ambient space. For vectors $y$ of measurements we use the same normalization, $\|y\|/\sqrt n$.
+
+Let $R$ be either kind of data from Section~2. For $h>0$ let $Q_h$ round each coordinate to the nearest multiple of $h/\sqrt n$, with a fixed rule for ties, and let $Q_0y=y$. The decoder holds $R$ and $Q_hRX$. Rounding moves the vector by at most $h\sqrt n/2$, so every matrix with the same rounded data as $X$ lies in
+\[
+ \mathcal F_h(X,R)=\{Z\in\orb:\ \|R(Z-X)\|\le h\sqrt n\},
+\]
+and $\mathcal F_0$ is the set of matrices with exactly the same data. Define the number of missing bits by
+\begin{equation}\tag{14}
+ \miss(\eps,h)=\Phi(\eps)-\Phi_m(\max\{\eps,h\}),\qquad\text{so that}\qquad
+ \miss(\eps,0)=\sum_{j>m}\log_2\max(1,\lambda_j/\eps).
+\end{equation}
+
+
+\setcounter{theorem}{10}
+\begin{theorem}[Missing bits at a given resolution]
+Let the singular values be deterministic numbers in $[0,L]$, let $0\le m\le N$, let $\eps=\eps_n\to0$ and $0\le h=h_n\le1$, and put $T=N\log_2(1/\eps)$. Then
+\begin{equation}\tag{15}
+ \log_2\cov_\eps(\mathcal F_h(X,R))=\miss(\eps,h)+o_{\PP}(T).
+\end{equation}
+For every fixed $\eta>0$ the following hold.
+\begin{enumerate}
+\item[(a)] A message of $\lceil\miss(\eps,h)+\eta T\rceil$ bits suffices for the decoder to return $\widehat X$ with $\av{\widehat X-X}\le\eps$ with probability tending to one. The encoder sees $X$ and needs neither $R$ nor the data. The same event covers all changes of $RX$ of Euclidean norm at most $h\sqrt n$.
+\item[(b)] With at most $\miss(\eps,h)-\eta T$ bits the probability of success tends to zero for the rounded data, or for the exact data if $h=0$, even if the encoder sees $R$ and the data.
+\end{enumerate}
+\end{theorem}
+
+Here a code is a pair of measurable maps, possibly with shared randomness independent of $X$ and $R$. It may depend on $S$. The number $\mathcal N_\varepsilon$ is a covering number at radius $\varepsilon$ in $|\cdot|_2$.
+
+\setcounter{theorem}{16}
+\begin{lemma}[Room at every noise level]
+Let $\nu$ be a symmetric law with compact support and let $p_v$ be the density of its free convolution with the semicircle law of variance $v>0$. As $q\to\infty$,
+\[
+ \rho_q(v)\ \uparrow\ \rho(v)=\frac{4\pi^2v}3\int_{\R}p_v^3\ \ge\ \sum_x\nu(\{x\})^2=1-d(\nu),
+\]
+and the inequality is strict unless $\nu=\delta_0$.
+\end{lemma}
+
+\setcounter{theorem}{20}
+\begin{proposition}[Small fixed corruption]
+Fix a sequence that satisfies the hypotheses of Theorem~1(a). For every $\eps>0$ there is $\delta>0$ such that $\sup\PP\{\av{\widehat X-X}>\eps\}\to0$, where the supremum is over all measurable rules for changing the data with $h_n\le\delta$.
+\end{proposition}
+
+\setcounter{theorem}{21}
+\begin{proposition}[A fixed fraction of replacements]
+Let $b>0$, $s^2=m_2(\nu)>0$ and $0<\delta<1$. There is a rule that changes at most $\delta m$ of the revealed values, after which every estimator has $\av{\widehat X-X}^2\ge\delta s^2/8$ with probability tending to one. This holds even if $b=1$ and $S$ is known.
+\end{proposition}
+
+\setcounter{theorem}{23}
+\begin{corollary}
+Fix $0<a<1$, $L>0$ and ranks $k_n$ with $k_n/n\to a$. Consider Gaussian measurements of deterministic $n\times n$ matrices of rank at most $k_n$ and operator norm at most $L$, with $m/N\to b$. If $b\ge a(2-a)$, the algorithm of Theorem~5 recovers each sequence of such matrices with vanishing error, in probability and uniformly over the class. If $b<a(2-a)$, no method does.
+\end{corollary}
+
+\subsection*{Isolated and counted singular values}
+For $\kappa>0$ call a singular value \emph{isolated} if its distance from every other distinct singular value is at least $\kappa$ and it is either zero or at least $\kappa$. Choose any set of isolated singular values and call them \emph{counted}. Let $z$ be the multiplicity of zero if zero is counted, and $z=0$ otherwise. Let $m_1,m_2,\dots$ be the multiplicities of the counted positive singular values, and put
+\begin{equation}\tag{30}
+ D_*=N-z^2-\tfrac12\sum_jm_j(m_j+1).
+\end{equation}
+
+
+For a matrix $Y$ of order $n$ let
+\[
+ \mathcal D(Y)=\begin{pmatrix}0&Y\\Y^\top&0\end{pmatrix},
+\]
+a symmetric matrix of order $2n$ whose eigenvalues are the numbers $\pm\sigma_i(Y)$, where $\sigma_i(Y)$ are the singular values of $Y$. For an interval $J\subseteq\R$, which may be a single point, let $\Pi_J$ be the spectral projection of $\mathcal D(X)$ for $J$. We assume that
+\begin{equation}\tag{31}
+ \Bigl\|\Pi_J-\frac{\operatorname{rank}\Pi_J}{2n}I\Bigr\|_{\max}\le\frac{\mu_n}{\sqrt n}\qquad\text{for every interval }J,
+\end{equation}
+where $\|\cdot\|_{\max}$ is the largest absolute value of an entry, and that
+\begin{equation}\tag{32}
+\begin{minipage}{.86\linewidth}
+for every counted singular value $s$ the fourth powers of the entries in each row and in each column of the matrices (6) add up to at most $C/n$.
+\end{minipage}
+\end{equation}
+
+
+\setcounter{theorem}{24}
+\begin{theorem}[Isolated singular values]
+Fix $L,\kappa,C>0$ and numbers $\mu_n=n^{o(1)}$. For each $n$ let $X$ be a fixed matrix with singular values $s_i\le L$ that satisfies (31) and (32), and let $m\ge D_*+\kappa n^2$. Assume [4, Theorem 1.1]. Then the algorithm of Theorem~4 finds $X$ in the sense of that theorem. The convergence is uniform in $X$ and $m$ for given $L$, $\kappa$, $C$ and $\mu_n$.
+\end{theorem}
+
+\setcounter{theorem}{25}
+\begin{corollary}[Unknown rank]
+Let $0<c<L$, $0\le a<1$ and $b>a(2-a)$ be fixed. Suppose that $k$ singular values are positive, that these lie in $[c,L]$, and that $k/n\to a$ and $m/N\to b$. Let $X$ be a fixed matrix that satisfies (31) and, for the singular value zero, (32), with numbers $\mu_n=n^{o(1)}$ and a constant $C$, or let $X$ have random singular vectors. Assume [4, Theorem 1.1]. Then the algorithm of Theorem~4 finds $X$ in the sense of that theorem. It is told neither the rank nor $c$.
+\end{corollary}
+
+\setcounter{theorem}{26}
+\begin{lemma}[Random singular vectors]
+Let $X=USV^\top$ with $0\le s_i\le L$ and independent Haar matrices $U,V$, and let $\kappa>0$ be fixed. With probability tending to one, (31) holds with $\mu_n=O(\sqrt{\log n})$, and (32) holds with $C=16$ if all isolated singular values are counted.
+\end{lemma}
+
+\end{document}

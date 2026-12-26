@@ -1,0 +1,223 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{22,65,110}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\hypersetup{pdfauthor={Jeffery Kline},pdftitle={A random orthogonal matrix is determined by about half of its entries}}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\med}{\operatorname{median}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\av}[1]{\lvert #1\rvert_2}
+\newcommand{\ip}[2]{\langle #1,#2\rangle_n}
+\newcommand{\pto}{\xrightarrow{\ \mathbb P\ }}
+\newcommand{\orb}{\mathcal O_S}
+\newcommand{\Gr}{\mathcal G}
+\newcommand{\cov}{\mathcal N}
+\newcommand{\miss}{\mathcal M}
+\newcommand{\lgt}{\log_2}
+\newcommand{\one}{\mathbf 1}
+\title{\vspace{-2em}\bfseries A random orthogonal matrix is determined\\ by about half of its entries}
+\author{Jeffery Kline}
+\date{December 26, 2026\\[3pt]\small Draft for review, not yet released}
+\ifdefined\pdfgentounicode\input{glyphtounicode}\pdfgentounicode=1\fi
+\begin{document}
+\maketitle
+\begin{abstract}
+An orthogonal matrix of order $n$ has $n^2$ entries but only $n(n-1)/2$ degrees of freedom, so about half of its entries should determine the rest. We prove this for a uniformly random orthogonal matrix and a random set of its entries. We then answer the same question for matrices with any prescribed singular values and uniformly random singular vectors. There are two answers, one for approximate recovery and one for exact recovery.
+
+For approximation, let the singular values $s_i$ be bounded, suppose that the $2n$ numbers $\pm s_i$ have a limiting distribution, and let $w_1,w_2,\dots$ be the masses of its atoms. If a fraction $b$ of the entries is revealed, the matrix can be recovered with vanishing average error when $b\ge d=1-\sum_j w_j^2$, and it cannot when $b<d$. At or above $d$, a polynomial-time algorithm succeeds without being told the singular values, even if a vanishing fraction of the revealed entries is corrupted. Below $d$, about $(d-b)\,n^2\log_2(1/\varepsilon)$ further bits are necessary and sufficient to describe the matrix to accuracy $\varepsilon$. The number $d$ is Voiculescu's free entropy dimension, which He, Chen, Ma, Zhang and Yuan recently found in matrix denoising.
+
+Exact recovery depends on which singular values are equal, however close the others are. Let $D$ be the dimension of the set of matrices with the prescribed singular values. From fewer than $D$ entries, no method recovers the matrix exactly with positive probability. For each fixed $\delta>0$, a random set of $D+\delta n^2$ entries determines it uniquely with probability tending to one. This proof gives no efficient algorithm. A second proof does if the singular values are bounded, the nonzero ones are bounded away from zero, and any two different ones are a fixed distance apart. Then a polynomial-time algorithm, which is not told the singular values, recovers the matrix to any desired accuracy from $D+\delta n^2$ random entries, again with probability tending to one. This second result assumes a recent theorem of Blanchi; for orthogonal matrices an earlier theorem of Jiang and Xu is enough. The approximate threshold is the same for random Gaussian measurements of a fixed matrix, in the worst case over its singular vectors.
+\end{abstract}
+
+\section{Two ways to count}\label{sec:intro}
+
+Take a uniformly random orthogonal matrix of order $n$ and reveal a random set of its entries. The matrix has $n^2$ entries and $n(n-1)/2$ degrees of freedom, so one may hope that slightly more than half of the entries determine the others. We show that they do, that a polynomial-time algorithm then finds the matrix up to a vanishing average error, and that no method can do either with a smaller fraction. Under a hypothesis on random compressions of projections, supplied by recent preprints, the exact matrix can be found in polynomial time as well. We can also say how much is missing below one half. If 40\% of the entries are revealed, then about $\frac1{10}n^2\log_2(1/\eps)$ further bits are needed to describe the matrix to accuracy $\eps$, and that many suffice.
+
+Counting degrees of freedom is the usual guide to how many entries a structured matrix needs. For matrices of low rank it gives the benchmark against which the methods of Cand\`es and Recht \cite{CR} and Cand\`es and Tao \cite{CT} are measured. In this paper the constraint is the whole list of singular values. This covers orthogonal matrices, partial isometries, and matrices of a given rank with any profile of positive singular values. The left and right singular vectors are independent and uniformly random, except in the results that treat fixed matrices (Theorems~\ref{th:convex}, \ref{th:gauss} and~\ref{th:isolated} and their corollaries). For random singular vectors we find that a count of dimensions is right, but that there are two counts, and they can differ.
+
+\subsection{One list of numbers}
+
+Let $S=\diag(s_1,\dots,s_n)$ with $s_i\ge0$, let $U$ and $V$ be independent uniformly random (Haar) matrices in the orthogonal group $O(n)$, and put
+\[
+ X=USV^\top,\qquad N=n^2 .
+\]
+A set $\Omega$ of $m$ entries, chosen uniformly and independently of $X$, is revealed. We measure errors by $\av Z=\|Z\|_F/\sqrt n$. Since $\av X^2$ is the mean of the $s_i^2$, an error $\av{\widehat X-X}$ that tends to zero is small on the scale of the matrix itself.
+
+Both counts come from one list. If the $i$th and $j$th singular vectors are rotated into each other, on the left and on the right, then $X$ moves at speeds
+\begin{equation}\label{speeds}
+ \frac{s_i+s_j}{\sqrt2}\quad\text{and}\quad\frac{|s_i-s_j|}{\sqrt2},\qquad 1\le i<j\le n,
+\end{equation}
+according to the sense of the two rotations. Let $\lambda_1\ge\lambda_2\ge\dots\ge\lambda_N$ be these $n(n-1)$ numbers in decreasing order, followed by $n$ zeros. A rotation of speed zero does not change $X$, and a rotation of very small speed changes it very little. The first kind matters for exact recovery and the second for approximation.
+
+The \emph{exact count} is the number of nonzero speeds. If $z$ of the singular values are zero and the distinct positive ones have multiplicities $m_1,m_2,\dots$, it equals
+\begin{equation}\label{D}
+ D=\#\{j:\lambda_j>0\}=n(n-1)-z(z-1)-\tfrac12\sum_j m_j(m_j-1).
+\end{equation}
+This is the dimension of the set $\orb=\{USV^\top:U,V\in O(n)\}$ of all matrices with the given singular values.
+
+The \emph{approximate count} is the fraction of speeds that stay away from zero as $n$ grows. Suppose that the $2n$ signed singular values have a limiting distribution,
+\begin{equation}\label{law}
+ \nu_n=\frac1{2n}\sum_{i=1}^n(\delta_{s_i}+\delta_{-s_i})\Longrightarrow\nu .
+\end{equation}
+Then the fraction of speeds above $t$, as first $n\to\infty$ and then $t\to0$, tends to
+\begin{equation}\label{d}
+ d(\nu)=1-\sum_x\nu(\{x\})^2 ,
+\end{equation}
+where the sum runs over the atoms of $\nu$ (Lemma~\ref{counts}). A positive singular value shared by a proportion $w$ of the list contributes two atoms of mass $w/2$, and zero contributes one. The number $d(\nu)$ is the free entropy dimension of a single self-adjoint variable with law $\nu$ \cite{V,Sh}.
+
+The two counts agree when nearly equal singular values are exactly equal, and they differ when distinct singular values merge in the limit.
+\begin{center}\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Singular values & Approximate, $d(\nu)$ & Exact, $\lim D/n^2$\\ \midrule
+All equal to $1$ (orthogonal matrices) & $1/2$ & $1/2$\\
+Half equal to $1$, half zero & $5/8$ & $5/8$\\
+Half of the form $1+i/n^2$, half zero & $5/8$ & $3/4$\\
+Half spread over an interval, half zero & $3/4$ & $3/4$\\
+All distinct and spread over an interval & $1$ & $1$\\
+A proportion $a$ equal to $1$, the rest zero & $2a-\frac32a^2$ & $2a-\frac32a^2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the third row the positive singular values differ by multiples of $1/n^2$. That is too little to matter for approximation, but it costs a further eighth of the entries if the matrix must be found exactly.
+
+\subsection{Results}
+
+Our first theorem says that $d(\nu)$ is the threshold for approximate recovery. Algorithms are measured in real arithmetic operations, with square roots and singular value decompositions allowed. Below the threshold there is no restriction on computation.
+
+\begin{theorem}[Approximate recovery]\label{th:approx}
+Let $0\le s_i\le L$ for a fixed $L$, let $\nu_n\Rightarrow\nu$ and let $m/N\to b$.
+\begin{enumerate}
+\item[(a)] If $b\ge d(\nu)$, then a randomized polynomial-time algorithm that receives only $n$, $\Omega$ and the revealed values returns $\widehat X$ with $\av{\widehat X-X}\to0$ in probability. The same algorithm serves all $S$, $L$ and $b$. The conclusion still holds if the revealed values $X_{ij}$ are replaced by numbers $Y_{ij}$ for which
+\begin{equation}\label{corr}
+ h_n=\frac1{m\vee1}\sum_{(i,j)\in\Omega}\min\{1,\,n(Y_{ij}-X_{ij})^2\}\longrightarrow0\quad\text{in probability.}
+\end{equation}
+The changes may depend on $X$, on $\Omega$ and on the random choices of the algorithm.
+\item[(b)] If $b<d(\nu)$, then there is $\eps>0$ such that
+\[
+ \sup_{\widehat X}\ \PP\{\av{\widehat X-X}\le\eps\}\longrightarrow0 .
+\]
+The supremum is over all measurable functions of $S$, $\Omega$, the revealed entries of $X$ and an independent random seed.
+\end{enumerate}
+\end{theorem}
+
+The entries of $X$ have size of order $n^{-1/2}$, which explains the factor $n$ in \eqref{corr}. The condition allows a vanishing fraction of the revealed values to be replaced by arbitrary numbers and the others to carry noise that is small relative to $X$. It cannot be relaxed to a fixed positive fraction of replacements, which defeats every method even when all entries are revealed (Proposition~\ref{wipe}). If $\nu_n$ has several limit points, vanishing error is possible exactly when $b\ge d(\nu)$ for each of them.
+
+Below the threshold one can ask how much the revealed entries leave open. Suppose that an encoder sees $X$ and may send a message to a decoder who holds the revealed entries. Theorem~\ref{th:approx}(b) says that with no message the decoder fails. The next theorem gives the length of the message that is needed.
+
+\begin{theorem}[Missing information]\label{th:bits}
+In the setting of Theorem~\ref{th:approx}, let the revealed values be exact and fix an allowed failure probability in $(0,1)$. The least number of bits that lets a decoder who knows $S$, $\Omega$ and the revealed entries return $\widehat X$ with $\av{\widehat X-X}\le\eps$ is
+\[
+ \bigl[(d(\nu)-b)_++o(1)\bigr]\,n^2\log_2(1/\eps),
+\]
+where first $n\to\infty$ and then $\eps\to0$. The encoder need not know which entries were revealed. Knowing them does not change the leading term.
+\end{theorem}
+
+Thus each revealed entry is worth $\log_2(1/\eps)$ bits, to leading order, until the supply of $d(\nu)n^2$ such amounts is used up. Theorem~\ref{joint} is a sharper statement in which $\eps$ may depend on $n$. It counts the missing bits as $\sum_{j>m}\log_2\max(1,\lambda_j/\eps)$, so the list \eqref{speeds} measures the missing information at every resolution. It also shows that the logarithm of the covering number of the set of matrices consistent with the data has the same leading term.
+
+For exact recovery the closeness of distinct singular values no longer matters.
+
+\begin{theorem}[Exact recovery]\label{th:exact}
+For each $n$ let $S$ be any nonnegative diagonal matrix, with no bound on its entries, and let $D$ be the exact count \eqref{D}.
+\begin{enumerate}
+\item[(a)] If $m<D$, then every measurable function of $S$, $\Omega$, the revealed entries and an independent random seed equals $X$ with probability zero.
+\item[(b)] Fix $\delta>0$ and let $m\ge D+\delta n^2$. Then, with probability tending to one, $X$ is the only matrix with singular values $s_1,\dots,s_n$ that has the revealed entries.
+\end{enumerate}
+\end{theorem}
+
+For $S=I$ the theorem says that a random orthogonal matrix is determined, among all orthogonal matrices, by a random set of slightly more than half of its entries. Part (b) concerns uniqueness. It does not provide an efficient way to find $X$, and it says nothing about stability when the data are inexact. An efficient way exists when the singular values are bounded and distinct ones stay apart. It does not need to know them, and it does not need random singular vectors either. The matrix may be fixed, as long as its singular vectors are spread evenly over the coordinates.
+
+To say what this means, let $u_i$ and $v_i$ be the columns of $U$ and $V$ in a singular value decomposition $X=USV^\top$. For a singular value $s$ of multiplicity $m_s$ let $P_s$ be the sum of $u_iu_i^\top$, $Q_s$ the sum of $v_iv_i^\top$ and $\Psi_s$ the sum of $u_iv_i^\top$ over all $i$ with $s_i=s$. The projections $P_s$ and $Q_s$ and, for $s>0$, the matrix $\Psi_s$ depend only on $X$. We call the singular vectors of $X$ \emph{evenly spread} with constants $C$ and $\mu$ if for every singular value $s$ the matrices
+\begin{equation}\label{spreadmat}
+ P_s-\frac{m_s}nI,\qquad Q_s-\frac{m_s}nI\qquad\text{and, if }s>0,\quad\Psi_s
+\end{equation}
+have two properties. No entry exceeds $\mu/\sqrt n$ in absolute value, and the fourth powers of the entries in each row and in each column add up to at most $C/n$. Both hold with $\mu=c$ and $C=c^2$ if no entry of these matrices exceeds $c/\sqrt n$, because their rows and columns have length at most one. Random singular vectors are evenly spread with probability tending to one, for $C=16$ and $\mu$ of order $\sqrt{\log n}$, if the singular values are bounded and distinct ones stay apart (Lemma~\ref{flat}).
+
+\begin{theorem}[Exact recovery in polynomial time]\label{th:convex}
+Fix $L,\delta,C>0$ and numbers $\mu_n=n^{o(1)}$. For each $n$ let $X$ be a fixed matrix with singular values $s_i\le L$ such that any two distinct numbers among $0,s_1,\dots,s_n$ differ by at least $\delta$, and suppose that its singular vectors are evenly spread with constants $C$ and $\mu_n$. Let $m\ge D+\delta n^2$. Assume \cite[Theorem 1.1]{Bl}. There is a randomized algorithm that receives only $n$, $\Omega$, the revealed entries and a number $\eps\in(0,1)$, takes time polynomial in $n$ and $\log(1/\eps)$, and has the following property. With probability tending to one, for every $\eps\in(0,1)$ the matrix it returns is within $\eps$ of $X$ in Frobenius norm. The same algorithm serves all $X$, $L$, $\delta$, $C$ and $\mu_n$, and for given $L$, $\delta$, $C$ and $\mu_n$ the convergence is uniform in $X$ and $m$.
+
+The same holds if the singular vectors are random, that is, if $X=USV^\top$ with independent Haar matrices $U$ and $V$.
+\end{theorem}
+
+The matrix is fixed before the positions are drawn. The theorem does not say that one set of positions serves all matrices at once. The cost is logarithmic in the accuracy, and one set of random choices serves all accuracies.
+
+A random orthogonal matrix can thus be found from any fixed fraction of its entries above one half, and so can every orthogonal matrix whose entries are at most $c/\sqrt n$ for a fixed $c$. A Hadamard matrix divided by $\sqrt n$ is an example. The algorithm is not told that the matrix is orthogonal. For Hadamard matrices one can do better by using that the entries are signs. Kline \cite{HR} recovers each of them in polynomial time from $42.5\%$ of its entries. A random partial isometry of rank $n/2$ is found from any fixed fraction above $5/8$, and so are explicit ones built from Walsh matrices (Section~\ref{sec:spread}). By Theorem~\ref{th:exact}(a) the count $D$ cannot be lowered for the class of matrices in the theorem, even for a method that knows the singular values, because a matrix with random singular vectors belongs to it with probability tending to one. Some condition on the singular vectors is needed. If $X$ is diagonal with entries $\pm1$ on the diagonal, then the revealed entries say nothing about the signs of the diagonal entries that are missing.
+
+Theorem~\ref{th:isolated} is more general. It allows some singular values to be close to each other and gives credit only for the multiplicities of the others. In particular, a matrix of unknown rank about $an$ can be found from any fixed fraction above $a(2-a)$ if its positive singular values are bounded and stay away from zero and its singular vectors satisfy a similar condition (Corollary~\ref{unknownrank}). The cited theorem of Blanchi, on random compressions of projections, is a recent preprint, and we use it as a hypothesis. For orthogonal matrices an earlier theorem of Jiang and Xu \cite[Theorem 4.1]{JX}, also a preprint, is enough. Nothing else in the paper depends on either.
+
+The threshold $d(\nu)$ is not special to entries. It is the same when the data are random linear measurements, and then the matrix itself can be arbitrary.
+
+\begin{theorem}[Gaussian measurements]\label{th:gauss}
+Let $X$ be a deterministic $n\times n$ matrix with singular values $s_i\in[0,L]$, let $\nu_n\Rightarrow\nu$, and let $B$ be an $m\times N$ matrix of independent $N(0,1/N)$ entries, with $m\le N$ and $m/N\to b$. The data are $B$ and $y=B\operatorname{vec}(X)+e$.
+\begin{enumerate}
+\item[(a)] If $b\ge d(\nu)$, then one polynomial-time algorithm, which receives only $n$, $B$ and $y$, returns $\widehat X$ with $\av{\widehat X-X}\to0$ in probability whenever $\frac1{m\vee1}\sum_i\min\{1,ne_i^2\}\to0$ in probability. The errors $e$ may depend on $X$ and $B$.
+\item[(b)] If $b<d(\nu)$, then there is $\eps>0$ such that, even with $e=0$ and $S$ known,
+\[
+ \sup_{\widehat X}\ \inf_{X\in\orb}\ \PP\{\av{\widehat X-X}\le\eps\}\longrightarrow0 .
+\]
+The same holds if the infimum is replaced by the average over independent Haar singular vectors.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Earlier work}\label{sec:prior}
+
+The formula \eqref{d} has a history. Voiculescu introduced free entropy dimension, and the expression for one variable is classical \cite{V,Sh}. He, Chen, Ma, Zhang and Yuan \cite[Theorem 2]{He} showed in November 2026 that it governs the denoising of large matrices: as the noise tends to zero, the least mean squared error divided by the noise variance tends to $d(\nu)$. They gave a rectangular version as well, assumed that the limiting law has no singular continuous part, and observed that for a repeated singular value the formula agrees with the dimension of the orbit. They also proved that the ratio increases strictly as the noise decreases, so it stays below $d(\nu)$ at every positive noise level. That inequality is what makes our algorithm work at the threshold. We give a different proof that covers every law (Lemma~\ref{room}). When the singular values are known and the data are exact, the positive halves of Theorems~\ref{th:approx} and~\ref{th:gauss} appear to be within reach of existing theorems, by combining \cite{He} with the equivalence theorem of Kline \cite[Theorem 2]{GE} for entries and with that of Berthier, Montanari and Nguyen \cite[Theorem 14]{BMN} for Gaussian measurements. We have not carried out these derivations. The proofs here also handle unknown singular values and corrupted data. In the literature we searched we found no earlier version of the negative halves or of Theorems~\ref{th:bits}, \ref{th:exact} and~\ref{th:convex}.
+
+For matrices of given rank, dimension counts have a longer record. A square matrix of rank $an$ has about $a(2-a)n^2$ degrees of freedom. Eldar, Needell and Plan \cite[Theorem 2.2]{ENP} proved that rank minimization, without regard to computing time, recovers a fixed matrix of rank $r$ from $2nr-r^2+1$ random linear measurements. Riegler, Stotz and B\"olcskei \cite{RSB}, later with Koliander \cite{RKSB}, extended such results to general notions of dimension and to other linear measurements. Romanov and Gavish \cite[p.~16]{RG} gave an iterative method whose observed performance is close to the count, and conjectured that the count is asymptotically tight. For random entries, Tanner and Wei \cite{TW} observed in simulations that iterative hard thresholding, which is told the rank, succeeds close to the count. Vu, Chunikhina and Raich \cite{VCR} predicted the rate at which a method of this kind converges near the solution, at every fixed fraction above $a(2-a)$, and Blanchi \cite[Corollary 7.3]{Bl} proved the prediction for random singular vectors. These rates are local. They assume a starting point close to $X$. Theorem~\ref{th:gauss} shows that, for square Gaussian problems with bounded singular values, the fraction $a(2-a)$ is attained in polynomial time with vanishing error and cannot be improved in the worst case (Corollary~\ref{rankcount}). Their conjecture on denoising is not addressed. For minimization of the nuclear norm the threshold is strictly larger. It was located by Amelunxen, Lotz, McCoy and Tropp \cite{ALMT} for Gaussian measurements and by Kline \cite{MC} for random entries. Kline \cite[Theorem 4]{MC} also added a linear term, computed from the sample, to the nuclear norm, and so recovered matrices of rank $an$ exactly from any fixed fraction above $a(2-a)$, for $a\ge\frac12$ and positive singular values close to a known common value, also under a theorem of Blanchi. Theorem~\ref{th:convex} builds on that method. Its convex functions have a corner at every repeated singular value, not only at zero, and this lowers the count from $a(2-a)n^2$ to $D$. The list of programs and the selection among their solutions remove the need to know the singular values.
+
+For fixed matrices, a condition on the singular vectors like ours goes back to Cand\`es and Tao \cite{CT}, who called it strong incoherence. When the multiplicity of $s$ is proportional to $n$, our bound on the entries of the matrices \eqref{spreadmat} is their condition with a parameter $n^{o(1)}$, imposed on each singular value separately. The bound on fourth powers is an addition that we need for exact recovery. Under strong incoherence Kline \cite{SI} located the threshold of nuclear-norm minimization for fixed matrices of rank proportional to $n$. It is the same as for random singular vectors and lies above $a(2-a)$. That matrices with little or no randomness can act like random ones is also known for other algorithms. Dudeja, Lu and Sen \cite{DLS} proved it for approximate message passing with semi-random matrices, Dudeja, Sen and Lu \cite{DSL} for regularized linear regression with nearly deterministic ones, and Gorini, Jones, Kunisky and Pesenti \cite{GJKP} determined the limiting dynamics of first-order methods on variants of the Walsh--Hadamard and discrete sine and cosine transforms. There the matrix is given and acts on vectors. Here the matrix is unknown, and the algorithm sees a random part of its entries.
+
+Statistical physics has predicted thresholds of the same kind. Kabashima and coauthors \cite{Kab} studied completion with Gaussian factors by an approximation that is known not to be exact when the rank is proportional to the dimension \cite{MKMZ}. Maillard et al.\ \cite{Ma} and Erba et al.\ \cite{BSR} derived noiseless recovery thresholds for related measurement models, and those match a count of degrees of freedom. Xu et al.\ \cite{Xu} proved formulas for the optimal error in matrix sensing at each fixed positive noise level, under assumptions on the prior and on the measurements that single entries do not satisfy.
+
+Theorem~\ref{th:bits} belongs to a line of work that measures the complexity of a source by the bits needed at high resolution. Rate-distortion dimension \cite{KD,Rez} makes this precise for general sources, information dimension plays the same role in compressed sensing \cite{WV,DJM}, and Jalali and Maleki \cite{JM} connect compression to recovery from linear measurements. Vishwanath \cite{Vish} viewed completion as communication over an erasure channel. Side information at the decoder, and the binning argument that exploits it, go back to Wyner and Ziv \cite{WZ}. Covering numbers of homogeneous spaces were studied by Szarek \cite{Sz}. What is measured here is the information that remains after one sample of proportional size has been seen.
+
+Theorem~\ref{th:exact} has relatives in rigidity theory, where the question is whether local uniqueness of a framework implies global uniqueness. Singer and Cucuringu \cite{SC} and Kir\'aly, Theran and Tomioka \cite{KTT} brought these ideas to low-rank completion. Tanigawa \cite{Tan} proved that a framework which stays rigid after the deletion of any vertex is globally rigid. Jackson, Jord\'an and Tanigawa \cite{JJT} studied unique completion at low rank, and Garamv\"olgyi, Jackson, Jord\'an and Vill\'anyi \cite{GJJV} conjectured a deletion criterion for skew-symmetric matrices, for which Mausberg \cite[deletion chapter]{Maus} gives a proof together with a symmetric version. Mausberg \cite[Section 58.6]{Maus} also finds, for ranks proportional to the order, the exact number of random entries at which a generic matrix of given rank becomes uniquely completable. Cruickshank, Mohammadi, Nixon and Tanigawa \cite{CMNT} treat general polynomial measurements of points. In all of these the constraint is a rank or a distance. Our proof also passes from local uniqueness after a deletion to global uniqueness, but the constraint is the full list of singular values, and the global step is a new argument with two rotations.
+
+Four methods are taken from earlier work and are credited where they are used. The analysis of an iteration that reuses the same random entries follows Kline \cite{MC}, and so does the correction of an approximate certificate with entries that were held back. The step from random to fixed singular vectors extends path estimates of Kline \cite{SI}. The deletion of coordinates one at a time follows Blanchi \cite{Bl}. These comparisons are limited to the sources we searched.
+
+\subsection{How the proofs work}
+
+The negative results rest on one estimate. Suppose that a decoder, from the revealed entries, writes down a list of $K$ candidate matrices. We bound the probability that some candidate lies within $\eps$ of $X$. The matrices near a candidate come from a thin tube in the group of singular vectors, whose thickness in each direction is $\eps$ divided by the speed of that direction. A change of variables converts the size of the tube into a probability, provided that the revealed entries respond to most of the fast directions. They do, because a random set of coordinates captures a fixed subspace evenly (Lemma~\ref{pivots}). With $K=1$ the estimate gives Theorem~\ref{th:approx}(b) and Theorem~\ref{th:gauss}(b). With $K=2^{\text{bits}}$ it gives the lower bound in Theorem~\ref{th:bits}. The matching upper bound counts the points of a net that agree with the data and sends a random label that singles out the right one.
+
+For exact recovery we first show that the revealed entries determine $X$ locally, and that this remains true for the rest of the matrix when any two rows or any two columns are deleted. Suppose that $Y$ is another matrix with the same data and the same singular values. Rotate two rows of $X$ by an angle $\theta$ and two columns by an angle $\phi$, and follow $Y$ along. Outside the rotated rows $Y$ cannot respond to $\theta$, and outside the rotated columns it cannot respond to $\phi$. Since the sum of squares of all entries is fixed, comparing Fourier coefficients in the two angles leaves few possibilities for each missing entry of $Y$. It equals the corresponding entry of $X$, or the entry at the opposite corner of a rectangle, up to sign. A second rectangle and a trace identity leave only $Y=X$.
+
+The algorithm alternates two steps, a filter applied to the singular values and a refill of the revealed entries. The same entries are used at every step, so the error could become correlated with the data. We choose the filter so that its error is uncorrelated with the current noise. Then the iteration behaves as if the noise were fresh each time, and the error shrinks by a constant factor exactly when the filter removes more than a fraction $1-b$ of the noise. The strict inequality mentioned above says that this is possible at every positive noise level when $b\ge d(\nu)$. The algorithm does not know which filter to use. It tries a growing list of programs, checks each against held-out entries, and combines the results by projecting onto balls.
+
+To find $X$ exactly we minimize a convex function that has a corner at each repeated singular value. The sum of the $r$ largest singular values has such a corner when $r$ falls inside a block of equal ones. A function of this kind charges at first order for the changes of $X$ that are normal to $\orb$, apart from one direction for each block. Above the threshold there are fewer missing entries than normal directions, so no change of the missing entries can avoid the charge. A linear term must cancel the first-order effect in the other directions. The iteration gives an approximation to this term, and entries held back from the iteration are used, in three rounds, to show that a normal direction absorbs the remaining error exactly.
+
+The right numbers $r$ and the right iteration depend on the singular values, which are not known. The algorithm tries a growing list of guesses, and one of the resulting programs has the solution $X$. To recognize it, the algorithm first discards every solution that fails on a second set of held-back entries. The others differ from $X$ in few positions. Such a change destroys part of every large multiplicity, because the singular vectors of $X$ are spread over all coordinates. So among the remaining solutions $X$ is the one that has all the large multiplicities.
+
+In this last part $X$ is a fixed matrix, while the iteration was analyzed for random singular vectors. To pass from one to the other we write the entries of the iterates as sums over paths of matrix entries. If the singular vectors are evenly spread, these sums depend on them only through traces, up to a small error, and the traces are determined by the singular values. So the iteration does the same on $X$ as on a random matrix with the same singular values, row by row.
+
+Section~\ref{sec:geometry} develops the geometry of the list \eqref{speeds}. Section~\ref{sec:bits} proves Theorem~\ref{th:bits} and the negative halves of Theorems~\ref{th:approx} and~\ref{th:gauss}. Section~\ref{sec:exact} proves Theorem~\ref{th:exact}. Section~\ref{sec:algo} gives the algorithm for entries and Section~\ref{sec:gauss} the one for Gaussian measurements. Section~\ref{sec:convex} proves Theorem~\ref{th:convex}, and Section~\ref{sec:open} lists open questions. Four longer arguments are in the appendices. Constants written $C$ or $c$ may change from line to line, and all limits are as $n\to\infty$ unless we say otherwise.
+
+\input{geometry}
+\input{bits}
+\input{exact}
+\input{algorithm}
+\input{gaussian}
+\input{convex}
+\input{closing}
+\appendix
+\input{deletion}
+\input{denoising}
+\input{traces}
+\input{fixed}
+\input{references}
+\end{document}

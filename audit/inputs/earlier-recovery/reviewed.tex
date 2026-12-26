@@ -1,0 +1,416 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=15pt]{geometry}
+\usepackage{amsmath,amsthm,amssymb,mathtools,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{174E62}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{ink}Matrix completion at the dimension count}
+\fancyhead[R]{\small Revised proof draft \quad 26 December 2026}
+\fancyfoot[C]{\small\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\sn}[1]{\lvert #1\rvert_2}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle_n}
+\newcommand{\hlim}{\xrightarrow{\mathbb P}}
+\newcommand{\scv}{\mathrm{SC}_v}
+\newcommand{\K}{\cite{K}}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{ink} Matrix completion at the dimension count\\[4pt]
+for general singular spectra\par}
+\vspace{9pt}
+{\small Working proof for review. The exact result uses the spectral edge input in \cite{B}.}
+\end{center}
+\noindent
+Theorem 4 of \K\ reaches the dimension count at rank fraction at least one half for spectra close to a known scale. We give an argument for every fixed proportional rank and every fixed compact interval of positive singular values. The same decoder works without knowing the interval. Three steps are essential. A positive integral gives a lower bound for the fraction of Gaussian noise captured by spectral projection. A finite moment reduction extends the reused-mask calculation. Finally the decoder screens fixed polynomial computations using observable moments, without applying a fixed-computation concentration bound to a random choice of coefficients.
+
+Theorem~\ref{approx} separately gives vanishing normalized squared error above the free entropy dimension of the symmetrized singular law. At half rank with equal positive singular values the sufficient observation fraction falls from $3/4$ for the exact guarantee to $5/8$ for approximation. This second argument uses a vanishing fraction of the entries for validation.
+
+\section{Claim and conventions}
+Write $X=U\Sigma V^\top$ with independent real Haar $n$-by-$k$ frames, deterministic positive singular values, and $k/n\to a\in(0,1)$. Set $c=1-a$, $S=UV^\top$, $\sn{D}=\|D\|_F/\sqrt n$, and $\ip{D}{E}=n^{-1}\tr(D^\top E)$. The unadorned pairing is the ordinary Frobenius pairing. The observation set $\Omega$ is independent and uniform of a prescribed size with $|\Omega|/n^2\to b$. A mask projection $P_D$ keeps the entries in $D$ and fills the others with zeros.
+
+\begin{theorem}\label{main}
+Assume $b>1-c^2$, and assume the lower spectral edge of \cite[Theorem 7.1]{B} for two equal-size independent Haar factors. There exists a single randomized procedure depending only on $a,b$ and the sample. For every deterministic sequence satisfying
+\begin{equation}\label{spectra}
+ \sup_n\|\Sigma\|_{\op}<\infty,\qquad
+ \lim_{t\downarrow0}\limsup_{n\to\infty}
+ \frac1n\#\{1\le i\le k:\sigma_i\le t\}=0 ,
+\end{equation}
+it computes a matrix $A$ such that, with probability tending to one, for all $P_\Omega H=0$,
+\begin{equation}\label{growth}
+ \|X+H\|_*-\|X\|_*-\langle A,H\rangle\ \ge\ \mu(a,b)\|H\|_F,
+ \qquad \mu(a,b)>0.
+\end{equation}
+Thus $X$ uniquely minimizes $\|Y\|_*-\langle A,Y\rangle$ subject to the observations. The procedure and solution to prescribed Frobenius accuracy $\epsilon\in(0,1)$ take polynomial time in $n,\log(1/\epsilon)$ in real arithmetic with SVD. In particular the conclusion holds uniformly over spectra in any fixed $[\ell,L]\subset(0,\infty)$ for a given sequence of dimensions and ranks.
+\end{theorem}
+
+The claim concerns the exact optimizer. It gives no finite-bit exact recovery guarantee. Condition \eqref{spectra} allows a vanishing fraction of arbitrarily small positive singular values. For $b<a(2-a)$, \cite[Lemma 6.12]{K} rules out a decoder succeeding for every preselected spectrum in any interval of positive width. The converse concerns success across a class. Equality is left open.
+
+\paragraph{Relation to earlier results.}
+Romanov and Gavish \cite[Sections 2--3]{RG} study matrix approximate message passing with singular-value shrinkage under dense random linear measurements. Their numerical transition near the degrees-of-freedom count motivates the comparison. Maillard et al.\ \cite[Appendix D.3]{Ma} derive a noiseless perfect-recovery prediction for quadratic observations in a symmetric teacher--student model. Xu et al.\ \cite[Theorems 2.8--2.9]{Xu} give asymptotic Bayes formulas for rectangular sensing under distributional assumptions on the prior, sensing ensemble and output channel. Here the measurement vectors are distinct coordinate vectors. We analyze a specified decoder for every qualifying deterministic spectrum under random singular frames.
+
+The Hilbert transform shrinker in the Gaussian step comes from Troiani et al.\ \cite[Result 1, (7)]{Tr}. Section~3 identifies exactly which polynomial converges to that shrinker and which further correction enforces orthogonality. The expression $1-\sum_x\nu\{x\}^2$ is classical in free probability \cite{V,Sh}. Our use of the expression is through an inequality at every positive variance followed by an algorithm using one random entry sample. The fixed-mask method, the exact correction by thinning and the converse for a positive-width class of spectra are due to \K. We specify below the additions needed for several deterministic directions, sample-based selection and approximation below the exact correction range.
+
+\section{A lower bound from the atoms}
+For a compactly supported probability law $\nu$ on $\R$, let $p_v$ be the density of $\nu\boxplus\scv$, where $\scv$ is the centered semicircle law of variance $v>0$. Put
+\[
+ K(s,h)=\int\frac{d\nu(t)}{(s-t)^2+h^2},\qquad
+ x_h(s)=s+v\int\frac{s-t}{(s-t)^2+h^2}\,d\nu(t).
+\]
+\begin{lemma}\label{atom}
+For every $v>0$,
+\[
+ \frac{4\pi^2v}{3}\int p_v^3
+ =\frac8{\pi v^2}\int_{\R}\int_0^\infty h^2(vK(s,h)-1)_+\,dh\,ds
+ \ \ge\ \sum_{t:\nu\{t\}>0}\nu\{t\}^2 .
+\]
+\end{lemma}
+\begin{proof}
+Let $y(s)>0$ solve $vK(s,y)=1$ where a positive solution exists, and put $y(s)=0$ elsewhere. Biane's parametrization \cite[pp.~9--10]{C} gives an increasing homeomorphism $\psi$ with $p_v(\psi(s))=y(s)/(\pi v)$ and $\psi(s)=x_{y(s)}(s)$ for $y(s)>0$.
+
+For each $h>0$, the bounded open set $E_h=\{s:vK(s,h)>1\}$ equals $\{y>h\}$. At each interval endpoint $y=h$, so the length of its image interval under $\psi$ is the endpoint increment of $x_h$. Sum over the intervals, using boundedness of $\partial_s x_h$ for fixed $h$. This yields
+\[
+ |\psi(E_h)|=\int_{E_h}\partial_s x_h(s)\,ds,\qquad
+ \partial_s x_h=1-vK-vh\partial_h K .
+\]
+Only the endpoint values were used. Thus mergers of support intervals cause no boundary term. Integrating lengths of superlevel sets and writing $F=vK-1$ gives
+\[
+ (\pi v)^3\int p_v^3=3\int_0^\infty h^2|\psi(E_h)|\,dh
+ =3\int_{\R}\int_0^{y(s)}h^2(-F-h\partial_h F)\,dh\,ds .
+\]
+The region lies within distance $\sqrt v$ of the support on the real axis. The bounds $h^2K\le1$ and $h^3|\partial_hK|\le2$ justify Fubini. On every nonempty vertical section the boundary term $h^3F$ vanishes at both ends. Integration by parts gives $6\int\!\int h^2 F_+$, proving the identity.
+
+For nonnegative $u_i$, $(\sum_i u_i-1)_+\ge\sum_i(u_i-1)_+$. Keep any finite collection of atoms in the kernel. An atom of mass $w$ contributes at least its individual integral, which in polar coordinates centered at that atom is
+\[
+ \int_0^\pi\sin^2\theta\,d\theta
+ \int_0^{\sqrt{vw}}(vw-r^2)r\,dr=\pi v^2 w^2/8 .
+\]
+Taking the supremum over finite collections proves the bound.
+\end{proof}
+
+\section{The square Gaussian calculation}
+Pass for now to a subsequence where the symmetrized singular law of $X$, including zeros, tends to $\nu$. For Theorem~\ref{main}, \eqref{spectra} gives $\nu\{0\}=c$. For Theorem~\ref{approx} only the compact support and symmetry of $\nu$ are needed. Write $m_j(\nu)=\int x^j\,d\nu(x)$ and $[Z]^{2j+1}=Z(Z^\top Z)^j$. An odd scalar polynomial applied to singular values is written $f[Z]$.
+
+Consider $Z=X+N$ with independent centered real Gaussian entries of variance $v/n$ in $N$, in coordinates in which $X$ is deterministic. Trace inner products in the following calculation mean their limits. The symmetrized singular law of $Z$ tends in moments to $p_v(x)\,dx$, and
+\begin{equation}\label{ibp}
+ \ip{N}{[Z]^{2j-1}}\ \longrightarrow\
+ v\sum_{i=0}^{j-1}m_{2i}(p_v)m_{2j-2-2i}(p_v).
+\end{equation}
+Indeed dilate a matrix $D$ to the symmetric block matrix with $D,D^\top$ off diagonal and zeros on the diagonal. The normalized trace of the product of two dilations is the normalized matrix pairing. In the Gaussian trace recursion of \cite[Lemma 2.8]{K}, an opposite-orientation pair cuts the trace into two factors and same-orientation pairings vanish in the limit. In a power of the dilation each odd subpower has zero diagonal blocks, and the two diagonal traces of an even subpower coincide. Thus each noncrossing Gaussian pair closes with the scalar trace of its interior times $v$. In particular pairing the distinguished $N$ gives \eqref{ibp}. For the law, the Cauchy series $G$ at infinity from the same recursion satisfies
+\[
+ G(z)=\int (z-t-vG(z))^{-1}\,d\nu(t).
+\]
+In detail, a term with $j$ exterior deterministic factors has $j+1$ gaps filled by sequences of complete Gaussian excursions, giving $m_j(\nu)(z-vG)^{-j-1}$. This is the semicircular convolution equation \cite[(2.1)]{C}, unique as a series with leading term $1/z$. In particular $m_{2j}(p_v)$ equals $m_{2j}(\nu)$ plus an effectively computable polynomial in $v$ and lower even moments. When $j=1$ the added term is $v$.
+
+
+\begin{lemma}\label{projection}
+Let $L_d$ be the limiting orthogonal projection of the noise onto the first $d$ odd powers of $Z$ in the trace inner product. Then
+\[
+ \rho_d=\sn{L_d}^2/v\ \uparrow\ \frac{4\pi^2v}{3}\int p_v^3\ \ge\ \sum_x\nu\{x\}^2 .
+\]
+\end{lemma}
+\begin{proof}
+Write $p=p_v$ and $H(x)=\mathrm{pv}\int p(t)/(x-t)\,dt$ (no factor $1/\pi$). The law has bounded compactly supported density by Biane's formula. Symmetrizing the divided difference gives, for odd polynomials $f$,
+\[
+ 2v\int fHp=v\iint\frac{f(x)-f(t)}{x-t}\,p(x)p(t)\,dx\,dt .
+\]
+This is exactly the limiting pairing with $N$ by \eqref{ibp}. One can first use the kernel $(x-t)/((x-t)^2+\delta^2)$, then pass to the limit by boundedness of the divided difference and $L^3$ convergence of conjugate Poisson integrals. The Gram form of the powers is integration against $p$. It is positive definite for every finite degree. Odd polynomials are dense in the odd subspace of $L^2(p)$, which contains $H$ by symmetry. The limiting squared projection is therefore $4v^2\int H^2p$.
+
+For clarity, integrate $G(x+i\delta)^3$ over the real line. Closing above gives zero by decay. As $\delta\downarrow0$, the boundary values converge to $H-i\pi p$ in $L^3(dx)$ by the classical $L^3$ Hilbert transform theorem and Poisson approximation. Taking imaginary parts gives $3\int H^2p=\pi^2\int p^3$. Apply Lemma~\ref{atom}.
+\end{proof}
+
+\paragraph{Which estimator is approximated?}
+Writing $L_d=\ell_d[Z]$, the uncorrected functions $x-\ell_d(x)$ converge in $L^2(p_v)$ to $x-2vH(x)$. This is the square specialization of \cite[Result 1, (7)]{Tr}, with aspect ratio one and noise variance parameter $v$. The pilot instead uses $x-\ell_d(x)/\rho_d$. The extra factor forces the error to have zero pairing with the noise. We use the projection calculation directly and need no claim of Bayes optimality for the corrected filter.
+
+\section{From one mask to the Gaussian recursion}
+In this section $0<\beta<1$ is arbitrary. For Theorem~\ref{main} we will choose it strictly between $1-c^2$ and $b$. Let $D$ be a Bernoulli pilot set of rate $\beta$, and write
+\[
+ M=I-P_D,\quad p_0=1-\beta,\quad
+ \xi=(M-p_0I)/\sqrt{p_0\beta},\quad
+ \omega=\sqrt{p_0/\beta},\quad P_D/\beta=I-\omega\xi .
+\]
+The pilot uses only $P_DX$ and $D$. It starts at $Z_0=P_D X/\beta$ and repeats
+\begin{equation}\label{update}
+ Y_i=f_i[Z_i],\qquad Z_{i+1}=Y_i+P_D(X-Y_i)/\beta .
+\end{equation}
+A program means a fixed finite number of these steps and a final odd polynomial $A=f[Z_T]$. At this stage every coefficient is fixed.
+
+\begin{lemma}[Finite moments of a fixed program]\label{moments}
+Each normalized trace of a compatible product built from $X$, its transpose, and these operations has a deterministic limit in probability. This limit is an effectively computable polynomial in finitely many even moments of $\nu$, for fixed program and rate. If $S$ and its transpose are included, moments of positive singular values of odd order and the rank fraction may also enter.
+\end{lemma}
+\begin{proof}
+Expand linear combinations, powers and masks into index sums. A mask on a product supplies a bit at the endpoints of the corresponding subpath. Every term is a trace cycle of edges $O_i D_e O_j^\top$ in the two independent Haar bases, with a finite list of marks. Here the canonical $D_e$ are bounded diagonal blocks. Partition vertices by exact equality within type. On each partition the expectation of the mask weight is known, using one factor of the relevant success probability for each distinct required bit, with incompatible requirements giving zero.
+
+Apply the general index rules \cite[Lemma 2.2]{K}. Only noncrossing partitions contribute at leading order. For completeness, to compute their coefficients, first impose just the indicated equalities. Cut at repeated vertices. The resulting cycle tree evaluates from the leaves by replacing the diagonal of each Haar-conjugated deterministic product by its normalized trace. Subtract stricter noncrossing identifications in descending order of coarseness to enforce exact equalities. Thus only sums and products of traces of compatible deterministic words occur. With $X$ alone each closed word has even length and contributes an even singular moment. With $S$ included it can also give a positive odd moment or the mass of the nonzero block. No inverses of band weights occur. For two copies of the trace, partitions joining the cycles vanish and each remaining leading term factors, including the independent mask weights. This gives convergence in probability. This use of the index rules allows repeated mask marks on a path and does not require a Gaussian replacement of the bits.
+\end{proof}
+
+\begin{lemma}[Transfer]\label{transfer}
+In the scalar calculation set $v_0=\omega^2m_2(\nu)$. At step $i$ use the Gaussian reference $Z=X+N$ of variance parameter $v_i$. Suppose the polynomials are chosen so that, in this reference,
+\[
+ \ip{f_i[Z]-X}{N}=0,\qquad
+ v_{i+1}=\omega^2\sn{f_i[Z]-X}^2 .
+\]
+Then all limiting trace moments of $(X,Z_i)$ for the actual pilot equal those of $(X,X+N)$ at variance $v_i$, up to and including the last step. In particular $\sn{Z_i-X}^2\hlim v_i$. Under \eqref{spectra} the assertion also holds jointly with $S$. For the assertion involving $X$ alone one may use any bounded spectrum with a weakly convergent symmetrized law, even if positive levels collapse to zero.
+\end{lemma}
+\begin{proof}
+We prove three rules for the larger deterministic algebra. They replace the single-direction versions in \cite[Lemmas 2.6--2.8]{K}. We use the index estimates of \cite[Lemma 2.2]{K} for general bounded deterministic edges throughout. A leading partition means one whose contribution is not forced to vanish by those estimates or by centering a mask bit.
+
+\paragraph{The finite model.}
+First take exact singular-value blocks at finitely many fixed nonnegative levels, all included blocks having positive limiting proportions. Omit the zero block if absent. Use types $L,R$ for the two independent Haar bases $O_L,O_R$. An edge from type $i$ to type $j$ is represented by $O_iDO_j^\top$ with $D$ diagonal in canonical coordinates. On each same-type space take the identity and an orthonormal basis of centered block constants, with inner product $n^{-1}\tr(D^\top E)$. On the cross space take the positive-block indicators divided by the square roots of their proportions, and transpose them for the reverse space. Thus the cross space vanishes on the zero block. This is closed under compatible products with the diagonal spaces, and products of opposite cross edges belong to a diagonal space. Use the finite-$n$ proportions, applying Gram--Schmidt to a fixed independent list beginning with the identity on each diagonal space. The edge norms are bounded and the multiplication coefficients converge, since every included proportion stays positive. Both $X$ and $S$ are in this algebra. If the auxiliary signal vanishes identically, all pilot iterates vanish.
+
+An empty word is a typed identity. A reduced word concatenates compatible nonidentity deterministic basis edges and letters, with no adjacent deterministic edges. Each cross word $w$ other than a single letter gives a letter $[w]$ of the same type. A word consisting of one letter is called bare. The recursion starts with the deterministic edges. Transpose reverses a path, transposes its labels and reverses each enclosing interval. A forward letter and its reverse are adjoints.
+
+Expand letters recursively into paths of deterministic edges, with a mark joining the endpoints of each enclosed word. A simple realization $T_w$ sums these paths with distinct vertex labels within each type, including the endpoints. Each summand is the product of the physical edge entries and one entry of the standardized mask $\xi$ per mark. Marks are nested or have disjoint interiors in edge positions. No two are the same interval, since a bare input was excluded. Simplicity therefore makes the marked cells distinct on a path. Empty words are realized by the identity. Omitting the diagonal of a same-type centered edge costs $o_{\mathbb P}(1)$ in operator norm by Haar diagonal concentration.
+
+\paragraph{Rule I. Orthogonality with block labels.}
+For compatible words $u,w$,
+\[
+ \ip{T_u}{T_w}\hlim {\bf1}_{u=w}.
+\]
+If one deterministic gap consists of two edges $D,E$ instead of one, its simple realization can be replaced, in normalized Frobenius norm up to $o_{\mathbb P}(1)$, by the linear combination for $(DE)^\circ$, the product with its identity coefficient removed on like end types and the full product on unlike types.
+
+\emph{Proof of Rule I.}
+In the trace pairing orient both simple paths in parallel. Each mark needs a partner, which by simplicity must lie on the other path. Common vertices occur in the same linear order along the two paths, since any inversion crosses in the trace circuit. Taking all marked endpoints and the path endpoints as anchors, the marks thus identify the same intervals, with the same nesting and endpoint coincidences. Every interior vertex between consecutive deterministic edges of a fully expanded reduced word is a marked endpoint. Otherwise those edges would have been adjacent deterministic factors at the level where they first meet. Hence each gap in a reduced word has one edge. The marked intervals recover its letter structure by removing outermost intervals recursively.
+
+Cutting at the common anchors factors the leading weight into the normalized trace pairings of corresponding deterministic edges. For a pair of centered same-type edges the forbidden diagonal contributes $o(1)$, and for opposite types there is no such restriction. The resulting product of Kronecker deltas tests every deterministic label as well as the mark pattern. The empty word has zero pairing with nonempty words by endpoint distinctness. Applying the index rules to two copies shows vanishing variance, because partitions joining the copies are negligible.
+
+For a gap with an internal vertex, noncrossing at its bounding anchors precludes shared vertices outside the paired gaps, and simplicity prohibits new coincidences on a single path. Summing all admissible identifications inside the paired gaps therefore gives the inner product of the two simple deterministic paths there. In a two-edge deterministic path the middle-label restrictions remove terms containing the diagonal of a centered factor. These have vanishing operator norm since the other factor is bounded. The endpoint restriction on like types removes the diagonal of the full product up to the same error. This diagonal differs from its normalized trace times the identity by $o_{\mathbb P}(1)$ in operator norm, again by Haar concentration. Applying the gap factorization to all three terms of the squared norm of the replacement error proves the rule, including for a gap inside a letter. The centered product may have several nonzero coordinates.
+
+\paragraph{Rule II. Multiplication and the mask.}
+Write $u\simeq w$ for equality of realized expressions up to $o_{\mathbb P}(1)$ in $\sn{\cdot}$. A deterministic nonidentity edge $D$ prepends to a word unless it starts with a deterministic $E$, in which case
+\[
+ D\,(Ew')\simeq \tau(DE)w'+(DE)^\circ w' .
+\]
+Here $\tau$ is the normalized trace for like end types and zero otherwise. Terms with linear combinations are expanded linearly. For a bare letter $y$,
+\[
+ T_y T_w \simeq T_{yw}+{\bf1}_{w=y^\top w'}T_{w'} ,
+\]
+where the second term is omitted if the required prefix is absent. Right multiplication follows by transpose. Also for every non-bare cross word,
+\[
+ \xi T_w=T_{[w]},\qquad
+ \xi T_{[w]}=T_w+\frac{1-2p_0}{\sqrt{p_0(1-p_0)}}T_{[w]} .
+\]
+In these last identities $\xi$ acts entrywise as a linear map.
+
+\emph{Proof of Rule II.}
+Multiply the simple realization of a first factor $F$ (one deterministic edge or one letter) by that of a nonempty $w$. A product path with only the seam shared gives the simple concatenation, using Rule I for a two-edge deterministic gap. For the other paths, group terms according to the exact identifications between the two factors. Test the squared normalized norm of each group by the index rules. There are finitely many groups.
+
+On one half of this squared-norm trace, shared vertices in a leading partition occur in reverse traversal order around the seam, by noncrossing. Choose the shared vertex $x$ farthest from the seam along the first factor, giving the outermost return from $x$ to its copy on $w$. The intervening vertices cannot meet exterior vertices by noncrossing, and none can be $x$ by simplicity within each factor. A mark from strictly inside to strictly outside could not be paired on the other half, since its interior endpoint cannot occur there. Its partner on this half would have to belong to the opposite factor, yielding a shared vertex farther out than $x$. The exterior endpoint cannot have label $x$ because its own factor already contains $x$. Thus no such mark occurs. Every mark within the return has a strict interior endpoint, since its two endpoint types differ. It must pair privately with a mark on the opposite factor within the return.
+
+If $F$ is a letter, its outer mark ends at the seam. Its other endpoint must therefore be $x$, and the matching mark on $w$ covers the whole returning prefix. An enclosing mark on $w$ would either straddle the return or repeat this entire interval. Thus the prefix is a whole first letter. Rule I's anchor argument identifies all inner marks in reverse order. If $F$ is deterministic there can be no mark inside the return, and the returning prefix is one deterministic edge. These are the only possible leading overlaps.
+
+For that overlap let $J$ denote its path sum and $w'$ the unreturned tail. Cutting off the return at $x$ gives
+\[
+ \E\ip{J}{T_{w'}}\longrightarrow \gamma,\qquad
+ \E\sn{J}^2\longrightarrow \gamma^2 .
+\]
+Indeed all marked cells in a return pair internally with weight one. Each corresponding pair of deterministic labels contributes its trace pairing. Their product $\gamma$ is the limiting $\tau(DE)$ for a deterministic return, and is one for a reversed matching letter and zero for any label mismatch. In the squared norm both returns cut off separately, leaving the squared norm of the tail, whose limit is one. This also holds for an empty tail, when the base vertex is shared. Thus $\E\sn{J-\gamma T_{w'}}^2\to0$. All other overlap groups have vanishing second moment. This proves both product formulas. The empty input needs no return. The mask formulas hold on simple paths exactly, since a non-bare input has no endpoint mark and a standardized Bernoulli bit satisfies the displayed quadratic rule.
+
+To propagate these errors, every fixed simple-path product has bounded expected normalized Schatten moments of all fixed even orders. Expand the corresponding trace and use the bounded mask weights and the index bound for each of finitely many partitions. Interpolation with a higher moment upgrades a vanishing normalized Frobenius error between such expressions to a vanishing normalized error of any fixed finite Schatten order in probability. Trace H\"older then permits multiplication by any fixed number of factors. Applying a mask to a normalized Frobenius error is bounded in that norm. Expressions from fixed masked computations themselves have the same moment bounds by the index expansion, including when the inputs of a mask are products.
+
+\paragraph{Rule III. Gaussian trace calculus.}
+For products without further mask applications, replace each distinct forward bare letter by a distinct independent real Gaussian matrix of entry variance $1/n$, its adjoint by the transpose, and the deterministic edges by their canonical matrices. Normalized trace limits are unchanged. The whole inside word is a name for one letter, including every deterministic label.
+
+\emph{Proof of Rule III.}
+Compute the coefficient of the empty word by applying Rule II from right to left. This gives the limiting normalized trace by Rule I. A deterministic edge multiplies a leading deterministic coefficient, with an absent coefficient interpreted as the identity. A letter creates a new leading letter or deletes a leading adjoint. A created letter can be deleted only after everything between the pair has contracted to its identity component. Thus the deletions pair equal names in opposite orientation without crossings. For the first letter in a cyclic product, sum over its possible mates. Each choice leaves the product of the two empty-word coefficients for the inner and remaining strings. Deterministic-only products contribute their normalized trace. This recursion also applies to a product of general words, since a reduced word is obtained recursively as a product of its leading factor with its tail minus any shorter return term.
+
+In the Gaussian model integrate the first Gaussian factor by parts. Independence requires equal names. A transposed mate gives two normalized traces, while a mate of the same orientation gives a single ordinary trace of a word with part transposed, multiplied by $n^{-2}$ and hence negligible. Products of normalized traces factor in the limit. In fact, Gaussian operator norms have bounded moments of each fixed order by sphere nets, and differentiation of a fixed normalized trace gives expected squared gradient $O(1/n)$ in the matrix entries. Gaussian Poincar\'e with variance $1/n$ gives trace variance $O(n^{-2})$. This proves the identical recursion, including the base case, and proves Rule III.
+
+\paragraph{Iteration.}
+
+Initially $Z_0-X=-\omega\xi X$ is a linear combination of bare letters of squared norm $v_0$. If $N_i=Z_i-X$ is such a combination, the projection of $f_i[X+N_i]-X$ onto the full forward bare-letter space lies in the span of $N_i$. Indeed pairing with any orthogonal direction gives zero by rotating the independent Gaussian letters, or by the distinguished-pair recursion. The asserted orthogonality makes this projection zero. Consequently
+\[
+ Z_{i+1}-X=\omega\xi(Y_i-X)
+\]
+is entirely bare, with squared norm $v_{i+1}$. This proves the finite-block assertion. Zero variance produces zero error at that stage and one can stop.
+
+\emph{Moment reduction.} Fix a finite run and a particular trace to be checked. By Lemma~\ref{moments} its actual limit depends on only finitely many moments. The Gaussian reference variance updates, orthogonality equations and target trace also use only finitely many moments by Gaussian pairing. Keep the coefficients frozen. For traces without $S$, match the moments of the unsigned law on $[0,L]$ by a finite probability measure there, by compactness of the moment curve and Carath\'eodory's theorem. No separate rank data are used in this case. For joint traces with $S$ under \eqref{spectra}, keep the zero block unchanged and match the required moments of the conditional positive law. Indeed the vector of required positive moments is a barycenter of the moment curve on $(0,L]$, where $L$ is a uniform bound on the spectra. It belongs to its convex hull even when the interval is open at zero. To see this, take the closed convex hull of the essential range. A barycenter on a proper supporting face forces the law onto that face. Reducing affine dimension as needed puts it in the relative interior, which is unchanged on taking closure of a convex set. Carath\'eodory's theorem now gives a finite combination of actual positive points. Discard zero weights. The finite-block calculation just proved applies to this auxiliary law, with exactly the same scalar equations and exactly the same trace limits. This proves the desired equality for the original sequence. No estimate uniform in the smallest auxiliary weight is needed.
+\end{proof}
+
+
+\section{Finding the tilt without a spectral oracle}
+In this section return to the assumptions of Theorem~\ref{main}, including \eqref{spectra}, and fix $1-c^2<\beta<b$. The convergence arguments are along a subsequence with a limiting spectral law.
+
+\begin{lemma}[Existence at one limiting law]\label{oracle}
+For every $\delta>0$ and limiting law as above, there is a fixed program with rational polynomial coefficients for which the limiting $\sn{A-S}$ is less than $\delta$.
+\end{lemma}
+\begin{proof}
+Fix $p_0<r<c^2$. At each positive variance choose a finite $d$ with $\rho_d>r$ by Lemma~\ref{projection}. In the Gaussian reference put
+\[
+ f_i[Z]=Z-L_d/\rho_d .
+\]
+The projection is an odd polynomial in singular values, with coefficients determined by the law and current variance. Since $\ip{N}{L_d}=\sn{L_d}^2=v_i\rho_d$, the error is orthogonal to $N$ and has squared norm $v_i(1/\rho_d-1)$. By Lemma~\ref{transfer} the recursion therefore obeys
+\[
+ v_{i+1}\le\frac{1-\beta}{\beta}\left(\frac1r-1\right)v_i ,
+ \qquad \frac{1-\beta}{\beta}\left(\frac1r-1\right)<1 .
+\]
+The contraction factor is fixed before the degrees are chosen.
+
+For $t>0$ let $u_t(x)$ clip $x/t$ to $[-1,1]$. On the original signal, the limiting $\sn{u_t[X]-S}$ tends to zero as $t\downarrow0$ by \eqref{spectra}. Choose $t$ for error below $\delta/4$, then choose $T$ with $\sqrt{v_T}/t<\delta/4$. Symmetric dilation and the scalar Lipschitz bound give $\sn{u_t[Z_T]-u_t[X]}\le\sn{Z_T-X}/t$. Indeed in the two eigenbases of any pair of symmetric matrices, each entry of their difference is multiplied by a divided difference of the scalar function.
+
+Approximate $u_t$ by an odd polynomial to uniform accuracy $\delta/4$ on a compact interval containing the limiting Gaussian spectral support. The limiting normalized error of this substitution is at most $\delta/4$ by moment convergence of $Z_T$ from Lemma~\ref{transfer}. To justify unbounded polynomial growth outside the interval, the empirical symmetrized laws converge weakly in probability by moment determinacy, and a higher even moment bounds the tails of the squared difference. Thus the limiting error is at most $3\delta/4$. The squared loss of a fixed program against $S$ depends continuously on the finitely many coefficients by Lemma~\ref{moments}. Perturbing them to rationals proves the assertion.
+\end{proof}
+
+We now give a computable stopping rule. No clipping scale, spectral bound, degree schedule or convergence of the empirical laws is required as input. The procedure knows $a$ and the sampling design. The observed pilot $Z_0$ supplies estimates of any fixed finite list of even signal moments. Indeed by Lemma~\ref{transfer} its second moment tends to $m_2(\nu)/\beta$, so use
+\[
+ \widehat m_2=\beta\sn{Z_0}^2,\qquad
+ \widehat v_0=\omega^2\widehat m_2 .
+\]
+Use the triangular equations following \eqref{ibp} on the even singular moments of $Z_0$ successively. Every fixed list of estimates converges in probability along the chosen subsequence.
+
+\begin{lemma}[Observable stopping rule]\label{screen}
+Given a fixed tolerance $\eta>0$, there is a sample-only algorithm selecting a program such that, on each convergent spectral subsequence, with probability tending to one the selection belongs to a fixed finite list all of whose limiting errors $\sn{A-S}$ are strictly below $\eta$. The list used in this probability statement may depend on the limiting law. The algorithm does not.
+\end{lemma}
+\begin{proof}
+Enumerate pairs of a rational program and a rational polynomial $R$. For the pair put $Q(x)=xR(x^2)^2$. This odd polynomial has the sign of $x$ whenever nonzero. Define the two limiting quantities
+\[
+ D_1=\lim\sn{A-Q[X]}^2,\qquad
+ D_2=a-2\int Q^2\,d\nu+\int Q^4\,d\nu .
+\]
+Both are polynomials in the even moments of $\nu$ by Lemma~\ref{moments}. In particular $D_1$ is obtained by a symbolic trace expansion, without evaluating $Q[X]$ on unknown data. On a positive singular value, $|1-Q|\le |1-Q^2|$. On the zero block $S$ and $Q[X]$ vanish together. Thus $D_2$ is the limiting mean of $(1-Q^2)^2$ over positive positions with denominator $n$, and
+\begin{equation}\label{screenEq}
+ \lim\sn{A-S}^2\le 2(D_1+D_2).
+\end{equation}
+Using $a$ rather than $1$ in $D_2$ removes the artificial error from the zero block.
+
+There exist pairs with $D_1+D_2$ arbitrarily small. Choose a program from Lemma~\ref{oracle} with sufficiently small error. On $0\le z\le L^2$ approximate $(z+t^2)^{-1/4}$ uniformly by rational polynomials for fixed $t>0$. Then $Q(x)$ approximates $x/\sqrt{x^2+t^2}$ uniformly on $[-L,L]$. Letting $t$ decrease and taking accurate enough approximants gives $D_2\to0$ by dominated convergence on the positive part. The triangle inequality controls $D_1$. The same $Q$ works for the whole limiting law.
+
+For each pair, substitute the estimated even moments in $D_1+D_2$ and take the first estimated value below $\eta^2/8$. There is a fixed finite index $J$ with true value below $\eta^2/16$. With probability tending to one every estimate through $J$ differs from its true value by less than $\eta^2/16$, by a finite union bound. Consequently an index through $J$ is selected and its true value is below $3\eta^2/16$. Restrict the finite list to indices through $J$ with this last property. By \eqref{screenEq} all their limiting errors are less than $\eta$. There is no conditioning on the event that a particular program won.
+\end{proof}
+
+\paragraph{Effective enumeration and a worst-case budget.}
+Use increasing binary description length with lexicographic tie breaking for the finite lists of rational coefficients. Decode only valid lists. Each candidate is scored from its symbolic expression and the pilot moments. Only the winning matrix program has to run. The trace calculation in Lemma~\ref{moments} uses finite partitions and arithmetic, and the triangular inverse uses formal series to finite order. Generate these instructions as needed, charging even the symbolic work against a cap. For example, allow $n$ elementary description, symbolic and scalar operations and matrix instructions together, counting each dense matrix addition, multiplication, mask, scalar multiplication or trace as one instruction. Stop with failure if the next instruction exceeds the cap. Rational constants can be assembled a bit at a time. Any fixed prefix through $J$, including computing the chosen tilt, takes a fixed number of instructions independent of $n$ in this model, so the cap eventually permits it. Each matrix instruction costs at most $O(n^3)$ real operations. This is an existence bound with potentially very large constants. The proof never needs an asymptotic trace estimate for an increasing degree.
+
+\section{Vanishing error from all spectral atoms}\label{approxsec}
+For this section take arbitrary deterministic nonnegative singular values bounded above uniformly in $n$, with the same independent Haar bases. Neither a limiting rank nor \eqref{spectra}'s second condition is needed. Write
+\[
+ \nu_n=\frac1{2n}\sum_{j=1}^n(\delta_{\sigma_j}+\delta_{-\sigma_j}),\qquad
+ d(\nu)=1-\sum_{x:\nu\{x\}>0}\nu\{x\}^2.
+\]
+Here the list includes all zeros. Voiculescu's formula identifies $d(\nu)$ with the modified free entropy dimension of a single self-adjoint variable with this law \cite{V,Sh}.
+
+\begin{theorem}[Approximation]\label{approx}
+There is one randomized polynomial-time procedure using only $n$ and the observed locations and values with the following property. Suppose $\nu_n$ converges weakly to $\nu$ and $b>d(\nu)$. Then its output $\widehat X$ satisfies
+\[
+                 n^{-1}\|\widehat X-X\|_F^2\hlim 0 .
+\]
+The same conclusion holds if every weak limit point separately satisfies the strict inequality. This theorem is independent of the spectral edge assumption.
+\end{theorem}
+
+\paragraph{Examples and scope.}
+If a proportion $a$ of all singular values equal a single positive value and the rest vanish in the limit, $d=1-(1-a)^2-a^2/2$. At $a=1/2$ the three masses are $1/2,1/4,1/4$ and $d=5/8$. At $a=1$ one gets $1/2$ for a scaled Haar orthogonal matrix. A continuous positive component contributes no positive atom. If only the atom at zero remains, of mass $1-a$, the sufficient fraction returns to $a(2-a)$.
+
+For a fixed finite number of distinct positive levels of multiplicities $m_j$ with $z$ zeros, the two-sided orthogonal orbit has dimension
+\[
+ n(n-1)-z(z-1)-\tfrac12\sum_j m_j(m_j-1).
+\]
+Indeed the stabilizer has two independent zero-block rotations and one simultaneous rotation for each positive level. For fixed separated levels and converging proportions this dimension divided by $n^2$ tends to $d(\nu)$. The theorem also allows distinct finite-size values coalescing into one limiting atom. It gives a sufficient rate for vanishing error, with no converse here. In particular the result at $5/8$ does not imply exact recovery at that rate.
+
+\begin{proof}
+We will allow a growing selection of candidates. Applying Lemma~\ref{screen} for each fixed accuracy alone would leave the choice of a vanishing tolerance unjustified. We instead estimate errors with observations withheld from training.
+
+\emph{Pilot and validation split.}
+Write $b_n=|\Omega|/n^2$, $t_n=n^{-1/4}$ and $\beta_n=b_n-2t_n$. Return the zero-filled sample when $\beta_n\le0$ or $b_n\ge1-t_n$. For $0<b<1$ neither branch occurs eventually. For all rates when a split is used, apply this rule. Clip every predicted entry to $[-n^{-1/4},n^{-1/4}]$ and always include the zero prediction on unobserved cells. The argument below handles $b=1$ separately without a pilot limit.
+
+In the ideal split choose independent pilot bits of rate $\beta_n$ and, on the complement, independent validation bits of rate $t_n$. Denote the two sets by $D,W$. Simulate the split by the multinomial count and uniform ordering construction of Section~\ref{exactsec}, with category probabilities $\beta_n,(1-\beta_n)t_n,(1-\beta_n)(1-t_n)$. The expected used fraction is at most $b_n-t_n$. The variance of the total count is at most $n^2$, so overflow has probability at most $1/(n^2t_n^2)$. Return zero-filled data on overflow. All estimates below are made under the ideal law before removing this event.
+
+\emph{Candidates and validation.}
+Enumerate fixed programs \eqref{update} with rational polynomial coefficients, now using the known pilot rate $\beta_n$ in the replacements. Each program predicts $X$ directly. Use only the first $\lfloor n^{1/2}\rfloor$ descriptions and impose a total cap of $n$ instructions as in the preceding enumeration, retaining completed programs and always the zero candidate. The list is determined without the validation bits. Every fixed program eventually occurs. For each entrywise clipped candidate $C$ define
+\[
+ L(C)=\frac1n\sum_{(i,j)\notin D}(C_{ij}-X_{ij})^2,\qquad
+ \widehat L(C)=\frac1{nt_n}\sum_{(i,j)\in W}(C_{ij}-X_{ij})^2
+\]
+where only $\widehat L$ is evaluated by the decoder. Choose a minimizer of $\widehat L$ with fixed tie breaking, and restore every observation in $\Omega$.
+
+With high probability $\max_{ij}|X_{ij}|\le n^{-1/4}$. Indeed conditional on the right basis each entry is the inner product of a uniform sphere vector with a vector of bounded length. Sphere concentration and a union bound give the assertion. Condition on $X,D$ on this event. Then clipping cannot increase error, and each squared difference is at most $4n^{-1/2}$. Thus
+\[
+ \E(\widehat L(C)\mid X,D)=L(C),\qquad
+ \operatorname{Var}(\widehat L(C)\mid X,D)
+ \le\frac{16}{nt_n}.
+\]
+Chebyshev and a union bound over at most $1+\sqrt n$ candidates give a maximum absolute discrepancy $o_{\mathbb P}(1)$. No degree or moment bound on the growing family was used. Restoring observed values can only reduce the loss on the pilot complement. Consequently
+\begin{equation}\label{validation}
+ \sn{\widehat X-X}^2\le \min_C L(C)+o_{\mathbb P}(1).
+\end{equation}
+The added comparisons and entrywise operations cost $O(n^{5/2})$ arithmetic operations. If $b=1$, the expected loss of the zero candidate on the pilot complement is $(1-\beta_n)\sn X^2=o(1)$ whenever the split is used. On the zero-fill branch the corresponding expectation is $(1-b_n)\sn X^2$. This settles $b=1$.
+
+\emph{A good fixed predictor at each requested accuracy.}
+Suppose $0<b<1$ and take a subsequence with limit $\nu$. In the fixed-program trace limits use $\beta=b$. Indeed the index expansion of Lemma~\ref{moments} has coefficients continuous in $\beta$ near $b$, including the factors $1/\beta$ in \eqref{update}. Thus $\beta_n\to b$ gives exactly the same limits. This continuity is needed only for each fixed candidate. The version of Lemma~\ref{transfer} for $X$ alone permits an arbitrary symmetrized law including extra mass collapsing to zero. If $m_2(\nu)=0$, the zero candidate suffices.
+
+Otherwise choose
+\[
+ 1-b<r<\sum_x\nu\{x\}^2 .
+\]
+By Lemmas~\ref{atom} and~\ref{projection}, at every positive variance some finite degree has $\rho_d>r$. Use the filters in Lemma~\ref{oracle} with the same orthogonality calculation. Each variance contracts by a factor at most $(1-b)(1/r-1)/b<1$. After a finite number of steps the limiting squared error of $Z_T$ itself is below any prescribed positive tolerance. Use the identity final polynomial. Perturb the finitely many filter coefficients to rationals, preserving the strict bound by Lemma~\ref{moments}. The perturbed program need not satisfy exact orthogonality. Its actual fixed-program loss is continuous in those coefficients. On the high-probability clipping event its validation population loss $L$ is at most its unclipped full squared error. Apply \eqref{validation} for this fixed candidate and then let the requested tolerance decrease. The algorithm has no tolerance parameter.
+
+Finally, if convergence in probability failed, take a subsequence with failure probability bounded below at a fixed positive error. Compactness supplies a further weakly convergent subsequence. Apply the preceding proof using only its own strict slack. No common lower bound on the slack across limit points is required.
+\end{proof}
+
+\section{Exact recovery from the selected program}\label{exactsec}
+Here we detail the interface with the correction in \cite[Sections 4 and 6]{K}. Put
+\[
+ q=c^2,\quad \beta=(1-q+b)/2,\quad p_0=1-\beta,\quad
+ \theta=\tfrac12\bigl(1+(1-b)/p_0\bigr),\quad p'=(p_0+q)/2 ,
+\]
+\[
+ g=\tfrac12\bigl(\sqrt{q(1-p')}-\sqrt{p'(1-q)}\bigr)^2,\qquad
+ \eta=(1-\theta)\sqrt{p_0g}/32 .
+\]
+Use the stopping rule with this $\eta$. In the ideal coupling retain each pilot erasure independently with probability $\theta$, revealing the others. This yields a total observation rate $1-\theta p_0<b$. To implement it, draw counts of pilot, newly revealed and still missing entries with multinomial probabilities $\beta,(1-\theta)p_0,\theta p_0$ over $n^2$ trials. If the first two counts together exceed $|\Omega|$, declare failure. Otherwise take that many entries in uniform random order from $\Omega$ and assign the first count to the pilot. By symmetry this agrees with the ideal coupling except for the vanishing overflow probability. Unused observations can only restrict the final feasible set.
+
+Let $B(H)=(I-UU^\top)H(I-VV^\top)$ and let $R_0$ restrict to the pilot erasures $I_0$. By \cite[Theorem 7.1]{B}, $G_0=R_0BR_0^\top$ has minimum eigenvalue at least $g$ with high probability. Indeed the two independent complementary projections have relative rank tending to $c$ and their tensor product has relative rank tending to $q$. Enlarge the Bernoulli erasure set to a uniform set of density $p'$ by a random ordering and use interlacing. With high probability enlargement is possible. The larger compression has no zero eigenvalues eventually and its lower edge is $2g$.
+
+\paragraph{A single fixed program.}
+Suppose its limiting error is below $\eta$. Write $r=M(S-A)$, $F_i=BR_0^\top G_0^{-1}e_i$ in matrix form, and let $T_i$ indicate retention of erasure $i$. Then
+\[
+ \Delta=-\frac1{1-\theta}\sum_{i\in I_0}(T_i-\theta)r_i F_i,
+ \qquad B\Delta=\Delta .
+\]
+Since $R_0F_i=e_i$, $S-A+\Delta$ vanishes on every retained erasure. We use the norm estimate of \cite[Lemma 6.9 and its preceding hypotheses]{K}. We spell out why its proof applies to this fixed program.
+
+Insert an independent Haar $O$ of order $k$ on the left, so that $S=UOV^\top$ and $X=UO\Sigma V^\top$ in distribution. This preserves the joint model, including the normal projection. Both inputs are odd linear functions of $O$ with uniform bounds on the matrix operator norm and on the derivative as a map between Frobenius spaces. For $X$ the bound is $\sup_n\|\Sigma\|_{\op}$ in place of the near-flat bound. Unit outer-frame directional derivatives have the same bounds. Every step uses fixed linear masks, linear combinations and odd singular polynomials, so the degree in $O$ and the mask bits is fixed. Row and column permutations act equivariantly. These are exactly the conditions used for the odd-output moment, conditional cell variance and variance-matrix estimates of \cite[Section 4]{K}. Constants in the vanishing remainders can depend on the fixed program and the spectral bound. The bound on the limiting variance uses only $\sn{r}\le\sn{S-A}$, with uniform integrability from the odd-output moment estimate. In particular the two variance matrices obey
+\[
+ \max\left\{\left\|\sum_i r_i^2 F_i F_i^\top\right\|_{\op},
+             \left\|\sum_i r_i^2 F_i^\top F_i\right\|_{\op}\right\}
+ \le \frac{\eta^2}{p_0g}+o_{\mathbb P}(1),\qquad
+ \max_i|r_i|=O_{\mathbb P}(\sqrt{\log n/n}).
+\]
+The positive-part comparison in \cite[Lemma 6.9]{K} now yields $\|\Delta\|_{\op}\le1/2$ with high probability. In that comparison the scaled Gaussian series has conditional expected norm at most $2\sqrt{\pi/2}\,\eta/((1-\theta)\sqrt{p_0g})+o_{\mathbb P}(1)<1/4$ with high probability and conditional standard deviation $o_{\mathbb P}(1)$. Comparing the positive part above $1/3$ and applying Markov gives the stated event.
+
+\paragraph{The random program and the optimizer.}
+Apply the preceding argument separately to every member of the finite good list in Lemma~\ref{screen}, on the same masks and frames. Their high-probability events hold simultaneously. Hence the selected tilt has the certificate with high probability, although selection used the pilot. This reasoning does not differentiate a selector or assume that a selected polynomial has the distribution of a fixed one.
+
+For any feasible displacement $H$, nuclear-norm duality gives
+\[
+\begin{aligned}
+ \|X+H\|_*-\|X\|_*-\langle A,H\rangle
+ &\ge \langle S-A,H\rangle+\|BH\|_* \\
+ &= -\langle\Delta,BH\rangle+\|BH\|_*\\
+ &\ge \tfrac12\|BH\|_F\ge\tfrac{\sqrt g}{2}\|H\|_F .
+\end{aligned}
+\]
+For the first inequality use a nuclear-norm subgradient $S+W$ where $W$ is the partial polar factor of $BH$. Its columns and rows are in the complementary spaces. The last inequality follows from the compression gap since $H$ is supported on pilot erasures. This proves \eqref{growth} with $\mu=\sqrt g/2$. Every subsequence has a further subsequence with weakly convergent symmetrized spectral laws by boundedness. Condition \eqref{spectra} gives precisely mass $c$ at zero on each such limit. The algorithm is identical on all subsequences, so the failure probability tends to zero along the original sequence. For a fixed compact positive interval, choosing a violating spectrum at each of a subsequence of dimensions would contradict the same argument, proving uniformity.
+
+Start the projected subgradient method of \cite[Lemma 6.11]{K} at the zero-filled observations with initial radius $n$, valid eventually by \eqref{spectra}. With $L_0=\sqrt n+\|A\|_F$, each stage of radius $\tau$ uses $T_0=\lceil(4L_0/\mu)^2\rceil$ feasible subgradient steps of length multiplier $\tau/(L_0\sqrt{T_0})$. Project the subgradient onto the unobserved coordinates. The best objective gap is at most $\tau L_0/\sqrt{T_0}$ by telescoping squared distances. Thus halve the radius and restart at the best iterate. Cap $T_0$ at $n^2$ and declare failure on overflow. On the finite good list $\sn A\le\sn S+\eta+o_{\mathbb P}(1)$ simultaneously, so the cap is eventually harmless with high probability. There are $O(\log(n/\epsilon))$ stages. Include the cost of generating the pilot split, which takes polynomial time by uniform sampling without replacement and independent categorical draws. This completes the argument for Theorem~\ref{main}.
+
+\par\medskip\noindent{\large\bfseries Checks on the argument}\par\smallskip\noindent
+\textbf{Reusing the mask.} In the reference model let $M_j=m_j(p_v)$. Taking $f(z)=z^3-2M_2 z$ cancels the bare component since $\ip{N}{[Z]^3}=2v M_2$ and $\ip{N}{Z}=v$. There are two possible opposite-orientation pairings in $\ip{X}{[Z]^3}$, giving $m_4(\nu)+2v m_2(\nu)$. This retains the fourth moment of a nonflat signal. In contrast $f(z)=z$ has noise pairing $v$ at positive variance. Starting at $Z_0$, the next error is exactly $(I-P_D/\beta)^2(-X)$, since $Z_0-X=-(I-P_D/\beta)X$. Its squared norm tends to $m_2(\nu)(p_0+p_0^4/\beta^3)$, which generally differs from the putative $\omega^4m_2(\nu)$. This tests the need for orthogonality.
+
+\noindent\textbf{Quantifiers.} For $a=1/4$, $b>0.45$ one may instead choose $\beta=0.45$ and $r=0.56$, giving contraction at most $121/126$. For any $b>7/16$ use the midpoint design and any $1-\beta<r<9/16$. Both choices cover arbitrary spectra in $[1,10]$. They still work if a single positive singular value is replaced by $1/n$. A fixed positive fraction tending to zero would violate \eqref{spectra} and can spoil the polar approximation.
+
+\small\raggedright\begin{thebibliography}{9}\setlength{\itemsep}{1pt}
+\bibitem{K} J.~Kline, \emph{Matrix completion at the Gaussian threshold}, version 1.1.0, \href{https://hexagonmath.org/pdf/2612.07239v1}{Hexagon 2612.07239v1}, \href{https://doi.org/10.5281/zenodo.25587756}{Zenodo 25587756}.
+\bibitem{B} L.~Blanchi, \emph{Logarithmic incoherence bounds for MANOVA edges and random paving}, \href{https://hexagonmath.org/abs/2612.06537v1}{Hexagon 2612.06537v1}, Theorem 7.1.
+\bibitem{C} M.~Capitaine, C.~Donati-Martin, D.~F\'eral and M.~F\'evrier, \emph{Free convolution with a semi-circular distribution and eigenvalues of spiked deformations of Wigner matrices}, \href{https://arxiv.org/pdf/1006.3684}{arXiv:1006.3684}, Section 2, recalling P.~Biane's parametrization.
+\bibitem{RG} E.~Romanov and M.~Gavish, \emph{Near-optimal matrix recovery from random linear measurements}, \href{https://arxiv.org/abs/1705.09958}{arXiv:1705.09958v2}.
+\bibitem{Ma} A.~Maillard, E.~Troiani, S.~Martin, F.~Krzakala and L.~Zdeborov\'a, \emph{Bayes-optimal learning of an extensive-width neural network from quadratically many samples}, \href{https://arxiv.org/abs/2408.03733}{arXiv:2408.03733}.
+\bibitem{Xu} Y.~Xu, A.~Maillard, L.~Zdeborov\'a and F.~Krzakala, \emph{Fundamental limits of matrix sensing: exact asymptotics, universality, and applications}, \href{https://arxiv.org/abs/2503.14121}{arXiv:2503.14121v2}.
+\bibitem{Tr} E.~Troiani, V.~Erba, F.~Krzakala, A.~Maillard and L.~Zdeborov\'a, \emph{Optimal denoising of rotationally invariant rectangular matrices}, \href{https://arxiv.org/abs/2203.07752}{arXiv:2203.07752}.
+\bibitem{V} D.~Voiculescu, \emph{Free entropy}, \href{https://arxiv.org/abs/math/0103168}{arXiv:math/0103168}.
+\bibitem{Sh} D.~Shlyakhtenko, \emph{Notes on free probability theory}, \href{https://arxiv.org/pdf/math/0504063#page=29}{arXiv:math/0504063}, Section 3.4.2.
+\end{thebibliography}
+\end{document}

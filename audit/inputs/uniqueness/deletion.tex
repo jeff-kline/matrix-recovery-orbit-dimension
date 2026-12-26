@@ -1,0 +1,65 @@
+\section{Successive pivots}\label{app:pivots}
+Here we prove Lemma~\ref{pivots}. The idea of following a projection while coordinates are deleted one at a time is due to Blanchi \cite{Bl}, who uses it to control eigenvalues. We need only that the pivots stay away from zero. For this it is enough to follow a sum of powers of the entries, in which the diagonal and the off-diagonal entries have different exponents, and to show that it grows by a factor of at most $1+O(1/j)$ when the current order is $j$. Put $\gamma=c/2$.
+
+\begin{proof}
+Let $Q$ be the current matrix, which is $P$ at the start, and let $j$ be its order. The next index $l$ is uniform among the $j$ that remain. When $Q_{ll}>0$, put
+\[
+ Q'_{ih}=Q_{ih}-Q_{il}Q_{lh}/Q_{ll},\qquad i,h\ne l .
+\]
+This subtracts from $Q$ the orthogonal projection onto the line of $Qe_l$ and then removes a zero row and column. Hence the next matrix is a projection whose rank is lower by one. By the formula for Schur complements, $Q_{ll}$ is the ratio of the next principal minor to the preceding one, so we must bound the diagonal entries from below. The ratio $a$ of rank to order and its next value $a'$ are
+\[
+ a=(r-N+j)/j,\qquad a'=a-(1-a)/(j-1).
+\]
+During the $k$ steps $a\ge2\gamma$, and $j$ is at least a fixed multiple of $N$.
+
+Write $u_i=Q_{ii}-a$, let $q=16$ and $s=q+2$, and measure the distance of $Q$ from its mean by
+\[
+ Y=\sum_i |u_i|^q,\qquad Z=\sum_{i\ne h}|Q_{ih}|^s,\qquad H=Y+Z .
+\]
+Stop the process, and keep the value of $H$, as soon as $\max_i|u_i|\ge\gamma$. Before this time all diagonal entries exceed $\gamma$. We show that the next value $H'$ satisfies
+\begin{equation}\label{rec}
+             \E_j H'\le(1+C_1/j)H+C_1 j^{-q/2},
+\end{equation}
+where $\E_j$ conditions on the current matrix and past choices. The constant depends only on $C$ and $c$. After the process has stopped the inequality is trivial.
+
+To prove \eqref{rec} we compute the mean change of each entry. Count the deleted row and column with new value zero. Then the off-diagonal entries change by $v_{ih}=-Q_{il}Q_{lh}/Q_{ll}$ for every $l$, including $l=i$ and $l=h$. On the diagonal keep the old error at the deleted index, which only increases $H'$. Then the errors $u_i$ change by
+\[
+ w_i=\one_{l\ne i}\left(-Q_{il}^2/Q_{ll}+(1-a)/(j-1)\right).
+\]
+Set $E=Q\,\diag(1/a-1/Q_{ll})_{l=1}^j Q$. Since $Q^2=Q$, summation over $l$ gives exactly
+\[
+ j\E_j v_{ih}=-Q_{ih}/a+E_{ih},\qquad
+ j\E_j w_i=1-a+Q_{ii}-Q_{ii}/a+E_{ii}
+            =(1-1/a)u_i+E_{ii}.
+\]
+The matrix $E$ is small. For $t=q$ and $t=s$,
+\[
+ \sum_{i,h}|E_{ih}|^t\le \|E\|_{S_t}^t\le C_2Y ,
+\]
+where $S_t$ is the unnormalized Schatten norm. For the first inequality, bound the sum over each column by a power of its Euclidean norm and apply convexity to the diagonal of $E^\top E$. The second holds because $\|Q\Theta Q\|_{S_t}\le\|\Theta\|_{S_t}$ for diagonal $\Theta$, $|1/a-1/Q_{ll}|\le C|u_l|$ and $|u_l|\le1$.
+
+We insert these means into the elementary inequality
+\[
+ |x+v|^t\le |x|^t+t|x|^{t-2}xv+
+ C_t\left(|x|^{t-2}v^2+|v|^t\right).
+\]
+By the identities above and Young's inequality, the expected linear terms add up to at most $CH/j$. It remains to bound the two other terms. On the diagonal, first separate the deterministic part of $w_i$, which has size $O(1/j)$. It contributes at most $CY/j+Cj^{-q/2}$, since
+\[
+ |u_i|^{q-2}j^{-2}\le Cj^{-1}(|u_i|^q+j^{-q/2}).
+\]
+For the remaining parts we sum over the deleted index $l$ and divide by $j$ at the end. The denominators $Q_{ll}$ are bounded away from zero. On the diagonal we need
+\[
+ \sum_{i\ne l}\left(|u_i|^{q-2}|Q_{il}|^4+|Q_{il}|^{2q}\right)
+ \le C(Y+Z).
+\]
+In the first term take out a factor $|Q_{il}|^2$, bound the remaining product by $C(|u_i|^q+|Q_{il}|^q)$, and use $\sum_lQ_{il}^2=Q_{ii}\le1$ and $q+2=s$. For the second term use $2q\ge s$.
+
+Off the diagonal, $\sum_l\sum_{i\ne h}|Q_{il}Q_{hl}|^s\le2Z$, because in each term at least one factor is off the diagonal and the $s$th powers in each column add up to at most one. For the terms with $|Q_{ih}|^{s-2}v_{ih}^2$ and $l\ne i$ use
+\[
+ |Q_{ih}|^{s-2}|Q_{il}|^2|Q_{hl}|^2
+ \le C\bigl(|Q_{ih}|^s+|Q_{il}|^s\bigr)|Q_{hl}|^2 .
+\]
+Summing the first term over $l$ and the second over $h$ gives $O(Z)$, since the squares in each row and column add up to at most one. For $l=i$ interchange $i$ and $h$. This proves \eqref{rec}.
+
+At the start $Y\le C N^{1-q/5}$ and $Z\le C N^{-(s-2)/5}\|P\|_F^2\le C N^{1-q/5}$. The product of the factors $1+C_1/j$ over all steps is bounded, so the expected final value of $H$ is $O(N^{1-q/5}+N^{1-q/2})=O(N^{-11/5})$. If the process was stopped, then $H\ge\gamma^q$. By Markov's inequality this has probability $O(N^{-11/5})$. Otherwise every pivot is at least $\gamma$, which is the claim.
+\end{proof}

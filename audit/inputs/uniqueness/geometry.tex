@@ -1,0 +1,29 @@
+\section{The geometry of a list of singular values}\label{sec:geometry}
+
+This section turns the list of speeds \eqref{speeds} into estimates. We first derive the list and the two counts. 
+
+\subsection{Speeds and counts}
+
+Write $\Gr=O(n)\times O(n)$ with the product Frobenius metric, let $D_0=n(n-1)$ be its dimension, and let $F(U,V)=USV^\top$. The normalized volume on $\Gr$ is the product of the Haar probabilities. A tangent vector at $(U,V)$ has the form $(UA,VB)$ with $A,B$ skew-symmetric, and
+\begin{equation}\label{diff}
+ \dd F_{(U,V)}(UA,VB)=U\,T(A,B)\,V^\top,\qquad T(A,B)=AS-SB .
+\end{equation}
+For $i<j$ use the unit skew matrix $(e_ie_j^\top-e_je_i^\top)/\sqrt2$ in each factor and the output entries $(i,j)$ and $(j,i)$. In these coordinates $T$ has the block
+\[
+ \frac1{\sqrt2}\begin{pmatrix}s_j&-s_i\\-s_i&s_j\end{pmatrix},
+\]
+whose singular values are the two numbers in \eqref{speeds}. Thus $\lambda_1,\dots,\lambda_{D_0}$ are the singular values of $\dd F$ at every point of $\Gr$.
+
+\begin{lemma}[The two counts]\label{counts}
+The set $\orb$ is a compact real analytic manifold of dimension $D=\#\{j:\lambda_j>0\}$, given by \eqref{D}. If the $s_i$ are bounded and $\nu_n\Rightarrow\nu$, then the empirical law of $\lambda_1,\dots,\lambda_N$ converges weakly to a law $\kappa$ with $\kappa((0,\infty))=d(\nu)$.
+\end{lemma}
+\begin{proof}
+The set $\orb$ is an orbit of the compact group $\Gr$, so it is a compact analytic manifold whose dimension is the rank of $\dd F$. A sum $s_i+s_j$ vanishes only if both terms are zero, which happens for $z(z-1)/2$ pairs. A difference vanishes for these pairs and for the $\frac12\sum_jm_j(m_j-1)$ pairs of equal positive values. This gives \eqref{D}.
+
+Let $\mu$ be the law of $|x|$ under $\nu$, and let $s,t$ be independent with law $\mu$. The $n$ appended zeros and the omitted diagonal pairs change averages by $O(1/n)$, so the empirical law tends to
+\[
+ \kappa=\tfrac12\,\mathcal L\bigl(|s-t|/\sqrt2\bigr)+\tfrac12\,\mathcal L\bigl((s+t)/\sqrt2\bigr).
+\]
+Its mass away from zero is $1-\mu(\{0\})^2-\frac12\sum_{x>0}\mu(\{x\})^2$. Since $\nu$ is symmetric, each $x>0$ gives two atoms $\nu(\{\pm x\})=\mu(\{x\})/2$, and the expression equals $1-\sum_x\nu(\{x\})^2$.
+\end{proof}
+

@@ -1,0 +1,63 @@
+\section{Room at every noise level}\label{app:room}
+
+This appendix proves Lemma~\ref{room}. We first compute the limits of the pairings that define $\rho_q$. We then prove the inequality for $\int p_v^3$, and finally identify the limit of $\rho_q$.
+
+\subsection{The reference model}
+
+Let $Z=X+G$ be the reference model at variance $v>0$, in coordinates in which $X$ is diagonal, and write $[Z]^{2j+1}=Z(Z^\top Z)^j$. The symmetrized singular law of $Z$ converges in moments to the law with density $p_v$, and
+\begin{equation}\label{ibp}
+ \ip G{[Z]^{2j-1}}\longrightarrow v\sum_{i=0}^{j-1}m_{2i}(p_v)\,m_{2j-2-2i}(p_v).
+\end{equation}
+To see this, dilate each matrix $Y$ to the symmetric block matrix with $Y$ and $Y^\top$ off the diagonal, so that normalized pairings of matrices become normalized traces of products. In the Gaussian trace recursion \cite[Lemma 2.8]{MC}, a pairing of two factors $G$ with opposite orientation cuts a trace into two, and pairings with the same orientation vanish in the limit. The two diagonal blocks of an even power have the same trace, and the diagonal blocks of an odd power are zero. So pairing the distinguished $G$ gives \eqref{ibp}. For the law itself, the recursion shows that the Cauchy series at infinity satisfies
+\[
+ G_v(z)=\int\bigl(z-t-vG_v(z)\bigr)^{-1}\dd\nu(t),
+\]
+which is the equation of the free convolution of $\nu$ with the semicircle law \cite[(2.1)]{Cap} and has a unique solution as a series with leading term $1/z$. In particular $m_{2j}(p_v)$ equals $m_{2j}(\nu)$ plus a computable polynomial in $v$ and the lower even moments of $\nu$. For $j=1$ the added term is $v$.
+
+\subsection{The contribution of the atoms}
+
+For $h>0$ put
+\[
+ K(s,h)=\int\frac{\dd\nu(t)}{(s-t)^2+h^2},\qquad x_h(s)=s+v\int\frac{s-t}{(s-t)^2+h^2}\,\dd\nu(t).
+\]
+
+\begin{lemma}\label{atom}
+For every compactly supported law $\nu$ and every $v>0$,
+\[
+ \frac{4\pi^2v}3\int p_v^3=\frac8{\pi v^2}\int_{\R}\int_0^\infty h^2\bigl(vK(s,h)-1\bigr)_+\,\dd h\,\dd s\ \ge\ \sum_x\nu(\{x\})^2,
+\]
+and the inequality is strict unless $\nu$ is a point mass.
+\end{lemma}
+\begin{proof}
+Let $y(s)>0$ solve $vK(s,y)=1$ where a positive solution exists, and let $y(s)=0$ elsewhere. Biane's parametrization, as recalled in \cite[pp.~9--10]{Cap}, gives an increasing homeomorphism $\psi$ of $\R$ with $p_v(\psi(s))=y(s)/(\pi v)$ and $\psi(s)=x_{y(s)}(s)$ where $y(s)>0$.
+
+For each $h>0$ the bounded open set $E_h=\{s:vK(s,h)>1\}$ equals $\{y>h\}$. At the ends of each of its intervals $y=h$, so the length of the image of the interval under $\psi$ is the increment of $x_h$. Adding over the intervals, which is justified because $\partial_sx_h$ is bounded for fixed $h$, we get
+\[
+ |\psi(E_h)|=\int_{E_h}\partial_sx_h(s)\,\dd s,\qquad\partial_sx_h=1-vK-vh\,\partial_hK .
+\]
+Integrate the lengths of these superlevel sets and write $f=vK-1$. Then
+\[
+ (\pi v)^3\int p_v^3=3\int_0^\infty h^2|\psi(E_h)|\,\dd h=3\int_{\R}\int_0^{y(s)}h^2\bigl(-f-h\,\partial_hf\bigr)\,\dd h\,\dd s .
+\]
+The region lies within distance $\sqrt v$ of the support of $\nu$, and the bounds $h^2K\le1$ and $h^3|\partial_hK|\le2$ justify the change of order. In each vertical section the boundary term $h^3f$ vanishes at both ends. Integration by parts gives $6\iint h^2f_+$, which proves the identity.
+
+For nonnegative numbers, $(\sum_iu_i-1)_+\ge\sum_i(u_i-1)_+$. Keep finitely many atoms in $K$. By this inequality an atom of mass $w$ contributes at least its own integral, which in polar coordinates around the atom is
+\[
+ \int_0^\pi\sin^2\vartheta\,\dd\vartheta\int_0^{\sqrt{vw}}(vw-\varrho^2)\varrho\,\dd\varrho=\frac{\pi v^2w^2}8 .
+\]
+Taking the supremum over finite sets of atoms proves the inequality.
+
+It remains to see that it is strict. If $\nu$ has no atoms, the left side is positive and the right side is zero. Otherwise let $w<1$ be the mass of an atom. In the open half-disk of radius $\sqrt{vw}$ around it, its own term $u=vw/((s-t)^2+h^2)$ exceeds one, so $vK-1$ exceeds $u-1$ by the entire contribution of the rest of $\nu$. This is larger than the sum of the positive parts for the other atoms by a positive amount at every point of the half-disk. For a point mass the computation gives equality.
+\end{proof}
+
+\subsection{The limit of the projections}
+
+\begin{proof}[Proof of Lemma~\ref{room}]
+Write $p=p_v$, which is bounded with compact support by the parametrization above, and let $\mathcal H(x)=\mathrm{pv}\int p(t)/(x-t)\,\dd t$. For an odd polynomial $f$, symmetrizing gives
+\[
+ 2v\int f\,\mathcal H\,p=v\iint\frac{f(x)-f(t)}{x-t}\,p(x)p(t)\,\dd x\,\dd t,
+\]
+and by \eqref{ibp} this is the limit of $\ip G{f[Z]}$. To justify the principal value, use the kernel $(x-t)/((x-t)^2+\eta^2)$ and let $\eta\to0$. The limiting inner product of $f[Z]$ and $g[Z]$ is $\int fg\,p$, which is positive definite on polynomials. Odd polynomials are dense in the odd part of $L^2(p)$, and $\mathcal H$ is odd. Hence the limit of $\av{L_q}^2$ increases to $4v^2\int\mathcal H^2p$ as $q\to\infty$.
+
+Now integrate $G_v(x+i\eta)^3$ over the real line. Closing the contour above gives zero. As $\eta\to0$ the boundary values converge to $\mathcal H-i\pi p$ in $L^3$, by the classical theorem on the Hilbert transform. The imaginary part gives $3\int\mathcal H^2p=\pi^2\int p^3$. So $\rho_q(v)\uparrow\frac{4\pi^2v}3\int p_v^3$, and Lemma~\ref{atom} completes the proof. A symmetric point mass is $\delta_0$.
+\end{proof}

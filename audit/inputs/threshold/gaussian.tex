@@ -1,0 +1,65 @@
+\section{Gaussian measurements}\label{sec:gauss}
+
+We now prove Theorem~\ref{th:gauss}(a). The matrix $X$ is fixed, the data are $y=B\operatorname{vec}(X)+e$, and matrices are identified with vectors of length $N$. A clean measurement has variance $\av X^2/n$. The algorithm is the one of Section~\ref{sec:algo} with the pilot entries replaced by a block of measurements. The analysis is easier, because the row space of a Gaussian matrix is uniformly random and can be exposed one direction at a time. We follow the argument of Kline \cite[Section 2, Coupling a Haar projection]{MC} and give the details for nonlinear filters.
+
+\subsection{The iteration with a random projection}
+
+Fix $0<\beta<1$, let $B_0$ be the first $k=\lfloor\beta N\rfloor$ rows of $B$, and let $P=B_0^\dagger B_0$ be the projection onto their span, where $\dagger$ is the Moore--Penrose inverse. It is a uniformly random projection of rank $k$. In \eqref{update} replace $P_\Gamma$ by $P$, starting from $Z_0=PX/\beta$. With $\omega^2=(1-\beta)/\beta$ and
+\[
+ \mathcal W=(I-P/\beta)/\omega,\qquad Q_0=-X,\qquad Q_{i+1}=f_i[Z_i]-X,
+\]
+the iteration reads $Z_i=X+\omega\mathcal WQ_i$. Use the filters \eqref{filter} for the variances \eqref{contract}, each clipped beyond the support of its reference law. Clipping does not change the limits in \eqref{orth}, and it makes the filters Lipschitz in $\av\cdot$.
+
+\begin{lemma}\label{dense-iteration}
+For each fixed $i$, $\av{Z_i-X}^2\to v_i$ in probability.
+\end{lemma}
+\begin{proof}
+We build a reference process and couple it to the iteration. Take independent matrices $G_1,G_2,\dots$ with independent $N(0,1/n)$ entries. Start with $q_0=-X$. Given $q_i$, expand it in the orthonormal directions $a_j$ found so far, and if the limiting norm of the remainder is positive, normalize the remainder and add it as a new direction. So
+\[
+ q_i=\sum_jc_{ij}a_j+o_{\PP}(1),\qquad g_i=\sum_jc_{ij}G_j,\qquad q_{i+1}=f_i[X+\omega g_i]-X,
+\]
+with deterministic coefficients and errors measured in $\av\cdot$. Each $a_j$ is formed before its own $G_j$ is drawn. Pairings of polynomials in $X$ and the $G_j$ have deterministic limits by the Gaussian trace recursion \cite[Lemma 2.8]{MC}, applied with $X$ in diagonal form and with only equal matrices paired. This includes the clipped filters, which at their Gaussian inputs differ from the original polynomials by $o_{\PP}(1)$. The matrix $\omega g_i$ has independent Gaussian entries of variance $\omega^2\sum_jc_{ij}^2/n$, and by induction this is $v_i/n$.
+
+Every $q_{i+1}$ is asymptotically orthogonal to every $G_j$ used so far. For $g_i$ this is \eqref{orth}. For the other directions, regress $G_j$ on $g_i$. The remainder is independent of $g_i$, so its pairing with $q_{i+1}$ vanishes by a conditional variance bound. Later matrices are independent of the past, and $q_0$ has vanishing pairing with all of them. So the $a_j$ and the $G_j$ together are asymptotically orthonormal.
+
+Now expose $P$ along these directions so that $\av{\mathcal Wa_j-G_j}\to0$ for each $j$. After finitely many steps the exposed space is spanned by orthonormal pairs that approximate $a_j/\sqrt n$ and $G_j/\sqrt n$, and on its complement the rest of $P$ is a uniformly random projection of the remaining rank. Let $x$ be the normalized component of the new $a_j$ orthogonal to the exposed space, and let $w$ be the normalized component of $G_j$ orthogonal to that space and to $x$. Put
+\[
+ Px=\kappa x-\sqrt{\kappa(1-\kappa)}\,w,\qquad Pw=-\sqrt{\kappa(1-\kappa)}\,x+(1-\kappa)w,
+\]
+where $\kappa$ is distributed as the squared length of the projection of a unit vector onto a random subspace of the remaining rank, independently of the rest. By rotation invariance this is the right conditional law. Since $\kappa\to\beta$ and the exposed space has bounded dimension, the coupling has the stated property. If the new component vanishes, which is an exceptional event, use any fresh unit vector.
+
+The operators $\mathcal W$ are bounded, so $\av{\mathcal Wq_i-g_i}\to0$. Since $Q_0=q_0$ and the filters are Lipschitz, induction gives $\av{Q_i-q_i}\to0$ and $\av{Z_i-X-\omega g_i}\to0$.
+\end{proof}
+
+\subsection{The algorithm for Gaussian data}
+
+The algorithm differs from that of Section~\ref{sec:algo} only in how a program uses the data. If $m<n$ return $0$. The final ball has center $0$ and radius $2\med_i\sqrt n|y_i|$. A program consists of rational $\beta,\tau>0$ with $\beta+\tau<1$, an integer $A\ge1$ and clipped rational filters. Take the first $k=\lfloor\beta N\rfloor$ rows as pilot rows and the next $l=\lfloor\tau N\rfloor$ as validation rows. Skip the program if $kl=0$ or $k+l>m$. Write $B_0,B_1$ and $y_0,y_1$ for the two blocks, let $Y_0=B_0^\dagger T_Ay_0$, and compute
+\[
+ Z_0=Y_0/\beta,\qquad Z_{i+1}=f_i[Z_i]+\beta^{-1}(Y_0-Pf_i[Z_i]),\qquad C=Z_T .
+\]
+The radius of the program is $r=2\med_{j\le l}\sqrt n\,|(B_1C-y_1)_j|$.
+The backward projections are as before.
+
+\begin{proof}[Proof of Theorem~\ref{th:gauss}(a)]
+For a fixed program, $\|B_0^\dagger\|_{\op}$ and $\|B_1\|_{\op}$ are bounded by constants with probability tending to one. The bound on the norm follows from nets of $9^{m+N}$ pairs of points and the Gaussian tail. For the pseudoinverse, the Gaussian density gives $\PP(\|B_0^\top x\|\le2a)\le(C_0a)^N$ for a fixed unit vector $x\in\R^k$, and a net at scale $a/K$ on the event $\|B_0\|_{\op}\le K$ finishes the argument when $a$ is a small constant, since $\beta<1$.
+
+Let $C^0$ be the prediction from clean data with the same clipping. The change in $T_Ay_0$ has norm at most $2A\sqrt{h_n}\sqrt n$, so $\av{C-C^0}\to0$. Given the pilot rows, the numbers $\sqrt n(B_1(C^0-X))_j$ are independent normal variables with standard deviation $\av{C^0-X}$. The mean square of the change caused by $C-C^0$ is at most $(N/l)\|B_1\|_{\op}^2\av{C-C^0}^2=o_{\PP}(1)$, and the errors in $y_1$ have truncated mean square at most $(m/l)h_n$. So the fraction of scaled residuals that change by more than any fixed amount vanishes, and bracketing the median by nearby quantiles gives
+\[
+ r=2\med|N(0,1)|\ \av{C^0-X}+o_{\PP}(1).
+\]
+The constant is greater than one, so the radii are valid in the sense of Lemma~\ref{valid}. The same reasoning, applied to all measurements, justifies the final ball.
+
+If $b>0$, the proof of Lemma~\ref{witness} gives $q$, a rational $\beta<b$ and a fixed number of steps for any target accuracy. Lemma~\ref{dense-iteration} replaces Lemma~\ref{transfer}. Rational coefficients cost little as before, and $\tau$ is chosen below $b-\beta$. The change in the clean data due to $T_A$ has squared norm divided by $n$ tending to $\beta\,\E(|g|-A)_+^2$ with $g\sim N(0,m_2(\nu))$, which is small for large $A$. So there are fixed programs with arbitrarily small radii, and the argument with backward projections finishes the proof. If $b=0$, then $\nu=\delta_0$ and the last projection suffices.
+\end{proof}
+
+\subsection{The count for a given rank}
+
+If only the rank is prescribed, the worst case is a matrix whose positive singular values are spread out. This gives the count that Romanov and Gavish \cite[p.~16]{RG} conjectured to be asymptotically tight, in the following setting.
+
+\begin{corollary}\label{rankcount}
+Fix $0<a<1$, $L>0$ and ranks $k_n$ with $k_n/n\to a$. Consider Gaussian measurements of deterministic $n\times n$ matrices of rank at most $k_n$ and operator norm at most $L$, with $m/N\to b$. If $b\ge a(2-a)$, the algorithm of Theorem~\ref{th:gauss} recovers each sequence of such matrices with vanishing error, in probability and uniformly over the class. If $b<a(2-a)$, no method does.
+\end{corollary}
+\begin{proof}
+Every limit law has mass at least $1-a$ at zero, so $d(\nu)\le1-(1-a)^2=a(2-a)$. Since the theorem applies to every sequence, it applies to a nearly worst matrix at each order, which gives uniformity. For the converse take $k_n$ positive singular values spaced evenly in $[L/2,L]$ and the others zero. Then the only atom of $\nu$ is at zero, $d(\nu)=a(2-a)$, and Theorem~\ref{th:gauss}(b) applies.
+\end{proof}
+The matrix is fixed before the measurements are drawn. We do not claim that one draw of $B$ serves all matrices at once.

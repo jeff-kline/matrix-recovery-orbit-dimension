@@ -1,0 +1,192 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{174E62}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{ink}A converse for random entry sampling}
+\fancyhead[R]{\small Private proof draft \quad 26 December 2026}
+\fancyfoot[C]{\small\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\Gr}{\mathcal G}
+\newcommand{\A}{\mathcal A}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{ink}A strong converse for matrix completion\\[3pt]at the free entropy dimension\par}
+\vspace{8pt}
+{\small Companion to the approximation theorem. The projection input is stated explicitly below.}
+\end{center}
+
+\noindent
+Given a known singular spectrum, how many randomly sampled entries are necessary to estimate a matrix with independent Haar singular frames? We give a converse for exact real-valued observations, including for spectra with many repeated values or arbitrarily small gaps. Two estimates use the same singular directions. They give a lower bound for the Jacobian of the observations and an upper bound on the volume available to a successful estimate. A quadratic equation count keeps the estimates valid for arbitrary measurable decoders.
+
+\section{Statement}
+Let $S=\operatorname{diag}(s_1,\ldots,s_n)$ be deterministic with $0\le s_i\le L$ for a fixed $L<\infty$. Let $U,V$ be independent Haar matrices in $O(n)$ and $X=USV^\top$. Put $N=n^2$ and observe a uniform $m$-subset $\Omega$ of the entries independently of $U,V$, where $m/N\to b$. The observation $R_\Omega X$ is the vector of the selected entries in a specified order. Assume
+\[
+ \nu_n=\frac1{2n}\sum_{i=1}^n(\delta_{s_i}+\delta_{-s_i})
+ \ \Longrightarrow\ \nu,\qquad
+ d(\nu)=1-\sum_{x\,\mathrm{an\ atom}}\nu(\{x\})^2 .
+\]
+This is the one-variable free entropy dimension formula \cite{V,Sh}.
+
+\begin{theorem}\label{thm}
+Assume the projection input below. If $b<d(\nu)$, there exists a constant $\epsilon>0$ such that
+\[
+ \sup_{\widehat X}\PP\left\{\|\widehat X(S,\Omega,R_\Omega X)-X\|_F
+                 \le\epsilon\sqrt n\right\}\longrightarrow 0 .
+\]
+The supremum allows all measurable estimators, including independent randomization, with no restriction on computation or precision.
+\end{theorem}
+
+Together with the direct approximation theorem in the companion draft this identifies the threshold for $\|\widehat X-X\|_F^2/n\to0$ in probability. Equality belongs to the direct side. The converse does not assert an exact identification threshold. With several weak limit points, apply the theorem on any subsequence whose limit has $d(\nu)>b$. One such subsequence already prevents convergence in probability on the full sequence.
+
+\paragraph{Projection input.}
+For a sequence of deterministic real orthogonal projections $P$ of size $N$ with rank fraction $q_N\to q\in(0,1)$ suppose
+\[
+            \max_{i,j}|P_{ij}-q_N{\bf1}_{i=j}|=O(N^{-1/5}).
+\]
+A uniform principal compression of size $\lfloor pN\rfloor$ for fixed $0<p<q$ has least eigenvalue at least
+\[
+ g(p,q)=\tfrac12\left(\sqrt{q(1-p)}-\sqrt{p(1-q)}\right)^2>0
+\]
+with probability tending to one. This is the polynomial-decay case of \cite[Theorem 1.1]{B}, using both the lower edge and the absence of zero eigenvalues. The projection here need not be a tensor product. We only use this statement for deterministic sequences along distinct dimensions.
+
+\section{One set of directions for two estimates}
+Write $\Gr=O(n)\times O(n)$ as an embedded submanifold of $\RR^{2N}$ with the product Frobenius metric. Its dimension is $D=n(n-1)$. The normalized Riemannian volume is product Haar probability by invariance. Write $F(U,V)=USV^\top$. In right increments $(UA,VB)$, for skew-symmetric $A,B$, the differential is
+\[
+ \dd F_{U,V}(UA,VB)=U\,T(A,B)\,V^\top,\qquad T(A,B)=AS-SB.
+\]
+In the two input coordinates associated with $i<j$ use the unit skew matrix $(E_{ij}-E_{ji})/\sqrt2$ in each factor. In the output coordinates $ij,ji$ the block equals
+\[
+ 2^{-1/2}\begin{pmatrix}s_j&-s_i\\-s_i&s_j\end{pmatrix}.
+\]
+Thus the singular values of $T$ are $|s_i-s_j|/\sqrt2$ and $(s_i+s_j)/\sqrt2$ over unordered pairs.
+
+\begin{lemma}\label{rank}
+For any $b<q<d(\nu)$ there is $\lambda>0$ such that for all sufficiently large $n$ at least $r=\lfloor qN\rfloor$ singular values of $T$ exceed $\lambda$.
+\end{lemma}
+\begin{proof}
+The empirical law of the unsigned $s_i$ converges to the law $\mu$ of $|Z|$ for $Z\sim\nu$. Draw independent $s,t\sim\mu$. The fraction with denominator $N$ of singular values exceeding $\lambda$ has limit inferior at least
+\[
+ \tfrac12\PP(|s-t|>\sqrt2\lambda)+
+ \tfrac12\PP(s+t>\sqrt2\lambda)
+\]
+by weak convergence on open sets, with a diagonal omission of order $1/n$. As $\lambda$ decreases to zero this tends to
+\[
+ 1-\mu(\{0\})^2-\tfrac12\sum_{x>0}\mu(\{x\})^2=d(\nu).
+\]
+Choose $\lambda$ before $n$. No separation of individual levels is assumed.
+\end{proof}
+
+Fix $b<p<q<d(\nu)$, and fix $r,\lambda$ as in Lemma~\ref{rank}. Take any $r$ corresponding orthonormal right singular directions and let $W$ be their span. Write $P_*$ for projection onto the matching left singular directions in matrix space and $P_{U,V}$ for its conjugate by $Z\mapsto UZV^\top$.
+
+\begin{lemma}\label{jac}
+With probability tending to one over $U,V,\Omega$, the observation map $f=R_\Omega F$ satisfies
+\[
+           \dd f\,\dd f^\top\succeq\lambda^2g(p,q) I_m .
+\]
+In particular its $m$-dimensional Jacobian is at least $\kappa^m$ with $\kappa=\lambda\sqrt{g(p,q)}$. For $m=0$ the empty Jacobian is one.
+\end{lemma}
+\begin{proof}
+The singular direction inequality gives $\dd F\,\dd F^\top\succeq\lambda^2P_{U,V}$. For any two coordinate matrices the corresponding entry of $P_{U,V}$ is a pairing of $P_*$ between two transformed unit vectors $U^\top E_{ij}V$. It is Lipschitz in the product Frobenius metric with constant at most $2\sqrt2$ by telescoping. On every pair of determinant components its expectation is $(r/N)$ on the diagonal and zero elsewhere. Indeed the entry has degree two separately in each factor, so for $n>2$ its expectation is the same on both components of each group by flipping an unused row in each monomial. On the full group physical row and column sign flips kill off-diagonal means, permutations equalize diagonal means, and trace gives the value.
+ 
+Haar concentration on the components \cite[Theorem 5.17]{Meckes} and a union bound over $N^2$ pairs give maximum centered entry $O(\sqrt{\log n/n})$ with summable failure probabilities, hence $O(N^{-1/5})$ almost surely on a coupling of the frames over $n$. Conditional on any such sequence the projection input applies to a uniform set of size $\lfloor pN\rfloor$. Use a uniform ordering to put $\Omega$ first inside this set for all sufficiently large $n$. Principal interlacing and bounded convergence give the result. In particular the log determinant of $\dd f\,\dd f^\top$ is bounded below by $-C N$ on this event.
+\end{proof}
+
+
+\section{Covering the inverse image of one accuracy ball}
+\begin{lemma}\label{tube}
+Uniformly over $Y\in\RR^{n\times n}$ and $0<\epsilon\le1$, the set
+\[
+     \mathcal T(Y)=\{(U,V)\in\Gr:\|USV^\top-Y\|_F\le\epsilon\sqrt n\}
+\]
+can be covered in $\RR^{2N}$ by at most $C^N\epsilon^{-(D-r)}$ balls of radius $C\epsilon\sqrt n$. Here and below constants may depend on $L,b,p,q,\lambda$ but not on $n,m,Y,\epsilon$ or the estimator.
+\end{lemma}
+\begin{proof}
+Cover $\Gr$ in the maximum of the two operator norms by balls of radius $1/4$ with centers in the group. At most $9^{2N}$ suffice by packing in the ambient normed space of dimension $2N$. In each ball meeting $\mathcal T(Y)$ choose one such point $(U_0,V_0)$. For any other point of the intersection put $C_1=U_0^\top U$ and $C_2=V_0^\top V$. Both are within $1/2$ of the identity in operator norm, and
+\[
+       \|C_1S-SC_2\|_F=\|USV^\top-U_0SV_0^\top\|_F\le 2\epsilon\sqrt n.
+\]
+Use the skew-symmetric Cayley coordinates
+\[
+ A=(I-C_1)(I+C_1)^{-1},\qquad B=(I-C_2)(I+C_2)^{-1}.
+\]
+Both have operator norm at most $1/3$. Exact multiplication gives
+\[
+  (I+A)(C_1S-SC_2)(I+B)=-2(AS-SB).
+\]
+Thus $\|T(A,B)\|_F\le 2\epsilon\sqrt n$, and the component of $(A,B)$ in $W$ has length at most $2\epsilon\sqrt n/\lambda$. The remaining component is in a ball of radius $\sqrt n$ in dimension $D-r$. A Euclidean net there at radius $\epsilon\sqrt n$ has at most $(3/\epsilon)^{D-r}$ points. Taking zero in the $W$ directions gives the desired scale in the whole skew space. The inverse chart $A\mapsto2(I+A)^{-1}-I$ is globally $2$-Lipschitz in Frobenius norm on skew matrices by the inverse difference identity and $\|(I+A)^{-1}\|_{\op}\le1$. Left translations preserve distances. Combining the covers proves the lemma.
+\end{proof}
+
+The Cayley identity is the reason the exponent counts all directions above the cutoff even when singular values are clustered. A first-order approximation on a fixed chart would leave a quadratic error that need not be small compared with the required reconstruction accuracy.
+
+\section{A square change of variables}
+Let $l=D-m$ and assume $n$ is large enough that $m<r<D$. For a set $J$ of $l$ ambient coordinates of the pair $(U,V)$ let $\pi_J$ be coordinate restriction and let
+\[
+                       H_J=(f,\pi_J):\Gr\longrightarrow\RR^D .
+\]
+We need three elementary volume facts.
+
+\paragraph{Completing an observation Jacobian.}
+At a point with surjective $\dd f$, take an orthonormal tangent basis ending in a basis of $\ker\dd f$. Write $K$ for the $2N$ by $l$ matrix of these last vectors in ambient coordinates. Block triangularity gives
+\[
+ |\det\dd H_J|=\sqrt{\det(\dd f\,\dd f^\top)}\,|\det K_J|,\qquad
+ \sum_{|J|=l}|\det K_J|^2=1 .
+\]
+The second equality is Cauchy--Binet. By Lemma~\ref{jac}, on the good set,
+\[
+              1\le \kappa^{-m}\sum_{|J|=l}|\det\dd H_J|.
+\]
+No single choice of coordinates has to work everywhere.
+
+\paragraph{Number of regular preimages.}
+Every value $(y,z)$ of $H_J$ has at most $2^{2N}$ preimages where $\dd H_J$ is invertible. Indeed write the $n(n+1)$ scalar upper-triangle equations of $U^\top U=V^\top V=I$ (one set for each factor), the $m$ specified entries of $USV^\top$, and the $l$ coordinates of $\pi_J$. This is a square system in $2N$ real unknowns, with degrees at most two. The orthogonality equations have independent gradients at every orthogonal pair, since $U^\top\delta U+\delta U^\top U$ covers all symmetric matrices, and likewise for $V$. Invertibility on the tangent space therefore gives a nonsingular zero of the full system over $\mathbb C$. The affine B\'ezout bound for isolated nonsingular zeros applies even in the presence of other components. Equivalently, any finite set of such zeros persists under a sufficiently small generic coefficient perturbation, for which the ordinary projective B\'ezout bound is at most $2^{2N}$. We count only regular preimages.
+
+\paragraph{Group volume.}
+In the induced product metric,
+\[
+                        \vol_D(\Gr)\ge c_0^N n^{-D/2}
+\]
+for an absolute $c_0>0$. For the map $O(j)\to S^{j-1}$ selecting the first column, the $j-1$ horizontal singular values are $1/\sqrt2$ and each fiber is isometric to $O(j-1)$. Coarea gives $\vol O(j)=2^{(j-1)/2}|S^{j-1}|\vol O(j-1)$ starting at $\vol O(1)=2$. The sphere area formula and Stirling give $|S^{j-1}|\ge c_1^j j^{-(j-1)/2}$ for an absolute $c_1>0$. Multiply and square, using $j\le n$.
+
+\begin{proof}[Proof of Theorem~\ref{thm}]
+Fix the mask and the estimator's independent seed, and write its output as $Y(y)$ for input $y$. Let $E$ be the success set in $\Gr$ intersected with the good Jacobian event in Lemma~\ref{jac}. For each $J$, the ordinary change of variables on the regular locus gives
+\[
+ \int_E|\det\dd H_J|\,\dd\vol_D
+ =\int_{\RR^m}\int_{\RR^l}
+ \#\{x\in E:H_J(x)=(y,z),\ \det\dd H_J(x)\ne0\}\,\dd z\,\dd y .
+\]
+One may partition the regular locus into countably many measurable pieces of inverse-function charts and sum. Critical points contribute zero on the left. For measurable estimators we take Borel versions under the observation law. This argument requires no continuity of $Y$.
+
+For fixed $y$, every counted $z$ belongs to $\pi_J\mathcal T(Y(y))$. By Lemma~\ref{tube} and coordinate contraction, the volume of possible $z$ is at most
+\[
+     C^N\epsilon^{-(D-r)}\,\vol_l B_l(C\epsilon\sqrt n)
+      \le C_2^N n^{-l/2}\epsilon^{r-m}.
+\]
+Here $B_j(R)$ is a Euclidean ball of dimension $j$ and radius $R$. We used $\vol_j B_j(R)\le(CR/\sqrt j)^j$ and $l/N\to1-b>0$. This bound is pointwise in $y$. No measurable choice of nets is needed.
+
+All observed vectors lie in $B_m(L\sqrt n)$, of volume at most $C_3^N n^{-m/2}$, since $(N/m)^{m/2}\le e^{N/(2e)}$ for $m>0$. For $m=0$ take volume one. Using the regular preimage bound, summing over at most $2^{2N}$ choices of $J$, and dividing by group volume gives
+\[
+   \PP(E\mid\Omega,\text{seed})\le C_4^N\epsilon^{r-m}.
+\]
+The estimate is uniform in the estimator and mask. Since $r-m\ge(q-b)N/2$ eventually, choose $\epsilon>0$ fixed and sufficiently small. The last display tends to zero exponentially. The probability of the excluded Jacobian event is $o(1)$ after averaging over masks by Lemma~\ref{jac}. This proves the theorem.
+\end{proof}
+
+\section{Consequences and checks}
+For a half-rank signal with all positive singular values one, the masses are $1/2,1/4,1/4$, so the boundary is $5/8$. For a Haar orthogonal matrix the boundary is $1/2$. The first example has exactly repeated levels, and the second has no nullspace. If the positive part is diffuse and the limiting zero mass is $1-a$, the boundary is $a(2-a)$. If the entire law is diffuse then every fixed $b<1$ leaves a nonvanishing error. The condition $q<1$ in the projection input still holds because $q$ is chosen strictly below $d(\nu)$.
+
+For a bounded sequence without a limiting law, the resulting criterion for vanishing error is that $b\ge d(\nu)$ for every weak limit point $\nu$. The sufficient direction uses the same decoder on all subsequences. The necessary direction permits a different decoder at every size, even one receiving the spectrum. The proof gives no uniform positive error constant as $b$ tends up to the boundary. It assumes exact coordinate observations and Haar singular frames. The only external random compression assertion needed for the converse is the projection input above.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{B} L.~Blanchi, \emph{Logarithmic incoherence bounds for MANOVA edges and random paving}, \href{https://hexagonmath.org/abs/2612.06537v1}{Hexagon 2612.06537v1}, Theorem 1.1.
+\bibitem{Meckes} E.~S. Meckes, \emph{The Random Matrix Theory of the Classical Compact Groups}, Cambridge University Press, 2019, Theorem 5.17 in the \href{https://case.edu/artsci/math/mwmeckes/elizabeth/Haar_book.pdf}{author's copy}.
+\bibitem{V} D.~Voiculescu, \emph{Free entropy}, \href{https://arxiv.org/abs/math/0103168}{arXiv:math/0103168}, p.~11.
+\bibitem{Sh} D.~Shlyakhtenko, \emph{Notes on free probability theory}, \href{https://arxiv.org/pdf/math/0504063#page=29}{arXiv:math/0504063}, Section 3.4.2.
+\end{thebibliography}
+\end{document}
