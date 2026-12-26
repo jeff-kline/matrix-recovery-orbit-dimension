@@ -134,7 +134,7 @@ theorem gr_exists_det_ne_zero {n : ℕ} (Ω : Finset (Fin n × Fin n)) (X : Matr
   let I := Finset.univ.image g'
   have hmem : ∀ x : b, g' x ∈ I := fun x => Finset.mem_image_of_mem g' (Finset.mem_univ x)
   let e : b ≃ I := Equiv.ofBijective (fun x => ⟨g' x, hmem x⟩)
-    ⟨fun x y h => hg' (congrArg Subtype.val h), fun y => by
+    ⟨fun x y h => hg' (show g' x = g' y from congrArg (fun z : I => z.1) h), fun y => by
       obtain ⟨x, -, hx⟩ := Finset.mem_image.1 y.2
       exact ⟨x, Subtype.ext hx⟩⟩
   refine ⟨I, ?_, ?_, ?_⟩
