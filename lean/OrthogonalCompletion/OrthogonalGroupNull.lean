@@ -31,13 +31,13 @@ theorem refl_poly_sub {σ : Type} {g h : (σ → ℝ) → ℝ} (hg : refl_IsPoly
     refl_IsPoly fun x => g x - h x := by
   obtain ⟨p, hp⟩ := hg
   obtain ⟨q, hq⟩ := hh
-  exact ⟨p - q, fun x => by rw [map_sub, hp, hq]⟩
+  exact ⟨p - q, fun x => by simp only [map_sub, hp, hq]⟩
 
 theorem refl_poly_mul {σ : Type} {g h : (σ → ℝ) → ℝ} (hg : refl_IsPoly g) (hh : refl_IsPoly h) :
     refl_IsPoly fun x => g x * h x := by
   obtain ⟨p, hp⟩ := hg
   obtain ⟨q, hq⟩ := hh
-  exact ⟨p * q, fun x => by rw [map_mul, hp, hq]⟩
+  exact ⟨p * q, fun x => by simp only [map_mul, hp, hq]⟩
 
 theorem refl_poly_sum {σ ι : Type} (t : Finset ι) {g : ι → (σ → ℝ) → ℝ} (hg : ∀ i, refl_IsPoly (g i)) :
     refl_IsPoly fun x => ∑ i ∈ t, g i x := by
@@ -58,6 +58,7 @@ theorem refl_poly_comp {σ τ : Type} {g : (τ → ℝ) → ℝ} (hg : refl_IsPo
   obtain ⟨p, hp⟩ := hg
   choose q hq using hh
   refine ⟨MvPolynomial.eval₂ MvPolynomial.C q p, fun x => ?_⟩
+  change g (fun i => h i x) = _
   rw [hp, ← MvPolynomial.eval_assoc]
   have h' : (fun i => h i x) = (MvPolynomial.eval x ∘ q) := funext fun i => hq i x
   rw [h']
@@ -175,7 +176,7 @@ theorem haar_zeros_eq_zero {n : ℕ} (f : Matrix (Fin n) (Fin n) ℝ → ℝ)
     obtain ⟨v, hv⟩ := refl_exists X.2 hW f d hhom hsign hfW
     have hq0 : q ≠ 0 := fun h => by
       apply hv
-      rw [hq v, h, map_zero]
+      exact (hq v).trans (by rw [h, map_zero])
     rw [ae_iff]
     refine measure_mono_null (fun w hw => ?_) (volume_zeros_eq_zero q hq0)
     change MvPolynomial.eval w q = 0
@@ -196,7 +197,7 @@ theorem haar_zeros_eq_zero {n : ℕ} (f : Matrix (Fin n) (Fin n) ℝ → ℝ)
     have h : Continuous fun v : Fin n × Fin n → ℝ => ((List.ofFn (refl_vec v)).map refl_N).prod := by
       have h' := continuous_list_prod (f := fun (k : Fin n) (v : Fin n × Fin n → ℝ) => refl_N (refl_vec v k))
         (List.finRange n) fun k _ => hNcont k
-      simp only [List.map_ofFn, List.ofFn_eq_map]
+      simp only [List.ofFn_eq_map, List.map_map]
       exact h'
     exact (h.comp continuous_snd).matrix_mul (continuous_subtype_val.comp continuous_fst)
   have hmeas : MeasurableSet {z : Matrix.orthogonalGroup (Fin n) ℝ × (Fin n × Fin n → ℝ) |
