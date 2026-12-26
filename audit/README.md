@@ -98,6 +98,10 @@ The two corrections from the earlier recovery review, and its optional remarks o
 
 [lean-statement-check-3.md](lean-statement-check-3.md) compares the Lean statement of Theorem 3(b), in the case where all singular values are one, with the paper. The proof in Lean is open. An AI reviewer made the comparison from the files alone. Verdict: equivalent, no defects. Of its two suggestions on comments one was adopted: the header of the file now says that the product of the paper's two random matrices is again uniformly random, and that this step is not formalized. The other, a remark that a certain set is always measurable, is recorded in the report.
 
+## Route of the Lean proof of Theorem 3(b) for orthogonal matrices
+
+[codex-lean-route.md](reports/codex-lean-route.md) is a check by Codex, GPT-6.3-Astra, of the [planned route](inputs/lean-route/route-version-1.md) of this proof, before the work in Lean on its main steps. It is an informed check: Codex had worked on the mathematics of the paper. Verdict: repairable, no fundamental obstruction. It found one gap in the explanation of Step 5, with two repairs, and proposed two simpler arguments: reflections in place of coordinate charts, and a packing argument in place of the inverse function theorem. Both were checked by hand by Claude and are adopted. This concerns the proof in Lean. It is not a new review of the proof in the paper.
+
 ## Files
 
 `exams/` holds the statements given to the reviewers and their reports. `inputs/` holds the texts they examined: the excerpts of this paper as they were before the corrections, the two files of the informed check in which it examined a lemma, and the earlier drafts. For the claims review `inputs/claims/` has the four source files that were changed afterwards, the README, and the list of what to check. `SHA256SUMS` there covers all files that the reviewer received, including those not copied. The copy of Section 7 that it read is `inputs/codex-check-3/convex.tex`, and the other source files are unchanged. Statements in the earlier drafts, including those about credit, are superseded by the paper.
