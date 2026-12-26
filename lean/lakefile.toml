@@ -1,0 +1,16 @@
+name = "successive_pivots"
+version = "1.1.0"
+defaultTargets = ["SuccessivePivots"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+# The Lean and Mathlib pair used by the earlier formalizations of the author.
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "SuccessivePivots"
