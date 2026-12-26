@@ -23,17 +23,24 @@ def pack_ball {n : ℕ} (X : Matrix.orthogonalGroup (Fin n) ℝ) (r : ℝ) : Set
 theorem pack_compactSpace (n : ℕ) : CompactSpace (Matrix.orthogonalGroup (Fin n) ℝ) :=
   isCompact_iff_compactSpace.1 (isCompact_orthogonalGroup n)
 
-theorem pack_metrizable (n : ℕ) : TopologicalSpace.PseudoMetrizableSpace (Matrix.orthogonalGroup (Fin n) ℝ) := by
-  have : TopologicalSpace.PseudoMetrizableSpace (Matrix (Fin n) (Fin n) ℝ) :=
-    inferInstanceAs (TopologicalSpace.PseudoMetrizableSpace (Fin n → Fin n → ℝ))
-  exact inferInstanceAs (TopologicalSpace.PseudoMetrizableSpace
-    {A : Matrix (Fin n) (Fin n) ℝ // A ∈ Matrix.orthogonalGroup (Fin n) ℝ})
+/-- The entries of an orthogonal matrix embed the orthogonal group into a space of functions. -/
+theorem pack_isInducing (n : ℕ) : Topology.IsInducing
+    (fun (X : Matrix.orthogonalGroup (Fin n) ℝ) (i j : Fin n) => X.1 i j) := by
+  have := pack_compactSpace n
+  have hc : Continuous (fun (X : Matrix.orthogonalGroup (Fin n) ℝ) (i j : Fin n) => X.1 i j) :=
+    continuous_pi fun i => continuous_pi fun j => continuous_subtype_val.matrix_elem i j
+  have hi : Function.Injective (fun (X : Matrix.orthogonalGroup (Fin n) ℝ) (i j : Fin n) => X.1 i j) := by
+    intro X Y h
+    apply Subtype.ext
+    ext i j
+    exact congrFun (congrFun h i) j
+  exact (hc.isClosedEmbedding hi).isInducing
 
-theorem pack_secondCountable (n : ℕ) : SecondCountableTopology (Matrix.orthogonalGroup (Fin n) ℝ) := by
-  have : SecondCountableTopology (Matrix (Fin n) (Fin n) ℝ) :=
-    inferInstanceAs (SecondCountableTopology (Fin n → Fin n → ℝ))
-  exact inferInstanceAs (SecondCountableTopology
-    {A : Matrix (Fin n) (Fin n) ℝ // A ∈ Matrix.orthogonalGroup (Fin n) ℝ})
+theorem pack_metrizable (n : ℕ) : TopologicalSpace.PseudoMetrizableSpace (Matrix.orthogonalGroup (Fin n) ℝ) :=
+  (pack_isInducing n).pseudoMetrizableSpace
+
+theorem pack_secondCountable (n : ℕ) : SecondCountableTopology (Matrix.orthogonalGroup (Fin n) ℝ) :=
+  (pack_isInducing n).secondCountableTopology
 
 theorem pack_mul_le {n : ℕ} {A M : Matrix (Fin n) (Fin n) ℝ} (hA : ∀ i j, |A i j| ≤ 1) {r : ℝ}
     (hM : ∀ i j, |M i j| ≤ r) (i j : Fin n) : |(A * M) i j| ≤ (n : ℝ) * r := by
@@ -86,7 +93,7 @@ theorem pack_ge {n : ℕ} (μ : Measure (Matrix.orthogonalGroup (Fin n) ℝ)) [�
 theorem pack_isOpen {n : ℕ} (X : Matrix.orthogonalGroup (Fin n) ℝ) (r : ℝ) : IsOpen (pack_ball X r) := by
   have h : pack_ball X r = ⋂ i, ⋂ j, {Y : Matrix.orthogonalGroup (Fin n) ℝ | |Y.1 i j - X.1 i j| < r} := by
     ext Y
-    simp only [pack_ball, Set.mem_setOf_eq, Set.mem_iInter]
+    simp only [pack_ball, Set.mem_ofPred_eq, Set.mem_iInter]
   rw [h]
   exact isOpen_iInter_of_finite fun i => isOpen_iInter_of_finite fun j =>
     isOpen_lt ((continuous_subtype_val.matrix_elem i j).sub continuous_const).abs continuous_const
