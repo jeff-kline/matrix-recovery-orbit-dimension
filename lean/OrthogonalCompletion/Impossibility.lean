@@ -9,15 +9,16 @@ public import OrthogonalCompletion.RankLemma
 public import OrthogonalCompletion.TitleTheorem
 
 /-!
-# Too few entries do not determine the matrix
+# No method recovers the matrix from too few entries
 
 This is Theorem 3(a) of the paper ("Exact recovery"), for every list of singular values. Let `X = U S Vᵀ` with
 independent random orthogonal matrices `U` and `V`, and let fewer than `D` entries of `X` be revealed, where `D` is the
 exact count. Then every measurable function of the revealed entries and of an independent random seed equals `X` with
 probability zero.
 
-At the end are two consequences for orthogonal matrices, where `D = n (n - 1) / 2`: the same statement for a single
-random orthogonal matrix, and Theorem 3(b) in the form of the paper, with `X = U Vᵀ`.
+At the end are two statements for orthogonal matrices, where `D = n (n - 1) / 2`. The first is Theorem 3(a) for a single
+random orthogonal matrix. The second is Theorem 3(b) for `S = 1` in the form of the paper, with `X = U Vᵀ`. It follows
+from the theorem in `TitleTheorem.lean`.
 -/
 
 @[expose] public section
@@ -123,10 +124,11 @@ theorem exact_recovery_impossible_of_measurable {n : ℕ} (s : Fin n → ℝ) (�
     rw [← svdMatrix_mul] at ht2
     exact funext fun a => congrFun (congrFun ht2 a.1) a.2
 
-/-- **Too few entries do not determine the matrix.** Let `s` be any list of singular values and let `Ω` be a set of
-fewer than `D` positions, where `D` is the exact count of `s`. Let `U`, `V` and the seed `θ` be independent, where `U`
-and `V` have the uniform law on the orthogonal group and `θ` has any law. Then every measurable function of the entries
-of `X = U S Vᵀ` in `Ω` and of `θ` equals `X` with probability zero. The function may depend on `s` and `Ω`. -/
+/-- **No method recovers the matrix from too few entries.** Let `s` be any list of singular values and let `Ω` be a
+fixed set of fewer than `D` positions, where `D` is the exact count of `s`. Let `U`, `V` and the seed `θ` be independent,
+where `U` and `V` have the uniform law on the orthogonal group and `θ` has any law. Then every measurable function of the
+entries of `X = U S Vᵀ` in `Ω` and of `θ` equals `X` with probability zero. The function may depend on `s` and `Ω`. The
+theorem holds for any real numbers `s`. The formula for `D` in `ExactCount.lean` needs them to be nonnegative. -/
 theorem exact_recovery_impossible {n : ℕ} (s : Fin n → ℝ) (Ω : Finset (Fin n × Fin n)) (hΩ : Ω.card < exactCount s)
     (μ : Measure (Matrix.orthogonalGroup (Fin n) ℝ)) [μ.IsHaarMeasure] [IsProbabilityMeasure μ]
     {T : Type*} [MeasurableSpace T] (τ : Measure T) [IsProbabilityMeasure τ]
@@ -144,7 +146,9 @@ theorem exact_recovery_impossible {n : ℕ} (s : Fin n → ℝ) (Ω : Finset (Fi
 
 /-- The probability that the method `g` returns `X = U S Vᵀ`, when `U` and `V` are independent with law `μ`, the set
 `Ω` of revealed positions is drawn uniformly from all sets of `m` positions, the seed has law `τ`, and all are
-independent. By independence it is the average over `Ω` of the probability for a fixed `Ω`. -/
+independent. By independence it is the average over `Ω` of the probability for a fixed `Ω`. If `m > n ^ 2` there is no
+such `Ω`, and the value is `0` by the convention for division by zero. This cannot happen for `m < D`, by
+`exactCount_le`. -/
 noncomputable def successProbability {n : ℕ} (s : Fin n → ℝ) (μ : Measure (Matrix.orthogonalGroup (Fin n) ℝ))
     {T : Type*} [MeasurableSpace T] (τ : Measure T)
     (g : (Ω : Finset (Fin n × Fin n)) → (Ω → ℝ) × T → Matrix (Fin n) (Fin n) ℝ) (m : ℕ) : ℝ :=
@@ -164,8 +168,8 @@ theorem successProbability_eq_zero {n : ℕ} (s : Fin n → ℝ) (m : ℕ) (hm :
   rw [measureReal_def, exact_recovery_impossible s Ω (by rwa [(Finset.mem_powersetCard.1 hΩ).2]) μ τ (g Ω) (hg Ω),
     ENNReal.toReal_zero]
 
-/-- For a random orthogonal matrix `X`, every measurable function of fewer than `n (n - 1) / 2` entries of `X` and of
-an independent seed equals `X` with probability zero. -/
+/-- For a random orthogonal matrix `X`, every measurable function of the entries of `X` at fewer than `n (n - 1) / 2`
+fixed positions and of an independent seed equals `X` with probability zero. -/
 theorem orthogonal_recovery_impossible {n : ℕ} (Ω : Finset (Fin n × Fin n)) (hΩ : Ω.card < n * (n - 1) / 2)
     (μ : Measure (Matrix.orthogonalGroup (Fin n) ℝ)) [μ.IsHaarMeasure] [IsProbabilityMeasure μ]
     {T : Type*} [MeasurableSpace T] (τ : Measure T) [IsProbabilityMeasure τ]
@@ -189,7 +193,7 @@ theorem orthogonal_recovery_impossible {n : ℕ} (Ω : Finset (Fin n × Fin n)) 
 /-- The title theorem in the form of the paper, where the orthogonal matrix is `X = U Vᵀ` with independent random
 orthogonal matrices `U` and `V`. The probability that `X` is not determined among the orthogonal matrices by its
 entries at `m` uniformly random positions is at most `ε`, if `n` is large enough and
-`m ≥ n (n - 1) / 2 + δ n ^ 2`. -/
+`m ≥ n (n - 1) / 2 + δ n ^ 2`. As in `ambiguityProbability`, the value is `0` by convention if `m > n ^ 2`. -/
 theorem random_orthogonal_product_determined (δ ε : ℝ) (hδ : 0 < δ) (hε : 0 < ε) :
     ∃ n₀ : ℕ, ∀ n m : ℕ, n₀ ≤ n → (n : ℝ) * (n - 1) / 2 + δ * (n : ℝ) ^ 2 ≤ m →
       ∀ (μ : Measure (Matrix.orthogonalGroup (Fin n) ℝ)) [μ.IsHaarMeasure] [IsProbabilityMeasure μ],
