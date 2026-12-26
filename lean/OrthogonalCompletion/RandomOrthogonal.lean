@@ -8,7 +8,8 @@ public import OrthogonalCompletion.LocalUniqueness
 This is Theorem 3(b) of the paper ("Exact recovery") when all singular values are equal to one. The matrix is
 drawn from Haar measure on the orthogonal group, and the revealed positions form a uniformly random set that is
 independent of the matrix. In the paper `X = U * Vᵀ` with independent Haar matrices `U` and `V`. Such a product is
-again a Haar matrix, by invariance. That step is not formalized.
+again a Haar matrix, by invariance. The theorem for this product is `random_orthogonal_product_determined` in
+`Impossibility.lean`.
 This file has the definitions. The theorem is in `TitleTheorem.lean`.
 -/
 

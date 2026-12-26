@@ -98,6 +98,10 @@ The two corrections from the earlier recovery review, and its optional remarks o
 
 [lean-statement-check-3.md](lean-statement-check-3.md) compares the Lean statement of Theorem 3(b), in the case where all singular values are one, with the paper. The proof in Lean was open at the time. It has since been completed without a change to the statement, which is now in `lean/OrthogonalCompletion/TitleTheorem.lean`. An AI reviewer made the comparison from the files alone. Verdict: equivalent, no defects. Of its two suggestions on comments one was adopted: the header of the file now says that the product of the paper's two random matrices is again uniformly random, and that this step is not formalized. The other, a remark that a certain set is always measurable, is recorded in the report.
 
+## Lean statement of Theorem 3(a)
+
+[lean-statement-check-4.md](lean-statement-check-4.md) compares the Lean statement of Theorem 3(a), for every list of singular values, with the paper. It also covers two statements for orthogonal matrices, one of them Theorem 3(b) for $S=I$ with $X=UV^\top$. The proof in Lean was open at the time. An AI reviewer that had not seen this work made the comparison from the files alone. Verdict: equivalent, with remarks on comments only. The one required change, an outdated comment, and all five optional ones were made. The definitions and the statements are unchanged.
+
 ## Route of the Lean proof of Theorem 3(b) for orthogonal matrices
 
 [codex-lean-route.md](reports/codex-lean-route.md) is a check by Codex, GPT-6.3-Astra, of the [planned route](inputs/lean-route/route-version-1.md) of this proof, before the work in Lean on its main steps. It is an informed check: Codex had worked on the mathematics of the paper. Verdict: repairable, no fundamental obstruction. It found one gap in the explanation of Step 5, with two repairs, and proposed two simpler arguments: reflections in place of coordinate charts, and a packing argument in place of the inverse function theorem. Both were checked by hand by Claude and are adopted. This concerns the proof in Lean. It is not a new review of the proof in the paper.
