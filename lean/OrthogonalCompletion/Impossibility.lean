@@ -90,8 +90,7 @@ theorem exact_recovery_impossible_of_measurable {n : ℕ} (s : Fin n → ℝ) (�
     (hΩ : Ω.card < exactCount s) (μ : Measure (Matrix.orthogonalGroup (Fin n) ℝ)) [μ.IsHaarMeasure]
     [IsProbabilityMeasure μ] (g : (Ω → ℝ) → Matrix (Fin n) (Fin n) ℝ) (hg : ∀ i j, Measurable fun y => g y i j) :
     (μ.prod μ) {z | g (revealed Ω (svdMatrix s z.1 z.2)) = svdMatrix s z.1 z.2} = 0 := by
-  have hsec : SecondCountableTopology (Matrix (Fin n) (Fin n) ℝ) :=
-    inferInstanceAs (SecondCountableTopology (Fin n → Fin n → ℝ))
+  have hsec : SecondCountableTopology (Matrix.orthogonalGroup (Fin n) ℝ) := pack_secondCountable n
   obtain ⟨r, hle, hae⟩ := exists_generic_rank s Ω μ
   obtain ⟨c, hc, hc0, hpath⟩ := exists_orbit_path n
   have hhaar : (volume : Measure ((Fin n × Fin n → ℝ) × (Fin n × Fin n → ℝ))).IsAddHaarMeasure :=
@@ -124,7 +123,9 @@ theorem exact_recovery_impossible_of_measurable {n : ℕ} (s : Fin n → ℝ) (�
         rw [← finrank_range_tangentMap s z.1 z.2]
         exact (Submodule.equivMapOfInjective (entriesMap n) hinj _).finrank_eq)
       (fun y a => g y a.1 a.2) (measurable_pi_iff.2 fun a => hg a.1 a.2)
-    refine ⟨B, hB, measure_mono_null (fun t ht => ⟨ht.1, ?_⟩) hnull⟩
+    refine ⟨B, hB, le_antisymm ((measure_mono ?_).trans hnull.le) bot_le⟩
+    intro t ht
+    refine ⟨ht.1, ?_⟩
     have ht2 : g (revealed Ω (svdMatrix s (c t.1 * z.1) (c t.2 * z.2))) =
         svdMatrix s (c t.1 * z.1) (c t.2 * z.2) := ht.2
     rw [← svdMatrix_mul] at ht2
