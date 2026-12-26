@@ -3,7 +3,7 @@
 # warning other than "declaration uses 'sorry'" (and on sorry warnings unless lean/ALLOW_SORRY exists).
 set -uo pipefail
 target="${1:-SuccessivePivots}"
-[[ $target =~ ^SuccessivePivots(\.[[:alnum:]_]+)*$ ]] || { echo "bad target"; exit 2; }
+[[ $target =~ ^(SuccessivePivots|OrthogonalCompletion)(\.[[:alnum:]_]+)*$ ]] || { echo "bad target"; exit 2; }
 mkdir -p ../build/lean-logs
 logfile="../build/lean-logs/$target.log"; countfile="../build/lean-logs/$target.counts"
 : > "$logfile"

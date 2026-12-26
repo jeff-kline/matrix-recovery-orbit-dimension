@@ -35,15 +35,21 @@ jobs:
         working-directory: lean
         timeout-minutes: 22
         run: bash scripts/build.sh SuccessivePivots
+      - name: Build OrthogonalCompletion (same rule)
+        working-directory: lean
+        timeout-minutes: 22
+        run: bash scripts/build.sh OrthogonalCompletion
       - name: Print axioms
         working-directory: lean
-        run: lake env lean SuccessivePivotsAudit.lean 2>&1 | tee axioms.txt
+        run: |
+          lake env lean SuccessivePivotsAudit.lean 2>&1 | tee axioms.txt
+          lake env lean OrthogonalCompletionAudit.lean 2>&1 | tee -a axioms.txt
       - name: Check for placeholders and extra axioms
         working-directory: lean
         run: |
           # Strict unless a development file lean/ALLOW_SORRY exists (it does not in the release).
           strict=1; if [ -f ALLOW_SORRY ]; then strict=0; fi
-          if grep -rn --include='*.lean' -E '\bsorry\b|\badmit\b|native_decide|^axiom ' SuccessivePivots.lean SuccessivePivots; then
+          if grep -rn --include='*.lean' -E '\bsorry\b|\badmit\b|native_decide|^axiom ' SuccessivePivots.lean SuccessivePivots OrthogonalCompletion.lean OrthogonalCompletion; then
             echo "placeholders found"; if [ $strict = 1 ]; then exit 1; fi
           fi
           # Join wrapped axiom lists onto one line, then require only the three standard axioms.
