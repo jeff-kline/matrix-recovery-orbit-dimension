@@ -69,6 +69,26 @@ theorem normalProj_entry {p n r : ℕ} {A : Matrix (Fin p) (Fin n) ℝ} {C x : �
     rw [if_neg_eq hik, if_neg_eq hne]
     constructor <;> linarith [hprod.1, hprod.2]
 
+theorem card_positions (p n : ℕ) : Fintype.card (Fin p × Fin n) = p * n := by
+  rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]
+
+/-- A bound for a property `F` of the set of missing positions bounds the probability of a property `E` of the set
+of revealed positions, if `E Ω` implies `F Ωᶜ`. -/
+theorem maskProbability_le {p n m : ℕ} (hle : m ≤ p * n) (E F : Finset (Fin p × Fin n) → Prop) [DecidablePred F]
+    (h : ∀ Ω, E Ω → F Ωᶜ) {b : ℝ}
+    (hF : (((Finset.powersetCard (p * n - m) (Finset.univ : Finset (Fin p × Fin n))).filter F).card : ℝ) ≤
+      b * ((p * n).choose m : ℝ)) :
+    maskProbability p n m E ≤ b := by
+  classical
+  have hcho : (0 : ℝ) < ((p * n).choose m : ℝ) := by exact_mod_cast Nat.choose_pos hle
+  unfold maskProbability
+  rw [Finset.card_powersetCard, Finset.card_univ, card_positions, div_le_iff₀ hcho]
+  refine le_trans (Nat.cast_le.2 ?_) hF
+  refine Finset.card_le_card_of_injOn (fun Ω => Ωᶜ) (fun Ω hΩ => ?_) fun _ _ _ _ h => compl_injective h
+  obtain ⟨h1, h2⟩ := Finset.mem_filter.1 (Finset.mem_coe.1 hΩ)
+  refine Finset.mem_coe.2 (Finset.mem_filter.2 ⟨Finset.mem_powersetCard.2 ⟨Finset.subset_univ _, ?_⟩, h Ω h2⟩)
+  rw [Finset.card_compl, card_positions, (Finset.mem_powersetCard.1 h1).2]
+
 /-- **Local uniqueness for a fixed matrix with orthonormal rows.** Let `A` be a `p × n` matrix with orthonormal
 rows, and let `x = (p n) ^ (-1/5)`. Suppose that the squares of its entries are at most `C x` and that the entries
 of `Aᵀ * A` differ from those of `(p / n) I` by at most `C x`. Let `m ≥ p n - p (p + 1) / 2 + δ p n`. Except with
@@ -85,13 +105,11 @@ theorem frame_locally_determined (C δ : ℝ) (hδ : 0 < δ) :
   classical
   obtain ⟨B, hB0, hB⟩ := card_not_posDef_le (C + 1) δ hδ
   refine ⟨B, hB0, fun p n m A hA hent hgram hm => ?_⟩
-  have hcard : Fintype.card (Fin p × Fin n) = p * n := by
-    rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]
+  have hcard := card_positions p n
   have hpow : (0 : ℝ) ≤ ((p * n : ℕ) : ℝ) ^ (-(11 / 5) : ℝ) := by positivity
-  unfold maskProbability
-  rw [Finset.card_powersetCard, Finset.card_univ, hcard]
   rcases lt_or_ge (p * n) m with hlt | hle
-  · rw [Nat.choose_eq_zero_of_lt hlt, Nat.cast_zero, div_zero]
+  · unfold maskProbability
+    rw [Finset.card_powersetCard, Finset.card_univ, hcard, Nat.choose_eq_zero_of_lt hlt, Nat.cast_zero, div_zero]
     exact mul_nonneg hB0 hpow
   have hr := normalProj_rank hA
   have hr' : 2 * ((normalProj A).rank : ℝ) = p * (p + 1) := by exact_mod_cast hr
@@ -116,16 +134,8 @@ theorem frame_locally_determined (C δ : ℝ) (hδ : 0 < δ) :
   have hmain := hB (Fin p × Fin n) (normalProj A).rank (p * n - m) (normalProj A) (normalProj_isSymm A)
     (normalProj_isIdempotentElem hA) rfl (by rw [hcard]; exact hentry) (by rw [hcard]; exact hk)
   rw [hcard, Nat.choose_symm hle] at hmain
-  have hcho : (0 : ℝ) < ((p * n).choose m : ℝ) := by exact_mod_cast Nat.choose_pos hle
-  rw [div_le_iff₀ hcho]
-  refine le_trans (Nat.cast_le.2 ?_) hmain
-  -- pass to the set of missing positions
-  refine Finset.card_le_card_of_injOn (fun Ω => Ωᶜ) (fun Ω hΩ => ?_) fun _ _ _ _ h => compl_injective h
-  rw [Finset.mem_coe, Finset.mem_filter] at hΩ
-  obtain ⟨h1, h2⟩ := hΩ
-  refine Finset.mem_coe.2 (Finset.mem_filter.2 ⟨Finset.mem_powersetCard.2 ⟨Finset.subset_univ _, ?_⟩, fun h => ?_⟩)
-  · rw [Finset.card_compl, hcard, (Finset.mem_powersetCard.1 h1).2]
-  · exact h2 (locallyDetermined_of_posDef hA Ω h)
+  refine maskProbability_le hle _ _ ?_ hmain
+  exact fun Ω hΩ h => hΩ (locallyDetermined_of_posDef hA Ω h)
 
 /-- **Local uniqueness for a fixed orthogonal matrix.** For every `C` and every `δ > 0` there is a constant `B`
 with the following property. Let `X` be an orthogonal matrix of order `n` whose entries have squares at most
