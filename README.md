@@ -2,7 +2,7 @@
 
 Jeffery Kline
 
-**Status: v1.0.0 release candidate, December 26, 2026.** It has no DOI yet. Process-separated AI reviews have examined the proofs of all numbered results, in parts, and the [review record](audit/README.md) lists the findings and corrections. No independent human expert has examined them. [Read the paper (PDF)](paper/main.pdf) · [What the proofs rest on](VERIFICATION.md) · [Release record](ADMISSION.md)
+**Status: version 1.0.0 admitted 2026-12-26.** Tag [`v1.0.0`](https://github.com/jeff-kline/matrix-recovery-orbit-dimension/releases/tag/v1.0.0), version DOI [10.5281/zenodo.25664659](https://doi.org/10.5281/zenodo.25664659), all versions [10.5281/zenodo.25664658](https://doi.org/10.5281/zenodo.25664658). The archive has been verified. Admission is a release decision, not peer review. Process-separated AI reviews have examined the proofs of all numbered results, in parts, and the [review record](audit/README.md) lists the findings and corrections. No independent human expert has examined them. [Read the paper (PDF)](paper/main.pdf) · [What the proofs rest on](VERIFICATION.md) · [Release record](ADMISSION.md)
 
 An orthogonal matrix of order $n$ has $n^2$ entries but only $n(n-1)/2$ degrees of freedom, so about half of its entries should determine the rest. We prove this for a uniformly random orthogonal matrix and a random set of its entries. We then answer the same question for matrices with any prescribed singular values and uniformly random singular vectors. There are two answers, one for approximate recovery and one for exact recovery.
 
@@ -63,7 +63,7 @@ AI assisted the derivations, the literature search and the exposition under the 
 
 ## Citation
 
-Jeffery Kline, *A random orthogonal matrix is determined by about half of its entries*, version 1.0.0, release candidate, 2026. Identify the Git commit used until a permanent archive is available. [Citation metadata](CITATION.cff) · [Corrections](CORRECTIONS.md)
+Jeffery Kline, *A random orthogonal matrix is determined by about half of its entries*, version 1.0.0, 2026, [doi:10.5281/zenodo.25664659](https://doi.org/10.5281/zenodo.25664659). All versions: [doi:10.5281/zenodo.25664658](https://doi.org/10.5281/zenodo.25664658). See the [citation metadata](CITATION.cff) and [correction policy](CORRECTIONS.md).
 
 ## License
 

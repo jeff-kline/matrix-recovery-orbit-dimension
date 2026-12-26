@@ -18,4 +18,6 @@ The remaining cited results are published theorems, named where they are used.
 
 `make paper` replaces `paper/main.pdf` with a rebuilt copy. It needs `pdflatex`, `glyphtounicode.tex` and the packages `amsmath`, `amssymb`, `amsthm`, `mathtools`, `booktabs`, `microtype`, `geometry`, `xcolor` and `hyperref`. It runs three passes and fails if the last log reports an undefined reference, an overfull box or a request to run LaTeX again. The recorded compiler is pdfTeX 3.141592653-2.6-1.40.22 (TeX Live 2021/MacPorts 2021.58693_2). With it, repeated builds give identical files. Other TeX versions can give a PDF with another hash.
 
-SHA-256 of `paper/main.pdf`: `edcfe42afc679653285a34f665d8cd78005febecb33f2c35b559bff7d6148775`
+SHA-256 of `paper/main.pdf`: `23120254eb0082f31c6ff6e77ace5ea29ff56a892a30331defe0490564c336e8`
+
+This living PDF differs from the tagged one only in its title block, which now shows the version, the DOI and the date of first release, and in its section "Release history". The tagged PDF has SHA-256 `edcfe42afc679653285a34f665d8cd78005febecb33f2c35b559bff7d6148775`, and `make paper` on the Zenodo archive reproduces it.
