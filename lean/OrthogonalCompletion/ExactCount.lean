@@ -128,13 +128,15 @@ theorem exactCount_le {n : ℕ} (s : Fin n → ℝ) : exactCount s ≤ n * (n - 
 
 /-- For orthogonal matrices the exact count is `n (n - 1) / 2`. -/
 theorem exactCount_one (n : ℕ) : exactCount (fun _ : Fin n => (1 : ℝ)) = n * (n - 1) / 2 := by
-  have h1 := count_sums fun _ : Fin n => (1 : ℝ)
+  have h1 : 2 * (Finset.univ.filter fun p : Fin n × Fin n => p.1 < p.2 ∧ (1 : ℝ) + 1 ≠ 0).card +
+      (Finset.univ.filter fun p : Fin n × Fin n => p.1 ≠ p.2 ∧ (1 : ℝ) + 1 = 0).card = n * (n - 1) :=
+    count_sums fun _ : Fin n => (1 : ℝ)
   have h2 : (Finset.univ.filter fun p : Fin n × Fin n => p.1 ≠ p.2 ∧ (1 : ℝ) + 1 = 0).card = 0 :=
     Finset.card_eq_zero.2 (Finset.filter_eq_empty_iff.2 fun _ _ h => by linarith [h.2])
   have h3 : (Finset.univ.filter fun p : Fin n × Fin n => p.1 < p.2 ∧ (1 : ℝ) ≠ 1).card = 0 :=
     Finset.card_eq_zero.2 (Finset.filter_eq_empty_iff.2 fun _ _ h => h.2 rfl)
-  rw [h2] at h1
-  unfold exactCount
+  change (Finset.univ.filter fun p : Fin n × Fin n => p.1 < p.2 ∧ (1 : ℝ) + 1 ≠ 0).card +
+    (Finset.univ.filter fun p : Fin n × Fin n => p.1 < p.2 ∧ (1 : ℝ) ≠ 1).card = n * (n - 1) / 2
   rw [h3]
   omega
 
