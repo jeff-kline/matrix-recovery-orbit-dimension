@@ -6,3 +6,5 @@ public import OrthogonalCompletion.NormalProjection
 public import OrthogonalCompletion.Separation
 public import OrthogonalCompletion.LocalUniqueness
 public import OrthogonalCompletion.Example
+public import OrthogonalCompletion.PolynomialNull
+public import OrthogonalCompletion.RandomOrthogonal
