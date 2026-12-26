@@ -26,3 +26,4 @@ import SuccessivePivots
 #print axioms SuccessivePivots.pivotsBounded_of_good
 #print axioms SuccessivePivots.le_center
 #print axioms SuccessivePivots.card_not_good_le
+#print axioms SuccessivePivots.successive_pivots_centering

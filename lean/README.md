@@ -11,6 +11,7 @@ This branch develops a Lean 4 proof of Lemma 9 ("Successive pivots") of the pape
 - `SuccessivePivots/Residual.lean`, `Minors.lean`: the remaining matrix is a projection, and pivots are ratios of principal minors.
 - `SuccessivePivots/Center.lean`, `Process.lean`: the mean of the diagonal, and the probability that a diagonal error becomes large.
 - `SuccessivePivots/Theorems.lean`: Lemma 9, put together from these parts.
+- `SuccessivePivots/Example.lean`: a family of projections that satisfies all hypotheses, so the lemma is not vacuous.
 - `SuccessivePivotsAudit.lean`: prints the axioms used by the audited declarations.
 - `scripts/build.sh`: the build used by CI.
 

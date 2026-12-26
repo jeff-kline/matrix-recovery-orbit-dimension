@@ -11,3 +11,4 @@ public import SuccessivePivots.Minors
 public import SuccessivePivots.Center
 public import SuccessivePivots.Process
 public import SuccessivePivots.Theorems
+public import SuccessivePivots.Example
