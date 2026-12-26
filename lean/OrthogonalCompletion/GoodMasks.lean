@@ -2,6 +2,7 @@ module
 
 public import OrthogonalCompletion.LocalUniqueness
 public import OrthogonalCompletion.CosineMatrix
+public import OrthogonalCompletion.Good
 
 /-!
 # Most sets of positions have a good orthogonal matrix

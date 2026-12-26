@@ -94,7 +94,7 @@ theorem density_mono {α : Type} [Fintype α] [DecidableEq α] (bad : Finset α 
   | base => exact le_rfl
   | succ m _ ih =>
     refine le_trans ?_ ih
-    have h := Finset.local_lubell_yamamoto_meshalkin_inequality_div (𝕜 := ℝ)
+    have h := Finset.local_lubell_yamamoto_meshalkin_inequality_div (𝕜 := ℝ) (r := m + 1)
       (𝒜 := (Finset.powersetCard (m + 1) (Finset.univ : Finset α)).filter bad) (Nat.succ_ne_zero m)
       fun S hS => (Finset.mem_powersetCard.1 (Finset.mem_filter.1 (Finset.mem_coe.1 hS)).1).2
     rw [Nat.add_sub_cancel] at h
@@ -131,6 +131,24 @@ theorem density_middle_le {α : Type} [Fintype α] [DecidableEq α] (bad : Finse
     _ ≤ x * (((Fintype.card α : ℝ) + 1) * ((Fintype.card α).choose (Fintype.card α / 2) : ℝ)) :=
         mul_le_mul_of_nonneg_left hmid hx
     _ = ((Fintype.card α : ℝ) + 1) * x * ((Fintype.card α).choose (Fintype.card α / 2) : ℝ) := by ring
+
+/-- The union bound for random sets of positions. -/
+theorem maskProbability_le_sum {n m : ℕ} {ι : Type} [Fintype ι] (E : Finset (Fin n × Fin n) → Prop)
+    (bad : ι → Finset (Fin n × Fin n) → Prop) [∀ q, DecidablePred (bad q)] (h : ∀ Ω, E Ω → ∃ q, bad q Ω) :
+    maskProbability n n m E ≤ ∑ q : ι,
+      (((Finset.powersetCard m (Finset.univ : Finset (Fin n × Fin n))).filter (bad q)).card : ℝ) /
+        ((Fintype.card (Fin n × Fin n)).choose m : ℝ) := by
+  classical
+  unfold maskProbability
+  rw [Finset.card_powersetCard, Finset.card_univ, ← Finset.sum_div]
+  refine div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg _)
+  rw [← Nat.cast_sum]
+  refine Nat.cast_le.2 ((Finset.card_le_card fun Ω hΩ => ?_).trans
+    (Finset.card_biUnion_le (s := (Finset.univ : Finset ι))
+      (t := fun q => (Finset.powersetCard m (Finset.univ : Finset (Fin n × Fin n))).filter (bad q))))
+  obtain ⟨h1, h2⟩ := Finset.mem_filter.1 hΩ
+  obtain ⟨q, hq⟩ := h Ω h2
+  exact Finset.mem_biUnion.2 ⟨q, Finset.mem_univ _, Finset.mem_filter.2 ⟨h1, hq⟩⟩
 
 /-- The positions `(a, l)`, `(i, a)` and `(a, a)`. -/
 def linkTriple {n : ℕ} (i l a : Fin n) : Finset (Fin n × Fin n) := {(a, l), (i, a), (a, a)}
@@ -182,17 +200,10 @@ theorem maskProbability_not_linked_le {n m : ℕ} (hm : n * n / 2 ≤ m) :
   have hcover : maskProbability n n m (fun Ω => ¬ Linked Ω) ≤ ∑ q : Fin n × Fin n,
       (((Finset.powersetCard m (Finset.univ : Finset (Fin n × Fin n))).filter (bad q)).card : ℝ) /
         ((Fintype.card (Fin n × Fin n)).choose m : ℝ) := by
-    unfold maskProbability
-    rw [Finset.card_powersetCard, Finset.card_univ, ← Finset.sum_div]
-    refine div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg _)
-    rw [← Nat.cast_sum]
-    refine Nat.cast_le.2 ((Finset.card_le_card fun Ω hΩ => ?_).trans
-      (Finset.card_biUnion_le (s := (Finset.univ : Finset (Fin n × Fin n)))
-        (t := fun q => (Finset.powersetCard m (Finset.univ : Finset (Fin n × Fin n))).filter (bad q))))
-    obtain ⟨h1, h2⟩ := Finset.mem_filter.1 hΩ
-    simp only [Linked, not_forall] at h2
-    obtain ⟨i, l, _, hno⟩ := h2
-    refine Finset.mem_biUnion.2 ⟨(i, l), Finset.mem_univ _, Finset.mem_filter.2 ⟨h1, ?_⟩⟩
+    refine maskProbability_le_sum _ bad fun Ω hΩ => ?_
+    simp only [Linked, not_forall] at hΩ
+    obtain ⟨i, l, _, hno⟩ := hΩ
+    refine ⟨(i, l), ?_⟩
     rw [hbad]
     intro a ha hsub
     exact hno ⟨a, a, Finset.ne_of_mem_erase ha, hsub (by simp [linkTriple]), hsub (by simp [linkTriple]),
