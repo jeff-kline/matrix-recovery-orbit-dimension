@@ -87,8 +87,7 @@ theorem growth_binom (x v : ℝ) (k : ℕ) (hk : Even k) :
     ring
   have h0 : v ^ 0 * x ^ (k + 2 - 0) * (((k + 2).choose 0 : ℕ) : ℝ) = x ^ (k + 2) := by
     simp
-  rw [add_comm x v, add_pow, Finset.sum_range_succ' _ (k + 2), Finset.sum_range_succ' _ (k + 1), h1, h0,
-    add_comm v x]
+  rw [add_comm x v, add_pow, Finset.sum_range_succ' _ (k + 2), Finset.sum_range_succ' _ (k + 1), h1, h0]
   linarith
 
 theorem growth_binom16 (x v : ℝ) :
