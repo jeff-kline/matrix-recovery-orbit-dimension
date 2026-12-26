@@ -37,7 +37,7 @@ theorem null_of_rank_lt {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P] [
     ∃ B ∈ 𝓝 t₀, ν {t | t ∈ B ∧ g (fun a => G t a.1) = G t} = 0 := by
   classical
   have hproper : ProperSpace P := FiniteDimensional.proper ℝ P
-  have hcomplete : CompleteSpace P := FiniteDimensional.complete ℝ P
+  have hcomplete : CompleteSpace P := FiniteDimensional.completeSpace ℝ P
   let π : (κ → ℝ) →ₗ[ℝ] (Ω → ℝ) := LinearMap.funLeft ℝ ℝ (Subtype.val : Ω → κ)
   let L : P →ₗ[ℝ] κ → ℝ := (fderiv ℝ G t₀ : P →ₗ[ℝ] κ → ℝ)
   let K : Submodule ℝ (Ω → ℝ) := (LinearMap.range L).map π
@@ -58,7 +58,7 @@ theorem null_of_rank_lt {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P] [
   have hder : HasFDerivAt Φ ((ContinuousLinearEquiv.refl ℝ P : P ≃L[ℝ] P) : P →L[ℝ] P) t₀ := by
     have h2 := (hasFDerivAt_id (𝕜 := ℝ) t₀).add
       (σc.hasFDerivAt.comp t₀ ((Fc.hasFDerivAt.comp t₀ (hGd t₀)).sub Mc.hasFDerivAt))
-    have h0 : Fc.comp (fderiv ℝ G t₀) - Mc = 0 := sub_self _
+    have h0 : Fc.comp (fderiv ℝ G t₀) - Mc = 0 := sub_self Mc
     rw [h0, ContinuousLinearMap.comp_zero, add_zero] at h2
     exact h2
   have hΦa : ContDiffAt ℝ 1 Φ t₀ := hΦ.contDiffAt
