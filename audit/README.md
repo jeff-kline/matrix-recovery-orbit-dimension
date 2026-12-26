@@ -96,7 +96,7 @@ The two corrections from the earlier recovery review, and its optional remarks o
 
 ## Lean statement of Theorem 3(b) for orthogonal matrices
 
-[lean-statement-check-3.md](lean-statement-check-3.md) compares the Lean statement of Theorem 3(b), in the case where all singular values are one, with the paper. The proof in Lean is open. An AI reviewer made the comparison from the files alone. Verdict: equivalent, no defects. Of its two suggestions on comments one was adopted: the header of the file now says that the product of the paper's two random matrices is again uniformly random, and that this step is not formalized. The other, a remark that a certain set is always measurable, is recorded in the report.
+[lean-statement-check-3.md](lean-statement-check-3.md) compares the Lean statement of Theorem 3(b), in the case where all singular values are one, with the paper. The proof in Lean was open at the time. It has since been completed without a change to the statement, which is now in `lean/OrthogonalCompletion/TitleTheorem.lean`. An AI reviewer made the comparison from the files alone. Verdict: equivalent, no defects. Of its two suggestions on comments one was adopted: the header of the file now says that the product of the paper's two random matrices is again uniformly random, and that this step is not formalized. The other, a remark that a certain set is always measurable, is recorded in the report.
 
 ## Route of the Lean proof of Theorem 3(b) for orthogonal matrices
 

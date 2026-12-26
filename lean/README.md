@@ -1,6 +1,24 @@
 # Lean formalization
 
-This folder proves two parts of the paper in Lean 4, with every step checked and no added assumptions. No other result of the paper is formalized. In particular, Theorem 3, on random orthogonal matrices, is not. This work was added after version 1.0.0 and is not part of it.
+This folder proves three parts of the paper in Lean 4, with every step checked and no added assumptions. The main one is Theorem 3(b) for orthogonal matrices, that is, when all singular values are equal to one. Theorem 3(b) for other singular values, Theorem 3(a) and the other theorems of the paper are not formalized. This work was added after version 1.0.0 and is not part of it.
+
+## A random orthogonal matrix is determined by slightly more than half of its entries
+
+Let $\delta > 0$ and $\varepsilon > 0$. Draw an orthogonal matrix $X$ of order $n$ from Haar measure, and reveal its entries at a uniformly random set of $m$ positions, independent of $X$, where $m \ge n(n-1)/2 + \delta n^2$. If $n$ is large enough, depending only on $\delta$ and $\varepsilon$, then except with probability at most $\varepsilon$ the matrix $X$ is the only orthogonal matrix with these entries. The theorem is `OrthogonalCompletion.random_orthogonal_determined` in `OrthogonalCompletion/TitleTheorem.lean`.
+
+The theorem is about uniqueness. It does not give a way to find $X$. In the paper $X = UV^\top$ with independent Haar matrices $U$ and $V$. Such a product is again a Haar matrix. That step is not formalized. A [comparison of the statement with the paper](../audit/lean-statement-check-3.md) is in the audit folder.
+
+The proof follows the outline that the paper gives for the orthogonal case: delete two rows, show that the revealed entries determine the other rows locally, and rotate the two rows. Three steps are done differently. A polynomial condition is carried from one orthogonal matrix to almost all of them by products of reflections. The local condition is checked at one explicit matrix of each order, the matrix of the discrete Hartley transform, instead of at a random one. A packing argument, in place of charts and Hausdorff measure, shows that almost no $X$ has a completion at which the local condition fails.
+
+- `OrthogonalCompletion/RandomOrthogonal.lean`: definitions for the statement, and a Haar measure of total mass one.
+- `OrthogonalCompletion/PolynomialNull.lean`: the zeros of a nonzero polynomial have volume zero.
+- `OrthogonalCompletion/Reflections.lean`, `OrthogonalGroupNull.lean`: the same on the orthogonal group, for the polynomials needed here.
+- `OrthogonalCompletion/CosineMatrix.lean`: the matrix of the discrete Hartley transform.
+- `OrthogonalCompletion/Good.lean`, `GoodDet.lean`, `GoodMasks.lean`: the local condition, and the proof that for most sets of positions almost every orthogonal matrix satisfies it.
+- `OrthogonalCompletion/Packing.lean`, `Alternatives.lean`: the packing argument.
+- `OrthogonalCompletion/PlaneRotation.lean`, `Rotation.lean`: the rotation of two rows.
+- `OrthogonalCompletion/Positions.lean`: with high probability each missing position completes a rectangle whose other three corners are revealed.
+- `OrthogonalCompletion/TitleTheorem.lean`: the theorem, put together from these parts.
 
 ## Lemma 9
 
