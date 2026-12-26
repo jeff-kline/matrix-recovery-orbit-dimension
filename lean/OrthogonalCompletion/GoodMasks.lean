@@ -169,7 +169,7 @@ theorem good_frame (δ : ℝ) (hδ : 0 < δ) :
     (normalProj_isIdempotentElem hA) rfl (by rw [card_positions]; exact hentry) (by rw [card_positions]; exact hk)
   rw [card_positions] at hmain
   have e : (Finset.powersetCard j (Finset.univ : Finset (Fin p × Fin n))).filter (good_bad A) =
-      (Finset.powersetCard j (Finset.univ : Finset (Fin p × Fin n))).filter fun S =>
+      (Finset.powersetCard j (Finset.univ : Finset (Fin p × Fin n))).filter fun S : Finset (Fin p × Fin n) =>
         ¬ ((normalProj A).submatrix (Subtype.val : S → Fin p × Fin n) Subtype.val).PosDef := by
     ext S
     simp only [Finset.mem_filter]
