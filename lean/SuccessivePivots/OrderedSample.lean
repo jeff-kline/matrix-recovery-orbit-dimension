@@ -48,6 +48,7 @@ theorem card_compl_image {t : ℕ} (e : Fin t ↪ α) :
   rw [Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_image_of_injective _ e.injective,
     Finset.card_univ, Finset.card_univ, Fintype.card_fin]
 
+omit [DecidableEq α] in
 /-- The number of ordered choices of `t + 1` elements from the number of ordered choices of `t`. -/
 theorem card_embedding_succ (t : ℕ) :
     Fintype.card (Fin (t + 1) ↪ α) = Fintype.card (Fin t ↪ α) * (Fintype.card α - t) := by
