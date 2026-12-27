@@ -7,8 +7,8 @@ public import OrthogonalCompletion.GoodMasks
 /-!
 # The revealed entries outside two rows determine the tangent directions there
 
-This is the lemma "Local uniqueness" of the paper: for most sets of positions, a tangent direction that vanishes at
-the revealed positions outside two given rows vanishes everywhere outside these rows.
+This is the case of two deleted rows of the lemma "Local uniqueness" of the paper: for most sets of positions, a tangent
+direction that vanishes at the revealed positions outside two given rows vanishes everywhere outside these rows.
 -/
 
 @[expose] public section

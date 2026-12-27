@@ -64,28 +64,28 @@ AI assisted the derivations, the literature search and the exposition under the 
 
 ## Formal verification
 
-The Lean 4 proofs are in [`lean/`](lean/) and use the library Mathlib. The CI build compiles every Lean file there. The files contain no `sorry` (Lean's marker for a missing proof), and the [axiom report](evidence/lean-axioms.txt) for 117 listed declarations shows only Lean's three standard axioms, `propext`, `Classical.choice` and `Quot.sound`.
+The Lean 4 proofs are in [`lean/`](lean/) and use the library Mathlib. The CI build compiles every Lean file there. The files contain no `sorry` (Lean's marker for a missing proof), and the [axiom report](evidence/lean-axioms.txt) for 117 listed declarations shows only Lean's three standard axioms, `propext`, `Classical.choice` and `Quot.sound`. In the second column of the table, "yes" means that the paper proves the result, if needed with the help of results that it cites.
 
 | Result | Proof in the paper | Formalized in Lean 4 |
 |---|---|---|
-| Theorem 1 (approximate recovery) | yes, using the cited results | partial: part (b), impossibility below $d$ (see below) |
-| Theorem 3 (exact recovery) | yes, using the cited results | yes |
-| Theorems 5 and 11 (Gaussian measurements, missing bits at a given resolution) | yes, using the cited results | partial: two general facts behind estimate (16), which their proofs use (see below) |
+| Theorem 1 (approximate recovery) | yes | partial: part (b), impossibility below $d$ (see below) |
+| Theorem 3 (exact recovery) | yes | yes |
+| Theorems 5 and 11 (Gaussian measurements, missing bits at a given resolution) | yes | partial: two general facts behind estimate (16), which their proofs use (see below) |
 | Lemma 6 (the two counts) | yes | partial: the rank of the derivative and the formula for $D$ (see below) |
 | Lemma 7 (volume and covering) | yes | partial: identity (13) and a covering bound for one threshold (see below) |
 | Lemma 9 (successive pivots) | yes | yes |
-| Lemma 10 (the sample responds to fast directions) | yes, using the cited results | partial: Lemma 9, which its proof uses |
-| Lemma 13 (local uniqueness) | yes, using the cited results | partial: condition (21) after two rows are deleted (see below) |
+| Lemma 10 (the sample responds to fast directions) | yes | partial: Lemma 9, which its proof uses |
+| Lemma 13 (local uniqueness) | yes | partial: Lemma 9, which its proof uses, and condition (21) after two rows are deleted (see below) |
 | Lemma 14 (where a deleted row can lie) | yes | partial: its use in the proof of Theorem 3 (see below) |
-| Lemma 15 (alternatives) | yes, using the cited results | partial: its first statement (see below) |
-| Theorems 4 and 25, Corollary 26, Lemma 32 and the later lemmas of Section 7 that use it | yes, assuming a theorem of Blanchi, or for orthogonal matrices one of Jiang and Xu | no |
-| Theorem 2, and all other lemmas, propositions and corollaries | yes, using the cited results | no |
+| Lemma 15 (alternatives) | yes | partial: its first statement (see below) |
+| Theorems 4 and 25, Corollary 26, Lemmas 32 and 36 | yes, assuming a theorem of Blanchi, or for orthogonal matrices one of Jiang and Xu | no |
+| Theorem 2, and all other lemmas, propositions and corollaries | yes | no |
 
 Lean checks all of Theorem 3, the impossibility half of Theorem 1, and Lemma 9. The other main results need the analysis of an algorithm on random matrices, convex duality, or counts of bits at many resolutions. Formalizing them was outside the budget for this release.
 
 Process-separated AI reviews have checked the paper's proofs. No independent human expert has examined them.
 
-- **Theorem 1(b).** `approximate_recovery_impossible` states part (b) as the paper does, for all measurable methods that know the singular values, the positions and a random seed. The proof treats one guess at a fixed accuracy $\varepsilon$ while $n$ grows, so it does not give Theorem 2, 5(b) or 11. Part (a), the algorithm, is not formalized.
+- **Theorem 1(b).** `approximate_recovery_impossible` states part (b) as the paper does, for all measurable methods that know the singular values, the positions and a random seed. The proof treats one guess at a fixed accuracy $\varepsilon$ while $n$ grows, so it does not give Theorem 2 or 11. It is about revealed entries, so it does not give Theorem 5(b), on Gaussian measurements. Part (a), the algorithm, is not formalized.
 - **Theorem 3.** `exact_recovery_impossible` and `successProbability_eq_zero` are part (a), for fixed and for random positions. `random_matrix_determined` is part (b), for every list of singular values. `random_orthogonal_determined` is the case of orthogonal matrices, with a separate proof. Part (b) is about uniqueness and gives no way to find $X$.
 - **Lemma 6.** `finrank_range_tangentMap` proves that the derivative of $(U,V)\mapsto USV^\top$ has rank $D$ at every point, and `exactCount_formula` is formula (2). Not formalized: that the set of matrices is a manifold, and the limiting law of the speeds.
 - **Lemma 7.** `nbp_identity` is identity (13). `exists_ball_cover` covers the pairs $(U,V)$ for which $USV^\top$ is close to a given matrix, as in (11), but it sorts the speeds by one threshold only. The other bounds are not formalized.

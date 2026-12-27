@@ -8,9 +8,9 @@ public import OrthogonalCompletion.RowPlane
 /-!
 # Where a deleted row can lie
 
-This is the lemma "Where a deleted row can lie" of the paper. Delete two rows of `X = U S Vᵀ`. Almost surely both
-deleted rows lie in a subspace that depends only on the remaining rows. Its dimension is at most `rowDim s`, and a row
-in it is determined by any `rowDim s` of its entries.
+This is the form of the lemma "Where a deleted row can lie" that the proof of Theorem 3(b) uses. Delete two rows of
+`X = U S Vᵀ`. Almost surely both deleted rows lie in a subspace that depends only on the remaining rows. Its
+dimension is at most `rowDim s`, and a row in it is determined by any `rowDim s` of its entries.
 -/
 
 @[expose] public section

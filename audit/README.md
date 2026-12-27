@@ -88,7 +88,7 @@ The two corrections from the earlier recovery review, and its optional remarks o
 
 ## Lean statement of Lemma 9
 
-[lean-statement-check.md](lean-statement-check.md) compares the Lean statement of Lemma 9 with the paper, before any proof was written. An AI reviewer that had not seen the plan for the proof wrote it from the files alone. Verdict: equivalent, no defects. It found two imprecise comments in `Defs.lean`. Both were reworded, and the first two of its three suggestions were adopted as comments. The definitions and the statement are unchanged. The third suggestion, versions for random sets and for other index types, is left for later work.
+[lean-statement-check.md](lean-statement-check.md) compares the Lean statement of Lemma 9 with the paper, before any proof was written. An AI reviewer that had not seen the plan for the proof wrote it from the files alone. Verdict: equivalent, no defects. It found two imprecise comments in `Defs.lean`. Both were reworded, and the first two of its three suggestions were adopted as comments. The definitions and the statement are unchanged. The third suggestion, a version for random sets and for other index types, was carried out later: `card_not_posDef_le` in `lean/OrthogonalCompletion/SetSample.lean`.
 
 ## Lean statement of local uniqueness for a fixed matrix
 
@@ -96,11 +96,11 @@ The two corrections from the earlier recovery review, and its optional remarks o
 
 ## Lean statement of Theorem 3(b) for orthogonal matrices
 
-[lean-statement-check-3.md](lean-statement-check-3.md) compares the Lean statement of Theorem 3(b), in the case where all singular values are one, with the paper. The proof in Lean was open at the time. It has since been completed without a change to the statement, which is now in `lean/OrthogonalCompletion/TitleTheorem.lean`. An AI reviewer made the comparison from the files alone. Verdict: equivalent, no defects. Of its two suggestions on comments one was adopted: the header of the file now says that the product of the paper's two random matrices is again uniformly random, and that this step is not formalized. (It has been formalized since, in `lean/OrthogonalCompletion/HaarProduct.lean`.) The other, a remark that a certain set is always measurable, is recorded in the report.
+[lean-statement-check-3.md](lean-statement-check-3.md) compares the Lean statement of Theorem 3(b), in the case where all singular values are one, with the paper. The proof in Lean was open at the time. It has since been completed without a change to the statement, which is now in `lean/OrthogonalCompletion/TitleTheorem.lean`. An AI reviewer made the comparison from the files alone. Verdict: equivalent, no defects. Of its two suggestions on comments one was adopted: the header of `RandomOrthogonal.lean` says that the product of the paper's two random matrices is again uniformly random. At the time it added that this step was not formalized. The step has been formalized since, in `lean/OrthogonalCompletion/HaarProduct.lean`, and the header now names the theorem. The other suggestion, a remark that a certain set is always measurable, is recorded in the report.
 
 ## Lean statement of Theorem 3(a)
 
-[lean-statement-check-4.md](lean-statement-check-4.md) compares the Lean statement of Theorem 3(a), for every list of singular values, with the paper. It also covers two statements for orthogonal matrices, one of them Theorem 3(b) for $S=I$ with $X=UV^\top$. The proof in Lean was open at the time. It has since been completed without a change to the statements. An AI reviewer that had not seen this work made the comparison from the files alone. Verdict: equivalent, with remarks on comments only. The one required change, an outdated comment, and all five optional ones were made. The definitions and the statements are unchanged.
+[lean-statement-check-4.md](lean-statement-check-4.md) compares the Lean statement of Theorem 3(a), for every list of singular values, with the paper. It also covers two statements for orthogonal matrices, one of them Theorem 3(b) for $S=I$ with $X=UV^\top$. At the time, some lemmas that the Lean proof imports had no proof yet. It has since been completed without a change to the statements. An AI reviewer that had not seen this work made the comparison from the files alone. Verdict: equivalent, with remarks on comments only. The one required change, an outdated comment, and all five optional ones were made. The definitions and the statements are unchanged.
 
 ## Lean statement of Theorem 3(b) for all singular values
 
@@ -112,7 +112,11 @@ The two corrections from the earlier recovery review, and its optional remarks o
 
 ## Map from the Lean theorems to the paper
 
-[lean-fidelity-map.md](lean-fidelity-map.md) says for each of the 117 theorems in the axiom report which numbered result of the paper it states or helps to prove. The table in the main README is based on it.
+[lean-fidelity-map.md](lean-fidelity-map.md) says for each of the 117 declarations in the axiom report which numbered result of the paper it states or helps to prove. The table in the main README is based on it.
+
+## Sentences about Lean in version 1.1.0
+
+[lean-prose-check.md](lean-prose-check.md) compares every sentence about the Lean proofs in the paper, the README and the records with the Lean files. An AI reviewer made it on 27 December 2026. It found the sentences about Theorems 1(b) and 3 and Lemma 9 right, and also those in the paper and in `lean/README.md`. Seven items elsewhere had to be corrected and three could mislead. All ten were changed. The last part of the report is a second look at the changed sentences by the same reviewer.
 
 ## Route of the Lean proof of Theorem 3(b) for orthogonal matrices
 
