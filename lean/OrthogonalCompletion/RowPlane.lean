@@ -440,7 +440,8 @@ at least `dim T` coordinates. -/
 theorem spc_generic_inj {n : ℕ} (T : Submodule ℝ (Fin n → ℝ)) (I : Finset (Fin n))
     (hI : Module.finrank ℝ T ≤ I.card) (μ : Measure (Matrix.orthogonalGroup (Fin n) ℝ)) [μ.IsHaarMeasure]
     [IsProbabilityMeasure μ] :
-    ∀ᵐ V : Matrix.orthogonalGroup (Fin n) ℝ ∂μ, ∀ π ∈ T, (∀ b ∈ I, ∑ k, (V : Matrix (Fin n) (Fin n) ℝ) b k * π k = 0) → π = 0 := by
+    ∀ᵐ V : Matrix.orthogonalGroup (Fin n) ℝ ∂μ, ∀ π ∈ T,
+      (∀ b ∈ I, ∑ k, (V : Matrix (Fin n) (Fin n) ℝ) b k * π k = 0) → π = 0 := by
   have : SecondCountableTopology (Matrix (Fin n) (Fin n) ℝ) :=
     inferInstanceAs (SecondCountableTopology (Fin n → Fin n → ℝ))
   obtain ⟨c, hc, hspan⟩ := spc_basis T

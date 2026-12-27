@@ -56,12 +56,18 @@ theorem ae_locallyRowGood {n : ℕ} (s : Fin n → ℝ) (hs : ∀ i, 0 ≤ s i) 
   obtain ⟨B₁, hB₁, L, _, hL⟩ := orbit_local_bound s Ω' Λ hsub r z₀ hr hmax
   refine ⟨B₁ ∩ spc_G s Ω i j, Filter.inter_mem hB₁ ((spc_isOpen_G s Ω i j).mem_nhds h3), ?_, ?_⟩
   · rintro _ ⟨z, hz, rfl⟩ _ ⟨z', hz', rfl⟩ hag a b hai haj
+    have hag' : ∀ c ∈ Ω, c.1 ≠ i → c.1 ≠ j →
+        svdMatrix s z.1 z.2 c.1 c.2 = svdMatrix s z'.1 z'.2 c.1 c.2 := hag
+    change svdMatrix s z.1 z.2 a b = svdMatrix s z'.1 z'.2 a b
     have h := hL z hz.1 z' hz'.1 0 le_rfl (fun c hc => by
       obtain ⟨hcΩ, hci, hcj⟩ := (hΩm c).1 hc
-      rw [hag c hcΩ hci hcj, sub_self, abs_zero]) (a, b) ((hΛm (a, b)).2 ⟨hai, haj⟩)
+      rw [hag' c hcΩ hci hcj, sub_self, abs_zero]) (a, b) ((hΛm (a, b)).2 ⟨hai, haj⟩)
     rw [mul_zero] at h
     exact sub_eq_zero.1 (abs_nonpos_iff.1 h)
   · rintro _ ⟨z₁, hz₁, rfl⟩ _ ⟨z₂, hz₂, rfl⟩ _ ⟨z₃, hz₃, rfl⟩ h12 h13 α β hrel b
+    have hrel' : ∀ c, (i, c) ∈ Ω → svdMatrix s z₃.1 z₃.2 i c =
+        α * svdMatrix s z₁.1 z₁.2 i c + β * svdMatrix s z₂.1 z₂.2 i c := hrel
+    change svdMatrix s z₃.1 z₃.2 i b = α * svdMatrix s z₁.1 z₁.2 i b + β * svdMatrix s z₂.1 z₂.2 i b
     have hdel : ∀ Y Y' : Matrix (Fin n) (Fin n) ℝ, (∀ a b, a ≠ i → a ≠ j → Y a b = Y' a b) →
         spc_del i j Y = spc_del i j Y' := by
       intro Y Y' h
@@ -88,7 +94,7 @@ theorem ae_locallyRowGood {n : ℕ} (s : Fin n → ℝ) (hs : ∀ i, 0 ≤ s i) 
       rw [Matrix.mulVec_mulVec, spc_orth', Matrix.one_mulVec]
     have h0 := hz₃.2.2 _ hT (fun c hc => by
       change ((z₃.2 : Matrix (Fin n) (Fin n) ℝ) *ᵥ ((z₃.2 : Matrix (Fin n) (Fin n) ℝ).transpose *ᵥ p)) c = 0
-      rw [hVp, hp, Pi.sub_apply, Pi.sub_apply, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, hrel c hc]
+      rw [hVp, hp, Pi.sub_apply, Pi.sub_apply, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, hrel' c hc]
       ring1)
     rw [h0, Matrix.mulVec_zero] at hVp
     have h := congrFun hVp b
