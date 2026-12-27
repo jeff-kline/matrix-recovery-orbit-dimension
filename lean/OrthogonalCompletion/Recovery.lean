@@ -149,6 +149,9 @@ theorem rec_saturated {n : ℕ} (s : Fin n → ℝ) (Ω : Finset (Fin n × Fin n
     obtain ⟨w', hw', he⟩ := hs w hw
     exact ⟨w', hw', congrArg Matrix.transpose he⟩
 
+/-- The distance of a matrix from a set of matrices, with the largest entry as norm. -/
+noncomputable def recDist {n : ℕ} (K : Set (Fin n → Fin n → ℝ)) (X : Fin n → Fin n → ℝ) : ℝ := Metric.infDist X K
+
 /-- Almost every matrix has regular alternatives only, if almost every pair is regular. -/
 theorem rec_alternatives {n : ℕ} (s : Fin n → ℝ) (Ω : Finset (Fin n × Fin n))
     (μ : Measure (Matrix.orthogonalGroup (Fin n) ℝ)) [μ.IsHaarMeasure] [IsProbabilityMeasure μ]
@@ -156,17 +159,19 @@ theorem rec_alternatives {n : ℕ} (s : Fin n → ℝ) (Ω : Finset (Fin n × Fi
     ∀ᵐ z ∂(μ.prod μ), ∀ z' : Matrix.orthogonalGroup (Fin n) ℝ × Matrix.orthogonalGroup (Fin n) ℝ,
       (∀ a ∈ Ω, svdMatrix s z'.1 z'.2 a.1 a.2 = svdMatrix s z.1 z.2 a.1 a.2) → z' ∈ RegularPairs s Ω := by
   have := pack_compactSpace n
-  let K : Set (Fin n → Fin n → ℝ) := (fun z : Matrix.orthogonalGroup (Fin n) ℝ × Matrix.orthogonalGroup (Fin n) ℝ =>
-    (svdMatrix s z.1 z.2 : Fin n → Fin n → ℝ)) '' (RegularPairs s Ω)ᶜ
-  have hK : IsCompact K := (rec_isOpen s Ω).isClosed_compl.isCompact.image (oal_continuous n s)
+  let F : Matrix.orthogonalGroup (Fin n) ℝ × Matrix.orthogonalGroup (Fin n) ℝ → Fin n → Fin n → ℝ :=
+    fun z => svdMatrix s z.1 z.2
+  have hF : Continuous F := oal_continuous n s
+  let K : Set (Fin n → Fin n → ℝ) := F '' (RegularPairs s Ω)ᶜ
+  have hK : IsCompact K := (rec_isOpen s Ω).isClosed_compl.isCompact.image hF
   rcases K.eq_empty_or_nonempty with hempty | hne
   · refine Filter.Eventually.of_forall fun z z' _ => ?_
     by_contra h
-    have h' : (svdMatrix s z'.1 z'.2 : Fin n → Fin n → ℝ) ∈ K := ⟨z', h, rfl⟩
+    have h' : F z' ∈ K := ⟨z', h, rfl⟩
     rw [hempty] at h'
     exact h'
   have hmem : ∀ z : Matrix.orthogonalGroup (Fin n) ℝ × Matrix.orthogonalGroup (Fin n) ℝ,
-      Metric.infDist (svdMatrix s z.1 z.2 : Fin n → Fin n → ℝ) K ≠ 0 ↔ z ∈ RegularPairs s Ω := by
+      recDist K (F z) ≠ 0 ↔ z ∈ RegularPairs s Ω := by
     intro z
     constructor
     · intro h
@@ -175,7 +180,7 @@ theorem rec_alternatives {n : ℕ} (s : Fin n → ℝ) (Ω : Finset (Fin n × Fi
     · intro hz h
       obtain ⟨w, hw, he⟩ := (hK.isClosed.mem_iff_infDist_zero hne).2 h
       exact hw (rec_saturated s Ω he.symm hz)
-  have h1 := ae_alternatives_regular s Ω μ (fun X => Metric.infDist (X : Fin n → Fin n → ℝ) K)
+  have h1 := ae_alternatives_regular s Ω μ (recDist K)
     (Metric.continuous_infDist_pt K) (hae.mono fun z hz => (hmem z).2 hz) fun U V h => ((hmem (U, V)).1 h).1
   exact h1.mono fun z hz z' hz' => (hmem z').1 (hz z'.1 z'.2 hz')
 
@@ -321,7 +326,8 @@ theorem rec_mask_or {n m : ℕ} (E F : Finset (Fin n × Fin n) → Prop) :
   rw [← add_div, ← Nat.cast_add]
   refine div_le_div_of_nonneg_right (Nat.cast_le.2 (le_trans (Finset.card_le_card fun Ω hΩ => ?_)
     (Finset.card_union_le _ _))) (Nat.cast_nonneg _)
-  obtain ⟨h1, h2⟩ := Finset.mem_filter.1 hΩ
+  rw [Finset.mem_filter] at hΩ
+  obtain ⟨h1, h2⟩ := hΩ
   rcases h2 with h2 | h2
   · exact Finset.mem_union_left _ (Finset.mem_filter.2 ⟨h1, h2⟩)
   · exact Finset.mem_union_right _ (Finset.mem_filter.2 ⟨h1, h2⟩)
