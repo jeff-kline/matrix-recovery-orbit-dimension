@@ -122,7 +122,7 @@ theorem cmp_Q_smul_left (c : ℝ) (p r : PairIndex n → ℝ) : cmp_Q s e (c •
     rw [cmp_U_smul, Matrix.transpose_smul, Matrix.smul_mul, Matrix.smul_apply, smul_eq_mul]
   · change ((cmp_V (c • p))ᵀ * cmp_V r) q.1.1 q.1.2 = c * ((cmp_V p)ᵀ * cmp_V r) q.1.1 q.1.2
     rw [cmp_V_smul, Matrix.transpose_smul, Matrix.smul_mul, Matrix.smul_apply, smul_eq_mul]
-  · cases h : e d <;> simp [cmp_Q, h, cmp_U_smul, Matrix.smul_mul]
+  · cases h : e d <;> simp [cmp_Q, h, cmp_U_smul]
 
 theorem cmp_Q_smul_right (c : ℝ) (p r : PairIndex n → ℝ) : cmp_Q s e p (c • r) = c • cmp_Q s e p r := by
   funext t
@@ -131,7 +131,7 @@ theorem cmp_Q_smul_right (c : ℝ) (p r : PairIndex n → ℝ) : cmp_Q s e p (c 
     rw [cmp_U_smul, Matrix.mul_smul, Matrix.smul_apply, smul_eq_mul]
   · change ((cmp_V p)ᵀ * cmp_V (c • r)) q.1.1 q.1.2 = c * ((cmp_V p)ᵀ * cmp_V r) q.1.1 q.1.2
     rw [cmp_V_smul, Matrix.mul_smul, Matrix.smul_apply, smul_eq_mul]
-  · cases h : e d <;> simp [cmp_Q, h, cmp_V_smul, Matrix.mul_smul]
+  · cases h : e d <;> simp [cmp_Q, h, cmp_V_smul]
 
 theorem cmp_R_add (p r : PairIndex n → ℝ) : cmp_R e f (p + r) = cmp_R e f p + cmp_R e f r := by
   funext t
