@@ -28,7 +28,7 @@ AI reviewers compared the main formal statements with the paper, in six checks. 
 
 | PDF | SHA-256 |
 |---|---|
-| `paper/main.pdf`, version 1.1.0 candidate | `4a1e3b25dca1a018161274b63c52b04c8a4b1df6554b50b1b71eac50b098c508` |
+| `paper/main.pdf`, version 1.1.0 candidate | `cb5652f67be637e32adb283ab297e78376942322090ad52146b8ea704441c645` |
 | version 1.0.0, living copy with the DOI | `23120254eb0082f31c6ff6e77ace5ea29ff56a892a30331defe0490564c336e8` |
 | version 1.0.0, tagged copy | `edcfe42afc679653285a34f665d8cd78005febecb33f2c35b559bff7d6148775` |
 
