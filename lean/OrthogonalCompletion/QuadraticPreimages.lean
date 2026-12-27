@@ -1,6 +1,8 @@
 module
 
+public import Mathlib.Algebra.CharP.Invertible
 public import Mathlib.Analysis.Calculus.FDeriv.Pi
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Data.Set.Card
 public import Mathlib.LinearAlgebra.AffineSpace.Midpoint
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse

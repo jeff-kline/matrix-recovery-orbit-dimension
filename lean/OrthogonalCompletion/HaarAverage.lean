@@ -28,10 +28,15 @@ theorem measure_mul_haar_le {n : ℕ} {α : Type*} [MeasurableSpace α] (ρ : Me
         Q.indicator (fun _ => μ S) a := by
       intro a
       by_cases ha : a ∈ Q
-      · rw [Set.indicator_of_mem ha, ← measure_preimage_mul μ (c a) S]
-        exact congrArg μ (Set.ext fun g => ⟨fun hg => hg.2, fun hg => ⟨ha, hg⟩⟩)
-      · rw [Set.indicator_of_notMem ha]
-        exact (congrArg μ (Set.eq_empty_of_forall_notMem fun g hg => ha hg.1)).trans measure_empty
+      · have hset : Prod.mk a ⁻¹' {z : α × Matrix.orthogonalGroup (Fin n) ℝ | z.1 ∈ Q ∧ c z.1 * z.2 ∈ S} =
+            (fun g => c a * g) ⁻¹' S := by
+          ext g
+          exact ⟨fun hg => hg.2, fun hg => ⟨ha, hg⟩⟩
+        rw [Set.indicator_of_mem ha, hset, measure_preimage_mul]
+      · have hset : Prod.mk a ⁻¹' {z : α × Matrix.orthogonalGroup (Fin n) ℝ | z.1 ∈ Q ∧ c z.1 * z.2 ∈ S} = ∅ := by
+          ext g
+          exact ⟨fun hg => ha hg.1, fun hg => hg.elim⟩
+        rw [Set.indicator_of_notMem ha, hset, measure_empty]
     rw [Measure.prod_apply hT, lintegral_congr hsec, lintegral_indicator_const hQ, mul_comm]
   rw [← h1, Measure.prod_apply_symm hT]
   refine (lintegral_mono fun g => h g).trans (le_of_eq ?_)
