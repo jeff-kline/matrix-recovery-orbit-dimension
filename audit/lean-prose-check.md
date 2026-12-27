@@ -1,5 +1,7 @@
 # Check of the prose about the Lean proofs, version 1.1.0 candidate
 
+*Filed copy. The second look was added at the end, and the target of one quoted link was changed so that it works from this folder. Nothing else was changed.*
+
 - **Reviewer:** Claude, model ID `claude-opus-5-6` (AI).
 - **Date:** 27 December 2026. **Commit:** 519962f (frozen copy). All 13 hashes in `checked-files.sha256` and all 233 lines of `MANIFEST.sha256` matched.
 - **Read:** the texts listed in the task; the statements, the definitions they use and the headers in the Lean files behind every theorem that the texts name; the proof bodies where a text describes the route; both audit files, the axiom report, the workflow, the build script and the Makefile; `paper.txt` and the `.tex` files for the statements and for what each proof cites; the six statement checks and the Codex route report.
@@ -115,7 +117,7 @@ Replacement: "the same case. This is a separate proof, and the general theorem d
 
 Stronger than the reports. There are six reports from separate checks. Only the second says that the reader "had not seen the proofs". The examiner of Theorem 3(a) read all of `Impossibility.lean`, which holds the proof, and refers to it: "The event is measurable, and this is shown inside the proof" (`audit/lean-statement-check-4.md`, clause table). The report on Theorem 3(b) says that its session held general project notes, "so this was not a blind review". `README.md:96` and `ADMISSION.md:12` say only that AI reviewers compared the statements, which is true.
 
-Replacement: "AI reviewers compared the main formal statements with the paper, in six checks. They judged the statements, not the proofs. The [review record](audit/README.md) links the reports, which say what each reviewer had seen."
+Replacement: "AI reviewers compared the main formal statements with the paper, in six checks. They judged the statements, not the proofs. The [review record](README.md) links the reports, which say what each reviewer had seen."
 
 ### 11. NOTE. `README.md:81` and `VERIFICATION.md:7`
 
