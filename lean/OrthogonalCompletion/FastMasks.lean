@@ -154,8 +154,8 @@ theorem abs_fastProjection_sub_le (K : ℕ) :
     rw [hμ]
     split_ifs <;> simp
   rw [htarget]
-  obtain ⟨size, hsize⟩ : ∃ size : ℕ → ℝ, size = fun k => ((Finset.univ.filter fun i => t i = k).card : ℝ) :=
-    ⟨_, rfl⟩
+  obtain ⟨size, hsize⟩ : ∃ size : ℕ → ℝ, ∀ k, size k = ((Finset.univ.filter fun i => t i = k).card : ℝ) :=
+    ⟨_, fun _ => rfl⟩
   have hsize0 : ∀ k, 0 ≤ size k / n := fun k => by
     rw [hsize]
     positivity
@@ -236,7 +236,8 @@ theorem abs_fastProjection_sub_le (K : ℕ) :
         fastCount t + d := by
       have hf := fma_fiber t hK fma_weight (fun _ => 1) (fun _ => 1)
       simp only [mul_one, Finset.sum_const, nsmul_eq_mul] at hf
-      rw [hsize, ← hf]
+      simp only [hsize]
+      rw [← hf]
       exact hd
     have hm : main = μ * (((fastCount t : ℝ) + d) / ((n : ℝ) * n)) := by
       rw [hmain, ← hsum, Finset.sum_div, Finset.mul_sum]
@@ -261,7 +262,7 @@ theorem abs_fastProjection_sub_le (K : ℕ) :
 theorem fma_sees {n : ℕ} {w c : ℝ} (hw : 0 < w) {s : Fin n → ℝ} (hs : ∀ i, 0 ≤ s i)
     (U V : Matrix (Fin n) (Fin n) ℝ) (Ω : Finset (Fin n × Fin n))
     (hsym : (fastProjection (blockLabel w s) U V).IsSymm)
-    (hidem : IsIdempotentElem (fastProjection (blockLabel w s) U V)) (hc : 0 ≤ c)
+    (hidem : IsIdempotentElem (fastProjection (blockLabel w s) U V))
     (hdet : c ^ Ω.card ≤ ((fastProjection (blockLabel w s) U V).submatrix
       (Subtype.val : Ω → Fin n × Fin n) Subtype.val).det) :
     Sees (w ^ 2 * c) s U V Ω := by
@@ -313,7 +314,7 @@ theorem most_masks_see (K : ℕ) (w c : ℝ) (hw : 0 < w) (hc : 0 < c) :
     refine Finset.mem_filter.2 ⟨hmem, fun hdet => hbad ?_⟩
     have hΩm : Ω.card = m := (Finset.mem_powersetCard.1 hmem).2
     rw [← hΩm] at hdet
-    exact fma_sees hw hs U V Ω hsym hidem (by positivity) hdet
+    exact fma_sees hw hs U V Ω hsym hidem hdet
   refine (Nat.cast_le.2 (Finset.card_le_card hsub)).trans (h1.trans ?_)
   rw [Finset.card_powersetCard, Finset.card_univ, hcard]
   refine mul_le_mul_of_nonneg_right ?_ (Nat.cast_nonneg _)
