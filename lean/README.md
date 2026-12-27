@@ -1,12 +1,12 @@
 # Lean formalization
 
-This folder proves three parts of the paper in Lean 4, with every step checked and no added assumptions. The main one is Theorem 3(b) for orthogonal matrices, that is, when all singular values are equal to one. Theorem 3(b) for other singular values, Theorem 3(a) and the other theorems of the paper are not formalized. This work was added after version 1.0.0 and is not part of it.
+This folder proves four parts of the paper in Lean 4, with every step checked and no added assumptions. The two main ones are Theorem 3(a), for all singular values, and Theorem 3(b) for orthogonal matrices, that is, when all singular values are equal to one. Theorem 3(b) for other singular values and the other theorems of the paper are not formalized. This work was added after version 1.0.0 and is not part of it.
 
 ## A random orthogonal matrix is determined by slightly more than half of its entries
 
 Let $\delta > 0$ and $\varepsilon > 0$. Draw an orthogonal matrix $X$ of order $n$ from Haar measure, and reveal its entries at a uniformly random set of $m$ positions, independent of $X$, where $m \ge n(n-1)/2 + \delta n^2$. If $n$ is large enough, depending only on $\delta$ and $\varepsilon$, then except with probability at most $\varepsilon$ the matrix $X$ is the only orthogonal matrix with these entries. The theorem is `OrthogonalCompletion.random_orthogonal_determined` in `OrthogonalCompletion/TitleTheorem.lean`.
 
-The theorem is about uniqueness. It does not give a way to find $X$. In the paper $X = UV^\top$ with independent Haar matrices $U$ and $V$. Such a product is again a Haar matrix. That step is not formalized. A [comparison of the statement with the paper](../audit/lean-statement-check-3.md) is in the audit folder.
+The theorem is about uniqueness. It does not give a way to find $X$. In the paper $X = UV^\top$ with independent Haar matrices $U$ and $V$. Such a product is again a Haar matrix, and the theorem in this form is `OrthogonalCompletion.random_orthogonal_product_determined` in `OrthogonalCompletion/Impossibility.lean`. A [comparison of the statement with the paper](../audit/lean-statement-check-3.md) is in the audit folder.
 
 The proof follows the outline that the paper gives for the orthogonal case: delete two rows, show that the revealed entries determine the other rows locally, and rotate the two rows. Three steps are done differently. A polynomial condition is carried from one orthogonal matrix to almost all of them by products of reflections. The local condition is checked at one explicit matrix of each order, the matrix of the discrete Hartley transform, instead of at a random one. A packing argument, in place of charts and Hausdorff measure, shows that almost no $X$ has a completion at which the local condition fails.
 
@@ -19,6 +19,24 @@ The proof follows the outline that the paper gives for the orthogonal case: dele
 - `OrthogonalCompletion/PlaneRotation.lean`, `Rotation.lean`: the rotation of two rows.
 - `OrthogonalCompletion/Positions.lean`: with high probability each missing position completes a rectangle whose other three corners are revealed.
 - `OrthogonalCompletion/TitleTheorem.lean`: the theorem, put together from these parts.
+
+## No method recovers the matrix from fewer than $D$ entries
+
+Let $S$ be the diagonal matrix of any list $s_1, \dots, s_n$ of nonnegative singular values, and let $X = USV^\top$ with independent Haar matrices $U$ and $V$. Let $D$ be the number of pairs $i \lt j$ with $s_i + s_j \ne 0$ plus the number of pairs $i \lt j$ with $s_i \ne s_j$. Reveal the entries of $X$ at fewer than $D$ positions. Then every measurable function of these entries and of an independent random seed equals $X$ with probability zero. The function may depend on $S$ and on the positions in any way. This holds at every order $n$. For fixed positions the theorem is `OrthogonalCompletion.exact_recovery_impossible`, and for a uniformly random set of $m \lt D$ positions it is `OrthogonalCompletion.successProbability_eq_zero`. Both are in `OrthogonalCompletion/Impossibility.lean`. The paper's formula for $D$ is `OrthogonalCompletion.exactCount_formula`.
+
+The theorem is about exact recovery. It says nothing about approximate recovery. A [comparison of the statement with the paper](../audit/lean-statement-check-4.md) is in the audit folder.
+
+The idea is that of the paper. Where the revealed entries have maximal rank, there are directions in which $X$ moves and they do not, so a function of them is right at most once along each such line. The details differ. The paper covers the set of maximal rank by countably many charts. In Lean each pair $(U, V)$ gets coordinates from the matrix exponential, a change of variables from the inverse function theorem makes the lines straight, and the local statement is averaged over the orthogonal group. The rank is shown to be maximal almost everywhere with polynomials and products of reflections.
+
+- `OrthogonalCompletion/OrbitDefs.lean`: definitions of $USV^\top$, of $D$, and of the tangent space.
+- `OrthogonalCompletion/ExactCount.lean`: the formula for $D$, and its value $n(n-1)/2$ for orthogonal matrices.
+- `OrthogonalCompletion/OrbitTangent.lean`: the tangent space has dimension $D$.
+- `OrthogonalCompletion/RankGram.lean`, `GenericRank.lean`: the revealed entries have maximal rank on the tangent space for almost all $U$ and $V$.
+- `OrthogonalCompletion/RankLinear.lean`, `RankLemma.lean`: some coordinates of a map, of maximal rank smaller than the rank of the map, do not determine the map near a point, except on a set of volume zero.
+- `OrthogonalCompletion/RotationPath.lean`, `OrbitPath.lean`: the coordinates from the matrix exponential.
+- `OrthogonalCompletion/HaarProduct.lean`: products and inverses of random orthogonal matrices.
+- `OrthogonalCompletion/Averaging.lean`: from the local statement to probability zero.
+- `OrthogonalCompletion/Impossibility.lean`: the theorems, put together from these parts.
 
 ## Lemma 9
 
