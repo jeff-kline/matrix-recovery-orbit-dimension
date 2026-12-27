@@ -96,7 +96,7 @@ The two corrections from the earlier recovery review, and its optional remarks o
 
 ## Lean statement of Theorem 3(b) for orthogonal matrices
 
-[lean-statement-check-3.md](lean-statement-check-3.md) compares the Lean statement of Theorem 3(b), in the case where all singular values are one, with the paper. The proof in Lean was open at the time. It has since been completed without a change to the statement, which is now in `lean/OrthogonalCompletion/TitleTheorem.lean`. An AI reviewer made the comparison from the files alone. Verdict: equivalent, no defects. Of its two suggestions on comments one was adopted: the header of `RandomOrthogonal.lean` says that the product of the paper's two random matrices is again uniformly random. At the time it added that this step was not formalized. The step has been formalized since, in `lean/OrthogonalCompletion/HaarProduct.lean`, and the header now names the theorem. The other suggestion, a remark that a certain set is always measurable, is recorded in the report.
+[lean-statement-check-3.md](lean-statement-check-3.md) compares the Lean statement of Theorem 3(b), in the case where all singular values are one, with the paper. The proof in Lean was open at the time. It has since been completed without a change to the statement, which is now in `lean/OrthogonalCompletion/TitleTheorem.lean`. An AI reviewer made the comparison from the files alone. Verdict: equivalent, no defects. Of its two suggestions on comments one was adopted: the header of `RandomOrthogonal.lean` says that the product of the paper's two random matrices is again uniformly random. At the time it added that this step was not formalized. The step has been formalized since, in `lean/OrthogonalCompletion/HaarProduct.lean`, and the header now names the theorem for this product. The other suggestion, a remark that a certain set is always measurable, is recorded in the report.
 
 ## Lean statement of Theorem 3(a)
 
@@ -116,7 +116,7 @@ The two corrections from the earlier recovery review, and its optional remarks o
 
 ## Sentences about Lean in version 1.1.0
 
-[lean-prose-check.md](lean-prose-check.md) compares every sentence about the Lean proofs in the paper, the README and the records with the Lean files. An AI reviewer made it on 27 December 2026. It found the sentences about Theorems 1(b) and 3 and Lemma 9 right, and also those in the paper and in `lean/README.md`. Seven items elsewhere had to be corrected and three could mislead. All ten were changed. The last part of the report is a second look at the changed sentences by the same reviewer.
+[lean-prose-check.md](lean-prose-check.md) compares the sentences about the Lean proofs in the paper, the README and the records with the Lean files. An AI reviewer made it on 27 December 2026 by reading only. It found that the Lean theorems for Theorems 1(b) and 3 and Lemma 9 say what the paper says, and that the sentences in the paper and in `lean/README.md` are true. In the README, the map and the records, seven items had to be corrected and three could mislead. All ten were changed. The report lists what it could not check, among other things the CI runs and the comparison with version 1.0.0. Its last part is a second look at the changed sentences by the same reviewer. It found one more sentence to correct, in this section, and that was done.
 
 ## Route of the Lean proof of Theorem 3(b) for orthogonal matrices
 

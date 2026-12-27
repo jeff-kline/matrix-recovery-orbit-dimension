@@ -270,3 +270,85 @@ Every Lean file in the two library folders is named in this README, and every fi
 - That the statements were unchanged between each check and this commit. The older versions are not in the folder. I compared the present statements with the paper myself.
 - That Claude checked the two suggestions of the Codex report by hand (`audit/README.md:119`). The Lean files do use both.
 - The meaning of terms from Mathlib, for which I relied on their standard definitions.
+
+## Second look, commit b8a3bc5
+
+Same reviewer (Claude, `claude-opus-5-6`), 27 December 2026, by reading only. I read every added and removed line of the change set against the Lean files and the paper. A comparison of the two frozen copies shows no change outside it, apart from the first report, which was added to `audit/`.
+
+**Verdict: ONE CHANGE NEEDED.** All ten must-fix and should-fix items of the first report are resolved. The new text has 1 MUST FIX, 0 SHOULD FIX and 5 NOTES. The must-fix item is a sentence about this report, not about a theorem. With the replacement given in finding 18, the text needs no further look.
+
+No true condition was lost in a rewording. The changed cells agree with the bullets below the table and with the second table of the map. The rows of the README table still cover all 42 numbered results, each once (11, 5 and 26). The changes in the two Lean files are inside header comments.
+
+### The 17 items
+
+| Item | Place now | Result |
+|---|---|---|
+| 1 | `audit/lean-fidelity-map.md:40` | resolved |
+| 2 | `audit/lean-fidelity-map.md:10` | resolved. "Both proofs of Theorem 3(b)" is right: `FlatBlocks.lean:382` and `RowCounts.lean:359` for the general theorem, `GoodMasks.lean:159` for $S=I$. |
+| 3 | `audit/lean-fidelity-map.md:18` | resolved |
+| 4 | `README.md:67`, `71–82` | resolved in another way than I proposed. With the definition in line 67, "yes" is true in every row: the paper has a proof of each of the 26 results in the last row, and of those in the rows above. The cells no longer show which proofs use cited results. The definition says that some do, and `VERIFICATION.md`, "What the proofs rest on", names the preprints among them. The row that rests on Blanchi keeps its condition. |
+| 5 | map, lines 3 and 5; `audit/README.md:115`; `VERIFICATION.md:15, 17, 19`; `ADMISSION.md:12` | resolved. No "117 theorems" is left. |
+| 6 | `audit/README.md:91` | resolved |
+| 7 | `audit/README.md:99` | resolved; see note 21 on my own wording |
+| 8 | `README.md:88` | resolved |
+| 9 | `audit/lean-fidelity-map.md:12, 15` | resolved; line 15 can be completed, note 20 |
+| 10 | `VERIFICATION.md:19` | resolved. There are six reports, and the scope of each fits "the statements, not the proofs". |
+| 11 | `README.md:81`, `VERIFICATION.md:7` | resolved. The proof of Lemma 36 assumes the conclusion of Lemma 32, and no other later lemma of Section 7 does. |
+| 12 | `README.md:78` | resolved. The paper's proof of Lemma 13 uses Lemma 9 directly. |
+| 13 | `README.md:79` | no change was needed. The definition of "yes" now covers this case. |
+| 14 | `RowRigid.lean:10`, `RowSpace.lean:11` | resolved. Both headers are exact. |
+| 15 | `README.md:74, 90` | no change was needed, none made |
+| 16 | `audit/lean-fidelity-map.md:24` | resolved |
+| 17 | `audit/README.md:103` | changed. I cannot confirm the new sentence from the folder. It is consistent with the fourth report, which says that the five files it read contain no `sorry` and that it cannot say this of the imported files. |
+
+### New findings
+
+#### 18. MUST FIX (small). `audit/README.md:119`
+
+> "It found the sentences about Theorems 1(b) and 3 and Lemma 9 right, and also those in the paper and in `lean/README.md`."
+
+The first half is stronger than the report. The report found that the four Lean *theorems* say what the paper says. It did not find every sentence about them right. Item 2 is a false sentence about the proof of Theorem 1(b), and item 8 is in the README bullet on Theorem 1(b). Items 3 and 9 are about steps of Theorem 3(b), item 7 is in the record of Theorem 3(b), and item 6 in the record of Lemma 9. The second half is right.
+
+My first report invites this reading. It says "No must-fix item concerns one of these theorems". That sentence was too broad. It is true of the statements of the four theorems, and I meant only these.
+
+Replacement for the whole paragraph:
+
+"[lean-prose-check.md](lean-prose-check.md) compares the sentences about the Lean proofs in the paper, the README and the records with the Lean files. An AI reviewer made it on 27 December 2026 by reading only. It found that the Lean theorems for Theorems 1(b) and 3 and Lemma 9 say what the paper says, and that the sentences in the paper and in `lean/README.md` are true. In the README, the map and the records, seven items had to be corrected and three could mislead. All ten were changed. The report lists what it could not check, among other things the CI runs and the comparison with version 1.0.0. Its last part is a second look at the changed sentences by the same reviewer. It found one more sentence to correct, in this section, and that was done."
+
+#### 19. NOTE. `ADMISSION.md:12`
+
+> "An AI reviewer compared every sentence about Lean with the Lean files, and what it found wrong was corrected."
+
+This is true once finding 18 is corrected, and my report then supports the mark PASS as far as the sentences about Lean are concerned. The column is headed "Evidence and limits", and the limit is missing: some of these sentences cannot be compared with the Lean files, such as those on the CI runs and on version 1.0.0. One could add: "The report lists what it could not check."
+
+#### 20. NOTE. `audit/lean-fidelity-map.md:15`
+
+> "`exists_generic_rank` and `null_of_local_null` are used for Theorem 3(b) too."
+
+True, but not complete, and my first report had the same gap. The two theorems from `HaarProduct.lean` in this row are used elsewhere too:
+
+- `measurePreserving_orthogonal_inv` is used for Theorem 3(b) (`RowPlane.lean:531`, `Entries.lean:44`) and for Theorem 1(b) (`HaarMoments.lean:385`).
+- `measurePreserving_mul_inv` gives `measurePreserving_orthogonal_inv` (`HaarProduct.lean:64`) and the product form for $S=I$ (`Impossibility.lean:218`).
+
+Replacement: "Theorem 3(a). All of these except `null_of_rank_lt` and `exists_orbit_path` are used for Theorem 3(b) too, and the two on Haar measure also for Theorem 1(b)."
+
+#### 21. NOTE. `audit/README.md:99`
+
+> "The step has been formalized since, in `lean/OrthogonalCompletion/HaarProduct.lean`, and the header now names the theorem."
+
+The wording is close to mine. It can be read as if the header named the theorem in `HaarProduct.lean`. The header names the theorem for the product, `random_orthogonal_product_determined` in `Impossibility.lean` (`RandomOrthogonal.lean:11–12`). Exact: "… and the header now names the theorem for this product."
+
+#### 22. NOTE. `VERIFICATION.md:17`
+
+The two CI runs named there are on commits 5bf85e0 and 9c88937. The headers of `RowRigid.lean` and `RowSpace.lean` have changed since, in comments only. The sentence is true as a record of those runs. For the release it would be better to name a run on the final Lean files as well.
+
+#### 23. NOTE, outside the prose. `MANIFEST.sha256`
+
+The manifest in this copy is the one of commit 519962f. The seven changed files do not match it, and `audit/lean-prose-check.md` is not listed. Until it is made again, `make verify` fails and `VERIFICATION.md:23` ("The manifest covers every file of the release except itself") is not true.
+
+### What I did not check in the second look
+
+- Whether some imported lemmas had no proof when Theorem 3(a) was compared (item 17).
+- Whether the two changed Lean files compile. Nothing was run. No line outside the header comments differs from the first copy.
+- The CI runs, the commits, and everything else in the list "What I could not check" above.
+- Sentences that did not change, except where a changed sentence depends on them.

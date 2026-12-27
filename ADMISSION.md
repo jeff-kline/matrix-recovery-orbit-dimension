@@ -9,7 +9,7 @@
 | Gate | Status | Evidence and limits |
 |---|---|---|
 | P1 · Prior work and credit | PASS | The version makes no new claim of priority. [A search on 27 December 2026](audit/P1-SEARCH-LOG.md) found nothing earlier and no Lean version of the theorems. The log names the searches that were not performed. |
-| A1 · Claims and evidence | PASS | [A map](audit/lean-fidelity-map.md) connects each of the 117 listed Lean declarations with the paper. AI reviewers compared the main formal statements with the paper ([review record](audit/README.md)). An AI reviewer [compared every sentence about Lean](audit/lean-prose-check.md) with the Lean files, and what it found wrong was corrected. |
+| A1 · Claims and evidence | PASS | [A map](audit/lean-fidelity-map.md) connects each of the 117 listed Lean declarations with the paper. AI reviewers compared the main formal statements with the paper ([review record](audit/README.md)). An AI reviewer [compared every sentence about Lean](audit/lean-prose-check.md) with the Lean files, and what it found wrong was corrected. The report lists what it could not check. |
 | R1 · Reproduction and archive | pending | The Lean build passed on GitHub ([verification record](VERIFICATION.md)). Tag, archive and DOI are still to come. |
 
 ## Version 1.0.0
