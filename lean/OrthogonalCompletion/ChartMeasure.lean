@@ -21,7 +21,7 @@ open scoped ENNReal
 
 /-- Haar measure on pairs of images of the Cayley transform against volume. -/
 theorem cme_prod_cayley {n : ℕ} (μ : Measure (Matrix.orthogonalGroup (Fin n) ℝ)) [μ.IsHaarMeasure]
-    [IsProbabilityMeasure μ] {G : Set ((SkewIndex n → ℝ) × (SkewIndex n → ℝ))} (hG : MeasurableSet G) :
+    [IsProbabilityMeasure μ] (G : Set ((SkewIndex n → ℝ) × (SkewIndex n → ℝ))) :
     (μ.prod μ) (Prod.map (cayley n) (cayley n) '' G) ≤
       ENNReal.ofReal ((2 * √(n : ℝ)) ^ Fintype.card (Coord n)) * (volume.prod volume) G := by
   have : SecondCountableTopology (Matrix (Fin n) (Fin n) ℝ) :=
@@ -89,7 +89,7 @@ theorem haar_prod_image_le {n : ℕ} (μ : Measure (Matrix.orthogonalGroup (Fin 
     rw [hΦ]
     exact Prod.ext (one_mul _) (one_mul _)
   rw [h1, ← hGv]
-  exact cme_prod_cayley μ hG
+  exact cme_prod_cayley μ _
 
 /-- The volume of a ball of radius `ρ` is at most `e ^ (π N) (ρ / √N) ^ d`, for every `N > 0`. -/
 theorem volume_ball_le {ι : Type*} [Fintype ι] (c : ι → ℝ) {ρ N : ℝ} (hρ : 0 < ρ) (hN : 0 < N) :
