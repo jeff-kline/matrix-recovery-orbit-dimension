@@ -113,9 +113,6 @@ theorem blk_matrix_symm {q K : ℕ} (f : Fin q → Fin K) (g : Fin K → ℕ) : 
       obtain ⟨h', e⟩ := blk_cond_swap f g j h
       rw [blk_apply, blk_apply, blk_if_pos h, blk_if_pos h', e, Prod.swap_swap]
       simp only [eq_comm (a := j.swap) (b := j), ↓reduceIte]
-      by_cases h3 : g (f j.1) = 1
-      · simp only [blk_if_pos h3]
-      · simp only [blk_if_neg h3, add_comm]
     · exact absurd (by simp only [blk_apply, blk_if_neg h1, blk_if_neg h2, add_zero, zero_div, ite_self]) hne
   refine Matrix.IsSymm.ext fun j k => ?_
   by_cases h : blk_matrix f g j k = 0
@@ -126,50 +123,54 @@ theorem blk_matrix_symm {q K : ℕ} (f : Fin q → Fin K) (g : Fin K → ℕ) : 
 
 theorem blk_trace {q K : ℕ} (f : Fin q → Fin K) (g : Fin K → ℕ) :
     (blk_matrix f g).trace = (blockDim f g : ℝ) := by
-  obtain ⟨d, hd⟩ : ∃ d : Fin q × Fin q → ℝ, d = fun p => blk_matrix f g p p -
-      (if g (f p.1) = g (f p.2) ∧ g (f p.1) ≠ 0 ∧ (g (f p.1) = 1 ∨ p.1 ≤ p.2) then (1 : ℝ) else 0) := ⟨_, rfl⟩
-  have hanti : ∀ p, d p.swap = -d p := by
+  obtain ⟨I, hI⟩ : ∃ I : Fin q × Fin q → ℝ, I = fun p =>
+      if g (f p.1) = g (f p.2) ∧ g (f p.1) ≠ 0 ∧ (g (f p.1) = 1 ∨ p.1 ≤ p.2) then (1 : ℝ) else 0 := ⟨_, rfl⟩
+  have hdiag : ∀ p, blk_matrix f g p p = (I p + I p.swap) / 2 := by
     intro p
-    simp only [hd]
+    rw [blk_apply]
     by_cases h : g (f p.1) = g (f p.2) ∧ g (f p.1) ≠ 0
     · obtain ⟨h', e⟩ := blk_cond_swap f g p h
-      rw [blk_apply, blk_apply, blk_if_pos h, blk_if_pos h', e]
-      simp only [Prod.fst_swap, Prod.snd_swap] at h' e ⊢
-      have i1 : (g (f p.2) = g (f p.1) ∧ g (f p.2) ≠ 0 ∧ (g (f p.2) = 1 ∨ p.2 ≤ p.1)) ↔
-          (g (f p.1) = 1 ∨ p.2 ≤ p.1) := by
-        rw [e]
-        exact ⟨fun t => t.2.2, fun t => ⟨h.1.symm ▸ rfl, h.2, t⟩⟩
-      have i2 : (g (f p.1) = g (f p.2) ∧ g (f p.1) ≠ 0 ∧ (g (f p.1) = 1 ∨ p.1 ≤ p.2)) ↔
-          (g (f p.1) = 1 ∨ p.1 ≤ p.2) := ⟨fun t => t.2.2, fun t => ⟨h.1, h.2, t⟩⟩
-      simp only [i1, i2, ↓reduceIte]
+      have a1 : I p = if g (f p.1) = 1 ∨ p.1 ≤ p.2 then 1 else 0 := by
+        rw [hI]
+        exact if_congr ⟨fun t => t.2.2, fun t => ⟨h.1, h.2, t⟩⟩ rfl rfl
+      have a2 : I p.swap = if g (f p.1) = 1 ∨ p.2 ≤ p.1 then 1 else 0 := by
+        rw [hI]
+        refine if_congr ⟨fun t => ?_, fun t => ⟨h'.1, h'.2, ?_⟩⟩ rfl rfl
+        · have t' := t.2.2
+          rwa [e] at t'
+        · rwa [e]
+      rw [blk_if_pos h, a1, a2]
       by_cases h1 : g (f p.1) = 1
-      · simp only [h1, true_or, ↓reduceIte, sub_self, neg_zero]
-      · simp only [blk_if_neg h1, h1, false_or]
+      · simp only [h1, true_or, ↓reduceIte]
+        norm_num
+      · simp only [h1, false_or, ↓reduceIte]
         by_cases hpp : p.1 = p.2
         · have hs : p.swap = p := Prod.ext hpp.symm hpp
           simp only [hs, hpp, le_refl, ↓reduceIte]
-          norm_num
         · have hs : ¬ p.swap = p := fun t => hpp (congrArg Prod.snd t)
-          have hs' : ¬ p = p.swap := fun t => hs t.symm
           rcases lt_or_gt_of_ne hpp with hlt | hlt
-          · simp only [blk_if_neg hs, blk_if_neg hs', blk_if_neg (not_le.2 hlt), blk_if_pos hlt.le, ↓reduceIte]
+          · simp only [hs, hlt.le, not_le.2 hlt, ↓reduceIte]
             norm_num
-          · simp only [blk_if_neg hs, blk_if_neg hs', blk_if_neg (not_le.2 hlt), blk_if_pos hlt.le, ↓reduceIte]
+          · simp only [hs, hlt.le, not_le.2 hlt, ↓reduceIte]
             norm_num
-    · have h' : ¬ (g (f p.swap.1) = g (f p.swap.2) ∧ g (f p.swap.1) ≠ 0) := fun t => by
-        have := (blk_cond_swap f g p.swap t).1
-        rw [Prod.swap_swap] at this
-        exact h this
-      rw [blk_apply, blk_apply, blk_if_neg h, blk_if_neg h', blk_if_neg (fun t => h ⟨t.1, t.2.1⟩),
-        blk_if_neg (fun t => h' ⟨t.1, t.2.1⟩), sub_self, neg_zero]
-  have h0 : ∑ p, d p = 0 := by
-    have h1 : ∑ p : Fin q × Fin q, d p.swap = ∑ p, d p := Equiv.sum_comp (Equiv.prodComm (Fin q) (Fin q)) d
-    rw [Finset.sum_congr rfl fun p _ => hanti p, Finset.sum_neg_distrib] at h1
-    linarith
-  simp only [hd, Finset.sum_sub_distrib, Finset.sum_boole] at h0
-  unfold blockDim Matrix.trace
-  simp only [Matrix.diag_apply]
-  linarith
+    · have a1 : I p = 0 := by
+        rw [hI]
+        exact blk_if_neg fun t => h ⟨t.1, t.2.1⟩
+      have a2 : I p.swap = 0 := by
+        rw [hI]
+        refine blk_if_neg fun t => h ?_
+        have h2 := (blk_cond_swap f g p.swap ⟨t.1, t.2.1⟩).1
+        rwa [Prod.swap_swap] at h2
+      rw [blk_if_neg h, a1, a2, add_zero, zero_div]
+  have h1 : ∑ p : Fin q × Fin q, I p.swap = ∑ p, I p := Equiv.sum_comp (Equiv.prodComm (Fin q) (Fin q)) I
+  have h2 : (blk_matrix f g).trace = ∑ p, I p := by
+    unfold Matrix.trace
+    simp only [Matrix.diag_apply, hdiag]
+    rw [← Finset.sum_div, Finset.sum_add_distrib, h1]
+    ring
+  rw [h2, hI]
+  unfold blockDim
+  exact Finset.sum_boole _ _
 
 theorem blk_color {q K : ℕ} (f : Fin q → Fin K) (g : Fin K → ℕ) (l : ℕ) (h : Fin q → ℝ) (t η : ℝ)
     (hc : ∀ c, |(∑ j ∈ Finset.univ.filter (fun j => f j = c), h j) - t| ≤ η) :
@@ -308,7 +309,7 @@ theorem blk_near {n q K : ℕ} {η : ℝ} {u : Matrix (Fin q) (Fin q) ℝ} {v : 
         ring
       have hk : ∀ z : ℝ, |z| ≤ 1 → |κ l * z| ≤ 1 := fun z hz => by
         rw [abs_mul, abs_of_nonneg (hκ0 l)]
-        exact mul_le_one_of (hκ1 l) (abs_nonneg _) hz
+        exact (mul_le_mul (hκ1 l) hz (abs_nonneg _) zero_le_one).trans_eq (one_mul _)
       have t1 : |κ l * d * e'| ≤ K * η := by
         rw [abs_mul]
         exact (mul_le_mul (hk d hdabs) hq (abs_nonneg _) zero_le_one).trans_eq (one_mul _)
@@ -492,19 +493,19 @@ theorem card_not_prescribable_le (K : ℕ) (hK : 0 < K) (c : ℝ) (hc : 0 < c) :
     have h1 := mul_le_mul_of_nonneg_left hNle hc.le
     linarith
   have hbad := hB (Fin (n - 2) × Fin n) (blockDim f g) k Q hQs hQi hQr hent hgap
-  have hgood : ∀ S : Finset (Fin (n - 2) × Fin n),
-      (Q.submatrix (Subtype.val : S → Fin (n - 2) × Fin n) Subtype.val).PosDef → Prescribable u v f g S := by
+  obtain ⟨A, hA⟩ : ∃ A : ∀ S : Finset (Fin (n - 2) × Fin n), Matrix S S ℝ,
+      A = fun S => Q.submatrix Subtype.val Subtype.val := ⟨_, rfl⟩
+  have hgood : ∀ S : Finset (Fin (n - 2) × Fin n), (A S).PosDef → Prescribable u v f g S := by
     intro S hS y
     have hu := (Matrix.isUnit_iff_isUnit_det _).1 hS.isUnit
-    obtain ⟨x, hx⟩ : ∃ x : S → ℝ, (Q.submatrix (Subtype.val : S → Fin (n - 2) × Fin n) Subtype.val).mulVec x =
-        fun a => y a.1 := by
-      refine ⟨(Q.submatrix (Subtype.val : S → Fin (n - 2) × Fin n) Subtype.val)⁻¹.mulVec fun a => y a.1, ?_⟩
+    obtain ⟨x, hx⟩ : ∃ x : S → ℝ, (A S).mulVec x = fun a => y a.1 := by
+      refine ⟨(A S)⁻¹.mulVec fun a => y a.1, ?_⟩
       rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hu, Matrix.one_mulVec]
     obtain ⟨z, hz⟩ : ∃ z : Fin (n - 2) × Fin n → ℝ, z = fun a => if h : a ∈ S then x ⟨a, h⟩ else 0 := ⟨_, rfl⟩
     have hQz : ∀ a ∈ S, Q.mulVec z a = y a := by
       intro a ha
-      have h1 : Q.mulVec z a =
-          (Q.submatrix (Subtype.val : S → Fin (n - 2) × Fin n) Subtype.val).mulVec x ⟨a, ha⟩ := by
+      have h1 : Q.mulVec z a = (A S).mulVec x ⟨a, ha⟩ := by
+        rw [hA]
         change ∑ b, Q a b * z b = ∑ b : S, Q a b.1 * x b
         rw [← Finset.sum_subset (Finset.subset_univ S) (fun b _ hb => by simp only [hz, hb, ↓reduceDIte, mul_zero]),
           ← Finset.sum_coe_sort S]
@@ -533,11 +534,12 @@ theorem card_not_prescribable_le (K : ℕ) (hK : 0 < K) (c : ℝ) (hc : 0 < c) :
       exact hQz a ha
   have hsub : (((Finset.powersetCard k (Finset.univ : Finset (Fin (n - 2) × Fin n))).filter fun S =>
           ¬ Prescribable u v f g S).card : ℝ) ≤
-      (((Finset.powersetCard k (Finset.univ : Finset (Fin (n - 2) × Fin n))).filter fun S =>
-          ¬ (Q.submatrix (Subtype.val : S → Fin (n - 2) × Fin n) Subtype.val).PosDef).card : ℝ) := by
+      (((Finset.powersetCard k (Finset.univ : Finset (Fin (n - 2) × Fin n))).filter fun S => ¬ (A S).PosDef).card :
+        ℝ) := by
     refine Nat.cast_le.2 (Finset.card_le_card fun S hS => ?_)
     rw [Finset.mem_filter] at hS ⊢
     exact ⟨hS.1, fun h => hS.2 (hgood S h)⟩
+  rw [hA] at hsub
   refine hsub.trans (hbad.trans ?_)
   rw [← hN, ← hNm]
   refine mul_le_mul_of_nonneg_right ?_ (by positivity)
