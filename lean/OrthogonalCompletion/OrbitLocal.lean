@@ -199,7 +199,7 @@ theorem bound_of_rank_eq {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P] 
   have hfinal : ‖h x - h x'‖ ≤ (C : ℝ) * (‖σc‖ * ‖Qc‖) * ρ := by
     refine hbound.trans ?_
     rw [mul_assoc (C : ℝ), mul_assoc ‖σc‖]
-    exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hM' (norm_nonneg _)) C.2
+    exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hM' (ContinuousLinearMap.opNorm_nonneg σc)) C.2
   have hcoord := (norm_le_pi_norm (h x - h x') ⟨a, ha⟩).trans hfinal
   have h9 : (h x - h x') ⟨a, ha⟩ = G t a - G t' a := by
     change G (e.symm x) a - G (e.symm x') a = G t a - G t' a
