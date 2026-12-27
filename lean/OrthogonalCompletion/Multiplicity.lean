@@ -24,7 +24,7 @@ theorem mlt_tsum_indicator_le {E : Type*} [Zero E] (f : E → E) (R W : Set E) (
     (hW : ∀ n, f '' (R ∩ t n) ⊆ W) (hM : {x | x ∈ R ∧ f x = y}.encard ≤ M) :
     ∑' n, (f '' (R ∩ t n)).indicator (fun _ => (1 : ℝ≥0∞)) y ≤ W.indicator (fun _ => (M : ℝ≥0∞)) y := by
   classical
-  rw [ENNReal.tsum_eq_iSup_sum]
+  rw [_root_.tsum_eq_iSup_sum]
   refine iSup_le fun F => ?_
   set G := F.filter (fun n => y ∈ f '' (R ∩ t n)) with hG
   have hsum : ∑ n ∈ F, (f '' (R ∩ t n)).indicator (fun _ => (1 : ℝ≥0∞)) y = (G.card : ℝ≥0∞) := by
@@ -114,10 +114,10 @@ theorem lintegral_abs_det_fderiv_le {E : Type*} [NormedAddCommGroup E] [NormedSp
     have hpos : 0 < ‖(B.symm : E →L[ℝ] E)‖₊⁻¹ := inv_pos.mpr h
     have hr : r (A n) = ‖(B.symm : E →L[ℝ] E)‖₊⁻¹ / 2 := by
       simp only [r]
-      rw [dif_pos hdet]
-      split_ifs with h2
+      split_ifs with h1 h2
       · exact absurd h2 (half_pos hpos).ne'
       · rfl
+      · exact absurd hdet h1
     rw [hr]
     exact half_lt_self hpos
   have hmeas : ∀ n, MeasurableSet (R ∩ t n) := fun n => hR.inter (ht n)

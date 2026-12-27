@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.Analysis.MeanInequalities
 
@@ -18,7 +19,7 @@ theorem abs_det_le_pow {ι : Type*} [Fintype ι] [DecidableEq ι] (T : Matrix ι
     (h : ∑ i, ∑ j, T i j ^ 2 ≤ (Fintype.card ι : ℝ) * B ^ 2) : |T.det| ≤ B ^ Fintype.card ι := by
   rcases Nat.eq_zero_or_pos (Fintype.card ι) with h0 | hpos
   · have : IsEmpty ι := Fintype.card_eq_zero_iff.mp h0
-    simp [h0]
+    simp
   have hq : (0 : ℝ) < (Fintype.card ι : ℝ) := by exact_mod_cast hpos
   have hG : (T.transpose * T).PosSemidef := by
     have := Matrix.posSemidef_conjTranspose_mul_self T

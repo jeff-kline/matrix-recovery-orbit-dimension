@@ -173,7 +173,8 @@ theorem hasFDerivAt_of_midpoint {ι : Type*} [Fintype ι] [DecidableEq ι] (F : 
     intro j
     simp only [qpr_entry J x _ i j]
     fun_prop
-  choose D hD using fun j => (hg j).hasFDerivAt
+  let D := fun j => fderiv ℝ (fun y => J (midpoint ℝ x y) i j) x
+  have hD : ∀ j, HasFDerivAt (fun y => J (midpoint ℝ x y) i j) (D j) x := fun j => (hg j).hasFDerivAt
   have hprod : ∀ j, HasFDerivAt (fun y => J (midpoint ℝ x y) i j * (y j - x j))
       (J (midpoint ℝ x x) i j • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : ι => ℝ) j
         + (x j - x j) • D j) x := fun j =>
