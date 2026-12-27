@@ -46,9 +46,9 @@ theorem cvl_G_eq (h : Matrix (Fin n) (Fin n) ℝ) (e b : {p : Fin n × Fin n // 
 theorem cvl_ext_continuous : Continuous (cvl_ext n) := by
   refine continuous_pi fun x => ?_
   by_cases hx : x.1 < x.2
-  · simp only [cvl_ext, dif_pos hx]
+  · simp only [cvl_ext, dite_eq_left hx]
     exact continuous_apply _
-  · simp only [cvl_ext, dif_neg hx]
+  · simp only [cvl_ext, dite_eq_right hx]
     exact continuous_const
 
 theorem cvl_C_continuous : Continuous (cvl_C n) :=
@@ -73,9 +73,9 @@ theorem cvl_K_isBigO (e : {p : Fin n × Fin n // p.1 < p.2} → ℝ) (k l : Fin 
   have h : ∀ y, ‖cvl_ext n (x - e) y‖ ≤ ‖x - e‖ := by
     intro y
     by_cases hy : y.1 < y.2
-    · simp only [cvl_ext, dif_pos hy]
+    · simp only [cvl_ext, dite_eq_left hy]
       exact norm_le_pi_norm (x - e) _
-    · simp only [cvl_ext, dif_neg hy, norm_zero]
+    · simp only [cvl_ext, dite_eq_right hy, norm_zero]
       exact norm_nonneg _
   rw [cvl_K_apply, norm_norm, two_mul]
   exact (norm_sub_le _ _).trans (add_le_add (h _) (h _))

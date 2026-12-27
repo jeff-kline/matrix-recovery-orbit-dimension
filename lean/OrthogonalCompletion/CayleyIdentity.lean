@@ -58,7 +58,7 @@ theorem cvl_diff (B B' E E' h : Matrix (Fin n) (Fin n) ℝ) (hB : B.transpose = 
   have h3 : (1 + B)⁻¹ * (B - B') * (1 + B')⁻¹ = (1 + E)⁻¹ * (E - E') * (1 + E')⁻¹ * h := by
     apply smul_right_injective (Matrix (Fin n) (Fin n) ℝ) (two_ne_zero (α := ℝ))
     change (2 : ℝ) • ((1 + B)⁻¹ * (B - B') * (1 + B')⁻¹) = (2 : ℝ) • ((1 + E)⁻¹ * (E - E') * (1 + E')⁻¹ * h)
-    rw [← Matrix.smul_mul, ← cvl_sub B B' hB hB', ← cvl_sub E E' hE hE', h1, h2, Matrix.sub_mul]
+    rw [← cvl_sub B B' hB hB', ← Matrix.smul_mul, ← cvl_sub E E' hE hE', h1, h2, Matrix.sub_mul]
   have h4 := congrArg (fun M => (1 + B) * M * (1 + B')) h3
   simp only [Matrix.mul_assoc] at h4
   rw [Matrix.nonsing_inv_mul _ (cvl_unit B' hB'), Matrix.mul_one,
@@ -171,10 +171,10 @@ theorem cvl_card (n : ℕ) : n * n ≤ n + 2 * Fintype.card {p : Fin n × Fin n 
   have hgf : Function.LeftInverse g f := by
     intro p
     by_cases h : p.1 < p.2
-    · simp only [f, dif_pos h, g, Sum.elim_inr, Sum.elim_inl]
+    · simp only [f, dite_eq_left h, g, Sum.elim_inr, Sum.elim_inl]
     by_cases h' : p.2 < p.1
-    · simp only [f, dif_neg h, dif_pos h', g, Sum.elim_inr, Prod.swap_swap]
-    · simp only [f, dif_neg h, dif_neg h', g, Sum.elim_inl]
+    · simp only [f, dite_eq_right h, dite_eq_left h', g, Sum.elim_inr, Prod.swap_swap]
+    · simp only [f, dite_eq_right h, dite_eq_right h', g, Sum.elim_inl]
       exact Prod.ext rfl (le_antisymm (not_lt.1 h') (not_lt.1 h))
   have := Fintype.card_le_of_injective f hgf.injective
   simp only [Fintype.card_prod, Fintype.card_fin, Fintype.card_sum] at this
@@ -216,7 +216,7 @@ theorem cvl_T_det (E B : Matrix (Fin n) (Fin n) ℝ) (hE : E.transpose = -E) (hB
   refine abs_det_le_pow _ (by norm_num) ?_
   rcases Nat.eq_zero_or_pos (Fintype.card {p : Fin n × Fin n // p.1 < p.2}) with h0 | h0
   · have := Fintype.card_eq_zero_iff.1 h0
-    simp [h0]
+    simp
   have hn : 2 ≤ n := by
     obtain ⟨p⟩ := Fintype.card_pos_iff.1 h0
     have h1 : p.1.1.val < p.1.2.val := p.2
@@ -238,10 +238,10 @@ theorem cvl_sum_ext (H : {p : Fin n × Fin n // p.1 < p.2} → ℝ) (g : Fin n �
   rw [← Finset.sum_subset (Finset.subset_univ
     (Finset.univ.image (fun p : {p : Fin n × Fin n // p.1 < p.2} => p.1)))]
   · rw [Finset.sum_image fun a _ b _ h => Subtype.ext h]
-    exact Finset.sum_congr rfl fun q _ => by rw [dif_pos q.2]
+    exact Finset.sum_congr rfl fun q _ => by rw [dite_eq_left q.2]
   · intro x _ hx
     have h : ¬x.1 < x.2 := fun h => hx (Finset.mem_image.2 ⟨⟨x, h⟩, Finset.mem_univ _, rfl⟩)
-    rw [dif_neg h, zero_mul]
+    rw [dite_eq_right h, zero_mul]
 
 end Pairs
 
@@ -275,8 +275,8 @@ theorem cvl_K_apply (a : {p : Fin n × Fin n // p.1 < p.2} → ℝ) (i j : Fin n
 
 theorem cvl_K_pos (a : {p : Fin n × Fin n // p.1 < p.2} → ℝ) (q : {p : Fin n × Fin n // p.1 < p.2}) :
     cvl_K n a q.1.1 q.1.2 = a q := by
-  have h1 : cvl_ext n a (q.1.1, q.1.2) = a q := dif_pos q.2
-  have h2 : cvl_ext n a (q.1.2, q.1.1) = 0 := dif_neg (not_lt.2 (le_of_lt q.2))
+  have h1 : cvl_ext n a (q.1.1, q.1.2) = a q := dite_eq_left q.2
+  have h2 : cvl_ext n a (q.1.2, q.1.1) = 0 := dite_eq_right (not_lt.2 (le_of_lt q.2))
   rw [cvl_K_apply, h1, h2, sub_zero]
 
 theorem cvl_K_of_skew (G : Matrix (Fin n) (Fin n) ℝ) (hG : G.transpose = -G) :
@@ -286,11 +286,11 @@ theorem cvl_K_of_skew (G : Matrix (Fin n) (Fin n) ℝ) (hG : G.transpose = -G) :
   rw [cvl_K_apply]
   unfold cvl_ext
   rcases lt_trichotomy i j with hij | hij | hij
-  · rw [dif_pos hij, dif_neg (not_lt.2 (le_of_lt hij)), sub_zero]
+  · rw [dite_eq_left hij, dite_eq_right (not_lt.2 (le_of_lt hij)), sub_zero]
   · subst hij
     rw [sub_self]
     linarith [h i i]
-  · rw [dif_neg (not_lt.2 (le_of_lt hij)), dif_pos hij, zero_sub]
+  · rw [dite_eq_right (not_lt.2 (le_of_lt hij)), dite_eq_left hij, zero_sub]
     change -G j i = G i j
     rw [h i j, neg_neg]
 
@@ -306,12 +306,12 @@ theorem cvl_K_bound (a : {p : Fin n × Fin n // p.1 < p.2} → ℝ) {r : ℝ} (h
   rw [cvl_K_apply]
   unfold cvl_ext
   rcases lt_trichotomy i j with hij | hij | hij
-  · rw [dif_pos hij, dif_neg (not_lt.2 (le_of_lt hij)), sub_zero]
+  · rw [dite_eq_left hij, dite_eq_right (not_lt.2 (le_of_lt hij)), sub_zero]
     exact ha _
   · subst hij
     rw [sub_self, abs_zero]
     exact hr
-  · rw [dif_neg (not_lt.2 (le_of_lt hij)), dif_pos hij, zero_sub, abs_neg]
+  · rw [dite_eq_right (not_lt.2 (le_of_lt hij)), dite_eq_left hij, zero_sub, abs_neg]
     exact ha _
 
 theorem cvl_sum_T (P : Matrix (Fin n) (Fin n) ℝ) (H : {p : Fin n × Fin n // p.1 < p.2} → ℝ)
@@ -320,7 +320,6 @@ theorem cvl_sum_T (P : Matrix (Fin n) (Fin n) ℝ) (H : {p : Fin n × Fin n // p
   have h1 : (P * cvl_K n H * P.transpose) p.1.1 p.1.2 =
       ∑ k, ∑ l, cvl_ext n H (k, l) * (P p.1.1 k * P p.1.2 l) -
         ∑ k, ∑ l, cvl_ext n H (k, l) * (P p.1.1 l * P p.1.2 k) := by
-    conv_rhs => arg 2; rw [Finset.sum_comm]
     conv_rhs => arg 1; rw [Finset.sum_comm]
     rw [← Finset.sum_sub_distrib, Matrix.mul_apply]
     refine Finset.sum_congr rfl fun l _ => ?_
