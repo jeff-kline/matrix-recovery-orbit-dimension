@@ -166,7 +166,7 @@ theorem fpr_orthonormal {n : ℕ} {U V : Matrix (Fin n) (Fin n) ℝ} (hU : U.tra
   rw [h, Matrix.one_apply]
   rcases c with p | p <;> rcases c' with q | q <;>
     simp only [fpr_sgn, fpr_p, Sum.elim_inl, Sum.elim_inr, id_eq, Sum.inl.injEq, Sum.inr.injEq,
-      reduceCtorEq, ite_false] <;> ring
+      reduceCtorEq, ite_false] <;> split_ifs <;> ring
 
 theorem fpr_d_sq {n : ℕ} (t : Fin n → ℕ) :
     Matrix.diagonal (fpr_d t) * Matrix.diagonal (fpr_d t) = Matrix.diagonal (fpr_d t) := by
@@ -241,7 +241,7 @@ theorem fpr_tangent {n : ℕ} (s : Fin n → ℝ) (U V : Matrix (Fin n) (Fin n) 
   rw [e, e]
   ring
 
-theorem fpr_far_speed {w x y : ℝ} (hw : 0 < w) (hx : 0 ≤ x) (hy : 0 ≤ y) (h : ⌊x / w⌋₊ + 2 ≤ ⌊y / w⌋₊) :
+theorem fpr_far_speed {w x y : ℝ} (hw : 0 < w) (hy : 0 ≤ y) (h : ⌊x / w⌋₊ + 2 ≤ ⌊y / w⌋₊) :
     w ≤ y - x := by
   have h1 : (⌊y / w⌋₊ : ℝ) ≤ y / w := Nat.floor_le (div_nonneg hy hw.le)
   have h2 : x / w < (⌊x / w⌋₊ : ℝ) + 1 := Nat.lt_floor_add_one _
@@ -262,9 +262,9 @@ theorem fpr_speed_le {n : ℕ} {w : ℝ} (hw : 0 < w) {s : Fin n → ℝ} (hs : 
     · rename_i h
       rw [mul_one]
       rcases h with h | h
-      · have := fpr_far_speed hw (hs _) (hs _) h
+      · have := fpr_far_speed hw (hs _) h
         nlinarith
-      · have := fpr_far_speed hw (hs _) (hs _) h
+      · have := fpr_far_speed hw (hs _) h
         nlinarith
     · rw [mul_zero]
       positivity

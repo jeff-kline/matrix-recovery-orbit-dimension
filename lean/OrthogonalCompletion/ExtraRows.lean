@@ -76,7 +76,7 @@ theorem frameMatrix_gram {n : ℕ} {U V : Matrix (Fin n) (Fin n) ℝ} (hU : U.tr
   unfold frameMatrix
   rw [Matrix.fromBlocks_transpose, Matrix.fromBlocks_multiply]
   simp only [Matrix.transpose_zero, Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add]
-  rw [exr_block hU, exr_block hV, ← Matrix.fromBlocks_one, Matrix.fromBlocks_smul, smul_zero, smul_zero]
+  rw [exr_block hU, exr_block hV, ← Matrix.fromBlocks_one, Matrix.fromBlocks_smul, smul_zero]
 
 /-- The formula of Cauchy and Binet, over all choices of rows. -/
 theorem exr_cauchy_binet {κ : Type*} [Fintype κ] [DecidableEq κ] {l : ℕ} (Y : Matrix κ (Fin l) ℝ) :
