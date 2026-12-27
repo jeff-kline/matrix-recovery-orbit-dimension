@@ -122,7 +122,7 @@ theorem cnt_rowDim {n : ℕ} (s : Fin n → ℝ) (hs : ∀ i, 0 ≤ s i) :
     have h1 : ∑ v ∈ (Finset.univ.image s).erase 0, g v =
         ∑ v ∈ (Finset.univ.image s).erase 0, valueCount s v * (valueCount s v - 1) := by
       refine Finset.sum_congr rfl fun v hv => ?_
-      simp only [hg, if_neg (Finset.mem_erase.1 hv).1]
+      simp only [hg, ite_eq_right (Finset.mem_erase.1 hv).1]
     by_cases h0 : (0 : ℝ) ∈ Finset.univ.image s
     · rw [← Finset.add_sum_erase _ g h0, h1]
       simp only [hg, ↓reduceIte]
@@ -158,33 +158,24 @@ theorem cnt_colors {N K : ℕ} (f : Fin N → Fin K) (q : ℕ) (hq : q ≤ N + 2
     rw [hF] at hC
     exact (Finset.mem_filter.1 hC).2
   refine ⟨C, hCq, ?_⟩
-  by_cases hall : ∀ c, c ∈ C
+  by_cases hall : ∀ j, f j ∈ C
   · have h1 : (Finset.univ.filter fun j => f j ∈ C) = Finset.univ :=
       Finset.filter_true_of_mem fun j _ => hall _
     rw [h1, Finset.card_univ, Fintype.card_fin]
     have h2 : (q : ℝ) ≤ N + 2 := by exact_mod_cast hq
     linarith
-  · obtain ⟨c, hc⟩ := not_forall.1 hall
+  · obtain ⟨j0, hj0⟩ := not_forall.1 hall
+    obtain ⟨c, hcdef⟩ : ∃ c, c = f j0 := ⟨_, rfl⟩
     have hbig : q < (Finset.univ.filter fun j => f j ∈ insert c C).card := by
       by_contra h
       have h1 := hmax (insert c C) (by
         rw [hF]
         exact Finset.mem_filter.2 ⟨Finset.mem_univ _, not_lt.1 h⟩)
       have h2 : (Finset.univ.filter fun j => f j ∈ C) ⊂ Finset.univ.filter fun j => f j ∈ insert c C := by
-        refine Finset.ssubset_iff_subset_ne.2 ⟨fun j hj => ?_, fun heq => ?_⟩
+        refine (Finset.ssubset_iff_of_subset fun j hj => ?_).2 ⟨j0, ?_, ?_⟩
         · exact Finset.mem_filter.2 ⟨Finset.mem_univ _, Finset.mem_insert_of_mem (Finset.mem_filter.1 hj).2⟩
-        · have h3 : (Finset.univ.filter fun j => f j = c) = ∅ := by
-            refine Finset.filter_eq_empty_iff.2 fun j _ hj => hc ?_
-            have h4 : j ∈ Finset.univ.filter fun j => f j ∈ insert c C :=
-              Finset.mem_filter.2 ⟨Finset.mem_univ _, hj ▸ Finset.mem_insert_self _ _⟩
-            rw [← heq] at h4
-            exact hj ▸ (Finset.mem_filter.1 h4).2
-          have h5 := hmax (insert c C) (by
-            rw [hF]
-            refine Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_⟩
-            rw [← heq]
-            exact hCq)
-          exact h (by rw [← heq]; exact hCq)
+        · exact Finset.mem_filter.2 ⟨Finset.mem_univ _, hcdef ▸ Finset.mem_insert_self _ _⟩
+        · exact fun h => hj0 (Finset.mem_filter.1 h).2
       exact absurd (Finset.card_lt_card h2) (not_lt.2 h1)
     have hle : (Finset.univ.filter fun j => f j ∈ insert c C).card ≤
         (Finset.univ.filter fun j => f j = c).card + (Finset.univ.filter fun j => f j ∈ C).card := by
@@ -314,7 +305,9 @@ theorem cnt_blocks_idem {n : ℕ} {P : Matrix (Fin n) (Fin n) ℝ} (hP : P * P =
 
 theorem cnt_blocks_trace {n : ℕ} (P : Matrix (Fin n) (Fin n) ℝ) : (cnt_blocks P).trace = n * P.trace := by
   simp only [Matrix.trace, Matrix.diag, cnt_blocks, Matrix.of_apply, ↓reduceIte]
-  rw [Fintype.sum_prod_type, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  rw [Fintype.sum_prod_type]
+  change (∑ _x : Fin n, ∑ y, P y y) = n * ∑ y, P y y
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
 
 /-- If the compression of the blocks to the missing positions is positive definite, then every row has at least
 `n - rank P` revealed positions. -/
@@ -336,7 +329,8 @@ theorem cnt_posDef {n : ℕ} (P : Matrix (Fin n) (Fin n) ℝ) (S : Finset (Fin n
     ext b b'
     simp only [Matrix.submatrix_apply, he, cnt_blocks, Matrix.of_apply, ↓reduceIte]
   rw [h3] at h2
-  have h4 := Matrix.rank_of_isUnit _ h2.isUnit
+  have h4 : (P.submatrix (Subtype.val : T → Fin n) Subtype.val).rank = Fintype.card T :=
+    Matrix.rank_of_isUnit _ h2.isUnit
   have h5 := Matrix.rank_submatrix_le P (Subtype.val : T → Fin n) Subtype.val
   rw [h4, Fintype.card_coe] at h5
   have h6 := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin n))) fun b => (a, b) ∈ S
