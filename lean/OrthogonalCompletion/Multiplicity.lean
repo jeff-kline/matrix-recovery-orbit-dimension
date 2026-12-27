@@ -114,10 +114,9 @@ theorem lintegral_abs_det_fderiv_le {E : Type*} [NormedAddCommGroup E] [NormedSp
     have hpos : 0 < ‖(B.symm : E →L[ℝ] E)‖₊⁻¹ := inv_pos.mpr h
     have hr : r (A n) = ‖(B.symm : E →L[ℝ] E)‖₊⁻¹ / 2 := by
       simp only [r]
-      split_ifs with h1 h2
+      split_ifs with h2
       · exact absurd h2 (half_pos hpos).ne'
       · rfl
-      · exact absurd hdet h1
     rw [hr]
     exact half_lt_self hpos
   have hmeas : ∀ n, MeasurableSet (R ∩ t n) := fun n => hR.inter (ht n)
