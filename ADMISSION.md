@@ -12,6 +12,8 @@
 | A1 · Claims and evidence | PASS | [A map](audit/lean-fidelity-map.md) connects each of the 117 listed Lean declarations with the paper. AI reviewers compared the main formal statements with the paper ([review record](audit/README.md)). An AI reviewer [compared every sentence about Lean](audit/lean-prose-check.md) with the Lean files, and what it found wrong was corrected. The report lists what it could not check. |
 | R1 · Reproduction and archive | pending | The Lean build passed on GitHub ([verification record](VERIFICATION.md)). Tag, archive and DOI are still to come. |
 
+The author approved the new wording on 27 December 2026: the last sentence of the abstract, the section on the formal proofs and the release history in the paper, the README section and bullet on Lean, the new text in the README of the Lean folder, and the release notes.
+
 ## Version 1.0.0
 
 This is the record for version 1.0.0 of *A random orthogonal matrix is determined by about half of its entries*, as admitted on 26 December 2026.
