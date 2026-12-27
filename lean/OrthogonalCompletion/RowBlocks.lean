@@ -81,11 +81,11 @@ theorem rig_symm {n q K : ℕ} {s : Fin n → ℝ} {f : Fin q → Fin K} {g : Fi
     have h := congrArg Matrix.transpose hE
     rwa [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.diagonal_transpose, Matrix.diagonal_transpose] at h
   generalize rigE f g ι = E at hE hE' ⊢
-  generalize (Matrix.diagonal fun x => s (ι x)) = Σ' at h1 h2 hE hE'
-  have e1 : E * τ * E.transpose * Matrix.diagonal s = E * (τ * Σ') * E.transpose := by
+  generalize (Matrix.diagonal fun x => s (ι x)) = L at h1 h2 hE hE'
+  have e1 : E * τ * E.transpose * Matrix.diagonal s = E * (τ * L) * E.transpose := by
     rw [Matrix.mul_assoc (E * τ), hE']
     simp only [Matrix.mul_assoc]
-  have e2 : Matrix.diagonal s * (E * τ * E.transpose) = E * (Σ' * τ) * E.transpose := by
+  have e2 : Matrix.diagonal s * (E * τ * E.transpose) = E * (L * τ) * E.transpose := by
     rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hE]
     simp only [Matrix.mul_assoc]
   constructor
@@ -144,8 +144,7 @@ theorem rigLift_dot {n q : ℕ} {e : Fin q → Fin n} (he : Function.Injective e
     (fun r hr => ?_) fun a => ?_).symm
   · change rigLift e p r * rigLift e p' r = 0
     rw [rigLift_zero p fun a h => hr ⟨a, h⟩, zero_mul]
-  · change p a * p' a = rigLift e p (e a) * rigLift e p' (e a)
-    rw [rigLift_apply he, rigLift_apply he]
+  · rw [rigLift_apply he, rigLift_apply he]
 
 /-- The set of the reserved positions. -/
 noncomputable def rigR {n q K : ℕ} (f : Fin q → Fin K) (g : Fin K → ℕ) (r : ℕ → Fin n) : Finset (Fin n) :=
