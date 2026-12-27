@@ -55,17 +55,19 @@ theorem rig_iff_rank {n : ℕ} (Ω : Finset (Fin n × Fin n)) (i j : Fin n) (X :
   obtain ⟨Ω', hΩ'⟩ : ∃ Ω', Ω' = Ω.filter fun a => a.1 ≠ i ∧ a.1 ≠ j := ⟨_, rfl⟩
   obtain ⟨Λ, hΛ⟩ : ∃ Λ, Λ = Finset.univ.filter fun a : Fin n × Fin n => a.1 ≠ i ∧ a.1 ≠ j := ⟨_, rfl⟩
   rw [← hΩ', ← hΛ]
-  have hsub : ∀ a ∈ Ω', a ∈ Λ := by
-    intro a ha
-    rw [hΩ'] at ha
-    rw [hΛ]
-    exact Finset.mem_filter.2 ⟨Finset.mem_univ _, (Finset.mem_filter.1 ha).2⟩
+  have hΩm : ∀ a, a ∈ Ω' ↔ a ∈ Ω ∧ a.1 ≠ i ∧ a.1 ≠ j := fun a => by rw [hΩ', Finset.mem_filter]
+  have hΛm : ∀ a, a ∈ Λ ↔ a.1 ≠ i ∧ a.1 ≠ j := fun a => by
+    rw [hΛ, Finset.mem_filter]
+    exact ⟨fun h => h.2, fun h => ⟨Finset.mem_univ _, h⟩⟩
+  have hsub : ∀ a ∈ Ω', a ∈ Λ := fun a ha => (hΛm a).2 ((hΩm a).1 ha).2
   let W := (LinearMap.range (tangentMap X)).map (entriesMap n)
   let ρ : (Λ → ℝ) →ₗ[ℝ] (Ω' → ℝ) := LinearMap.funLeft ℝ ℝ fun a : Ω' => (⟨a.1, hsub a.1 a.2⟩ : Λ)
   let WΛ := W.map (LinearMap.funLeft ℝ ℝ (Subtype.val : Λ → Fin n × Fin n))
   have hρ : W.map (LinearMap.funLeft ℝ ℝ (Subtype.val : Ω' → Fin n × Fin n)) = WΛ.map ρ := by
-    rw [← Submodule.map_comp]
-    rfl
+    have hcomp : LinearMap.funLeft ℝ ℝ (Subtype.val : Ω' → Fin n × Fin n) =
+        ρ ∘ₗ LinearMap.funLeft ℝ ℝ (Subtype.val : Λ → Fin n × Fin n) := rfl
+    rw [hcomp]
+    exact Submodule.map_comp _ _ _
   have hrn := LinearMap.finrank_range_add_finrank_ker (ρ.domRestrict WΛ)
   rw [LinearMap.range_domRestrict, ← hρ] at hrn
   have hrn' : revealedRank Ω' X + Module.finrank ℝ (LinearMap.ker (ρ.domRestrict WΛ)) = revealedRank Λ X := hrn
@@ -74,24 +76,14 @@ theorem rig_iff_rank {n : ℕ} (Ω : Finset (Fin n × Fin n)) (i j : Fin n) (X :
     constructor
     · intro h M hM h0 a b ha hb
       have h1 := h ⟨_, ⟨entriesMap n M, ⟨M, hM, rfl⟩, rfl⟩⟩ (funext fun a => by
-        have ha' := a.2
-        rw [hΩ'] at ha'
-        obtain ⟨h1, h2, h3⟩ := Finset.mem_filter.1 ha'
+        obtain ⟨h1, h2, h3⟩ := (hΩm a.1).1 a.2
         exact h0 a.1 h1 h2 h3)
-      have hab : (a, b) ∈ Λ := by
-        rw [hΛ]
-        exact Finset.mem_filter.2 ⟨Finset.mem_univ _, ha, hb⟩
+      have hab : (a, b) ∈ Λ := (hΛm (a, b)).2 ⟨ha, hb⟩
       exact congrFun (congrArg Subtype.val h1) ⟨(a, b), hab⟩
     · rintro h ⟨_, _, ⟨M, hM, rfl⟩, rfl⟩ h0
       refine Subtype.ext (funext fun a => ?_)
-      have ha' := a.2
-      rw [hΛ] at ha'
-      obtain ⟨_, h2, h3⟩ := Finset.mem_filter.1 ha'
-      refine h M hM (fun a haΩ ha1 ha2 => ?_) a.1.1 a.1.2 h2 h3
-      have haΩ' : a ∈ Ω' := by
-        rw [hΩ']
-        exact Finset.mem_filter.2 ⟨haΩ, ha1, ha2⟩
-      exact congrFun h0 ⟨a, haΩ'⟩
+      obtain ⟨h2, h3⟩ := (hΛm a.1).1 a.2
+      exact h M hM (fun a haΩ ha1 ha2 => congrFun h0 ⟨a, (hΩm a).2 ⟨haΩ, ha1, ha2⟩⟩) a.1.1 a.1.2 h2 h3
   constructor
   · intro h
     have h0 := hker.2 h

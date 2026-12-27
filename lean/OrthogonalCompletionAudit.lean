@@ -56,3 +56,8 @@ import OrthogonalCompletion
 #print axioms OrthogonalCompletion.exists_grid
 #print axioms OrthogonalCompletion.entry_choice
 #print axioms OrthogonalCompletion.random_matrix_determined
+#print axioms OrthogonalCompletion.ae_locallyRowGood
+#print axioms OrthogonalCompletion.most_masks_rowCount
+#print axioms OrthogonalCompletion.most_masks_linkedTwice
+#print axioms OrthogonalCompletion.ae_sq_ne
+#print axioms OrthogonalCompletion.ae_not_signed

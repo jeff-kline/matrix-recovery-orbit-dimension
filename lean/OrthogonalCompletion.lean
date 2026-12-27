@@ -37,3 +37,8 @@ public import OrthogonalCompletion.OrbitChart
 public import OrthogonalCompletion.OrbitLocal
 public import OrthogonalCompletion.OrbitAlternatives
 public import OrthogonalCompletion.TwoRotations
+public import OrthogonalCompletion.RowSpace
+public import OrthogonalCompletion.RowCounts
+public import OrthogonalCompletion.TwoLinks
+public import OrthogonalCompletion.Entries
+public import OrthogonalCompletion.Recovery

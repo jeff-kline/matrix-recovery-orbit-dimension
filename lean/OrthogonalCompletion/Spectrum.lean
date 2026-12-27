@@ -1,7 +1,6 @@
 module
 
-public import OrthogonalCompletion.OrbitDefs
-public import OrthogonalCompletion.Impossibility
+public import OrthogonalCompletion.Recovery
 
 /-!
 # A matrix with prescribed singular values and random singular vectors is determined by its revealed entries
@@ -41,8 +40,8 @@ uniformly random positions, except with probability at most `ε`. How large `n` 
 theorem random_matrix_determined (δ ε : ℝ) (hδ : 0 < δ) (hε : 0 < ε) :
     ∃ n₀ : ℕ, ∀ n m : ℕ, n₀ ≤ n → ∀ s : Fin n → ℝ, (∀ i, 0 ≤ s i) → (exactCount s : ℝ) + δ * (n : ℝ) ^ 2 ≤ m →
       ∀ (μ : Measure (Matrix.orthogonalGroup (Fin n) ℝ)) [μ.IsHaarMeasure] [IsProbabilityMeasure μ],
-        spectrumAmbiguity s μ m ≤ ε := by
-  sorry
+        spectrumAmbiguity s μ m ≤ ε :=
+  rec_main δ ε hδ hε
 
 end OrthogonalCompletion
 
