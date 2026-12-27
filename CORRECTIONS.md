@@ -8,7 +8,7 @@ Theorems 4 and 25 and Corollary 26 assume a theorem from a recent preprint. If t
 
 ## Versions
 
-- 1.1.0 (release candidate): adds proofs in Lean 4 of parts of the paper, in the folder `lean/`, with a table of what is formalized in the README. The paper has a new section on them and a new last sentence in its abstract. No theorem or proof of version 1.0.0 changed.
+- 1.1.0: admitted 27 December 2026; tag `v1.1.0` (commit c7a31d1), version DOI [10.5281/zenodo.25682922](https://doi.org/10.5281/zenodo.25682922). It adds proofs in Lean 4 of parts of the paper, in the folder `lean/`, with a table of what is formalized in the README. The paper has a new section on them and a new last sentence in its abstract. No theorem or proof of version 1.0.0 changed. The tagged copy calls itself a release candidate, and its PDF carries no DOI for version 1.1.0. The living copy shows the DOI and the release times.
 - 1.0.0: admitted 26 December 2026; tag `v1.0.0` (commit 3c66194), version DOI [10.5281/zenodo.25664659](https://doi.org/10.5281/zenodo.25664659). The tagged copy calls itself a release candidate, and its PDF carries no DOI. The living copy shows the version, the DOI and the release dates.
 
 Corrections made before the first release are listed in the [review record](audit/README.md).

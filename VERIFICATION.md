@@ -14,7 +14,7 @@ The remaining cited results are published theorems, named where they are used.
 
 `make lean` builds the files in `lean/` with Lean 4.36.0 and the Mathlib version pinned in `lean/lake-manifest.json`. It uses the same script as the CI build, `lean/scripts/build.sh`, which fails on any warning. It then prints the axioms behind each listed declaration and compares the report with [`evidence/lean-axioms.txt`](evidence/lean-axioms.txt).
 
-The pinned report comes from [CI run 52066006289](https://github.com/jeff-kline/matrix-recovery-orbit-dimension/actions/runs/52066006289) on commit 5bf85e0. The build had no warnings and no `sorry`. The report covers 117 declarations, and each rests on the three standard axioms only. [Run 52066828909](https://github.com/jeff-kline/matrix-recovery-orbit-dimension/actions/runs/52066828909) repeated the build on the branch `lean`, commit 9c88937, and passed. Since these runs only the header comments of two Lean files and the README of the folder have changed. We have run the build only on GitHub, not through `make lean`.
+The pinned report comes from [CI run 52066006289](https://github.com/jeff-kline/matrix-recovery-orbit-dimension/actions/runs/52066006289) on commit 5bf85e0. The build had no warnings and no `sorry`. The report covers 117 declarations, and each rests on the three standard axioms only. [Run 52066828909](https://github.com/jeff-kline/matrix-recovery-orbit-dimension/actions/runs/52066828909) repeated the build on the branch `lean`, commit 9c88937, and passed. [Run 52089550705](https://github.com/jeff-kline/matrix-recovery-orbit-dimension/actions/runs/52089550705) built the tagged commit of version 1.1.0, c7a31d1, and passed with the same report. We have run the build only on GitHub, not through `make lean`.
 
 AI reviewers compared the main formal statements with the paper, in six checks. They judged the statements, not the proofs. The [review record](audit/README.md) links the reports, and [a map](audit/lean-fidelity-map.md) connects each listed declaration with a result of the paper.
 
@@ -28,8 +28,9 @@ AI reviewers compared the main formal statements with the paper, in six checks. 
 
 | PDF | SHA-256 |
 |---|---|
-| `paper/main.pdf`, version 1.1.0 candidate | `cb5652f67be637e32adb283ab297e78376942322090ad52146b8ea704441c645` |
+| `paper/main.pdf`, version 1.1.0, living copy with the DOI | `127b9bb7b29db05065aa86988b78a955bfb36b0a2c9d846a17c119028222639a` |
+| version 1.1.0, tagged copy | `cb5652f67be637e32adb283ab297e78376942322090ad52146b8ea704441c645` |
 | version 1.0.0, living copy with the DOI | `23120254eb0082f31c6ff6e77ace5ea29ff56a892a30331defe0490564c336e8` |
 | version 1.0.0, tagged copy | `edcfe42afc679653285a34f665d8cd78005febecb33f2c35b559bff7d6148775` |
 
-Version 1.1.0 differs from version 1.0.0 in the title block, the last sentence of the abstract, the section "Formal verification" and the section "Release history". `make paper` on the Zenodo archive of version 1.0.0 reproduces the tagged copy.
+Version 1.1.0 differs from version 1.0.0 in the title block, the last sentence of the abstract, the section "Formal verification" and the section "Release history". `make paper` on the Zenodo archive of each version reproduces its tagged copy.

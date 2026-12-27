@@ -1,8 +1,8 @@
 # Release record
 
-**Current verdict: ADMITTED for version 1.0.0**, 26 December 2026. Version 1.1.0 is a release candidate and is not yet admitted. Jeffery Kline. Independent expert review is pending. Admission under the [public research standard](https://jeff-kline.github.io/posts/research-program/index.html) is a release decision. It does not certify correctness or priority.
+**Current verdict: ADMITTED.** Version 1.1.0, 27 December 2026. Version 1.0.0 was admitted on 26 December 2026. Jeffery Kline. Independent expert review is pending. Admission under the [public research standard](https://jeff-kline.github.io/posts/research-program/index.html) is a release decision. It does not certify correctness or priority.
 
-## Version 1.1.0 (release candidate)
+## Version 1.1.0
 
 27 December 2026. This version adds proofs in Lean 4 of Theorem 3, Theorem 1(b), Lemma 9 and steps of other proofs. No theorem or proof in the paper changed. The paper has a new section on the formal proofs and a new last sentence in its abstract.
 
@@ -10,9 +10,15 @@
 |---|---|---|
 | P1 · Prior work and credit | PASS | The version makes no new claim of priority. [A search on 27 December 2026](audit/P1-SEARCH-LOG.md) found nothing earlier and no Lean version of the theorems. The log names the searches that were not performed. |
 | A1 · Claims and evidence | PASS | [A map](audit/lean-fidelity-map.md) connects each of the 117 listed Lean declarations with the paper. AI reviewers compared the main formal statements with the paper ([review record](audit/README.md)). An AI reviewer [compared every sentence about Lean](audit/lean-prose-check.md) with the Lean files, and what it found wrong was corrected. The report lists what it could not check. |
-| R1 · Reproduction and archive | pending | The Lean build passed on GitHub ([verification record](VERIFICATION.md)). Tag, archive and DOI are still to come. |
+| R1 · Reproduction and archive | PASS | The Lean build passed on GitHub on the tagged commit, with the axiom report on file ([verification record](VERIFICATION.md)). `make verify` and `make paper` were repeated on the extracted Zenodo archive, and the PDF is byte-identical to the tagged one. Tag, archive and DOI: see Publication below. |
 
 The author approved the new wording on 27 December 2026: the last sentence of the abstract, the section on the formal proofs and the release history in the paper, the README section and bullet on Lean, the new text in the README of the Lean folder, and the release notes.
+
+**Publication.**
+- GitHub published v1.1.0 on 27 December 2026 at 09:46 UTC. The annotated tag `v1.1.0` (tag object 3a3e9da, tagger the author's GitHub noreply identity) points to commit c7a31d1a15f49541ce5b73b327a0c2ac49a7625b. [Release](https://github.com/jeff-kline/matrix-recovery-orbit-dimension/releases/tag/v1.1.0)
+- Zenodo record 25682922: version DOI [10.5281/zenodo.25682922](https://doi.org/10.5281/zenodo.25682922), all versions [10.5281/zenodo.25664658](https://doi.org/10.5281/zenodo.25664658). Title, creator, version v1.1.0, date, license GPL-3.0 and repository link match, and both DOIs resolve.
+- The Zenodo file `jeff-kline/matrix-recovery-orbit-dimension-v1.1.0.zip` (1587568 bytes, MD5 df2b90f32cbd85ee9e7f38c8165b0c9a, SHA-256 aad7996dc22300972ee34d34b87617f849b071193cd1d1f019f3855a8ee4ee80) is byte-identical to the GitHub `zipball/v1.1.0` downloaded twice and pinned before the release. As a secondary check, `git archive v1.1.0` gave identical bytes twice; it is not expected to equal the provider zipball.
+- Site entry: [jeff-kline.github.io](https://jeff-kline.github.io/#project-matrix-recovery-orbit-dimension), commit a7bf8b5, deployed and read back on 27 December 2026, with the repository link, the version DOI and a sentence on the Lean proofs that the author approved.
 
 ## Version 1.0.0
 

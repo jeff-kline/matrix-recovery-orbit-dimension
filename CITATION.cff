@@ -3,7 +3,12 @@ message: "Please cite this work using the version information below."
 title: "A random orthogonal matrix is determined by about half of its entries"
 type: software
 version: "1.1.0"
+date-released: 2026-12-27
+doi: "10.5281/zenodo.25682922"
 identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25682922"
+    description: "Version 1.1.0"
   - type: doi
     value: "10.5281/zenodo.25664659"
     description: "Version 1.0.0"
