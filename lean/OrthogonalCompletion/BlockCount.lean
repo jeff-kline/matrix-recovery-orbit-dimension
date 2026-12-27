@@ -79,7 +79,7 @@ theorem blc_diagonal (ν : Measure ℝ) [IsProbabilityMeasure ν] :
   rw [Measure.prod_apply hD, lintegral_congr hsec, lintegral_congr hind, lintegral_indicator hA.measurableSet,
     lintegral_countable _ hA, ENNReal.ofReal_tsum_of_nonneg (fun x => sq_nonneg _) hsum]
   rw [tsum_congr fun a : {x : ℝ | 0 < ν {x}} => hterm a]
-  exact ENNReal.tsum_comp_le_tsum_of_injective Subtype.val_injective fun x : ℝ => ENNReal.ofReal (ν.real {x} ^ 2)
+  exact tsum_comp_le_tsum_of_injective Subtype.val_injective fun x : ℝ => ENNReal.ofReal (ν.real {x} ^ 2)
 
 /-- A strip around the diagonal whose mass is close to that of the diagonal. -/
 theorem blc_width (ν : Measure ℝ) [IsProbabilityMeasure ν] (T : ℝ) (hT : ∑' x : ℝ, ν.real {x} ^ 2 < T) :
@@ -173,23 +173,23 @@ theorem blc_term_le {n : ℕ} {w : ℝ} (hw : 0 < w) (s : Fin n → ℝ) (hs : �
   have hd : (if |s i - s j| ≤ 2 * w then (0 : ℝ) else 1) ≤
       if Far (blockLabel w s i) (blockLabel w s j) then 1 else 0 := by
     by_cases h : |s i - s j| ≤ 2 * w
-    · rw [ite_cond_eq_true _ _ (eq_true h)]
+    · rw [ite_eq_left_of_eq_true _ _ (eq_true h)]
       exact h10 _
     · have hF : Far (blockLabel w s i) (blockLabel w s j) := by
         rcases lt_abs.1 (not_le.1 h) with h' | h'
         · exact Or.inr (hfar j i h')
         · exact Or.inl (hfar i j (by linarith))
-      rw [ite_cond_eq_false _ _ (eq_false h), ite_cond_eq_true _ _ (eq_true hF)]
+      rw [ite_eq_right_of_eq_false _ _ (eq_false h), ite_eq_left_of_eq_true _ _ (eq_true hF)]
   have hsum : (if s i + s j ≤ 2 * w then (0 : ℝ) else 1) ≤
       if 1 ≤ blockLabel w s i + blockLabel w s j then 1 else 0 := by
     by_cases h : s i + s j ≤ 2 * w
-    · rw [ite_cond_eq_true _ _ (eq_true h)]
+    · rw [ite_eq_left_of_eq_true _ _ (eq_true h)]
       exact h10 _
     · have h1 : 1 ≤ blockLabel w s i + blockLabel w s j := by
         rcases lt_or_ge w (s i) with h' | h'
         · exact le_add_right (hone i h')
         · exact le_add_left (hone j (by linarith [not_le.1 h]))
-      rw [ite_cond_eq_false _ _ (eq_false h), ite_cond_eq_true _ _ (eq_true h1)]
+      rw [ite_eq_right_of_eq_false _ _ (eq_false h), ite_eq_left_of_eq_true _ _ (eq_true h1)]
   have hpos : 0 ≤ s i + s j := add_nonneg (hs i) (hs j)
   have e1 : |s i - -s j| = s i + s j := by rw [sub_neg_eq_add, abs_of_nonneg hpos]
   have e2 : |-s i - s j| = s i + s j := by
@@ -198,11 +198,11 @@ theorem blc_term_le {n : ℕ} {w : ℝ} (hw : 0 < w) (s : Fin n → ℝ) (hs : �
     rw [show -s i - -s j = -(s i - s j) by ring, abs_neg]
   rw [blc_term, e1, e2, e3]
   by_cases hij : i = j
-  · rw [ite_cond_eq_true _ _ (eq_true hij)]
+  · rw [ite_eq_left_of_eq_true _ _ (eq_true hij)]
     have a := h10 (Far (blockLabel w s i) (blockLabel w s j))
     have b := h10 (1 ≤ blockLabel w s i + blockLabel w s j)
     linarith [h01 (|s i - s j| ≤ 2 * w), h01 (s i + s j ≤ 2 * w)]
-  · rw [ite_cond_eq_false _ _ (eq_false hij)]
+  · rw [ite_eq_right_of_eq_false _ _ (eq_false hij)]
     linarith
 
 theorem blc_sum_term_le {n : ℕ} {w : ℝ} (hw : 0 < w) (s : Fin n → ℝ) (hs : ∀ i, 0 ≤ s i) :
@@ -223,7 +223,7 @@ theorem blc_sum_term_le {n : ℕ} {w : ℝ} (hw : 0 < w) (s : Fin n → ℝ) (hs
       unfold Far
       omega
     rw [hA]
-    simp only [ite_cond_eq_false _ _ (eq_false h1), zero_add]
+    simp only [ite_eq_right_of_eq_false _ _ (eq_false h1), zero_add]
     split_ifs <;> norm_num
   have h1 : ∑ i, ∑ j, blc_term w s i j ≤ ∑ i, ∑ j, (2 * A i j + if i = j then 4 else 0) := by
     refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
@@ -259,9 +259,9 @@ theorem blc_count {n : ℕ} (s : Fin n → ℝ) (hs : ∀ i, 0 ≤ s i) (hn : n 
         intro y
         by_cases hy : |x - y| ≤ 2 * w
         · rw [Set.indicator_of_notMem (show y ∉ Prod.mk x ⁻¹' {p : ℝ × ℝ | |p.1 - p.2| ≤ 2 * w}ᶜ from
-            fun hc => hc hy), ite_cond_eq_true _ _ (eq_true hy), ENNReal.ofReal_zero]
+            fun hc => hc hy), ite_eq_left_of_eq_true _ _ (eq_true hy), ENNReal.ofReal_zero]
         · rw [Set.indicator_of_mem (show y ∈ Prod.mk x ⁻¹' {p : ℝ × ℝ | |p.1 - p.2| ≤ 2 * w}ᶜ from hy),
-            ite_cond_eq_false _ _ (eq_false hy), ENNReal.ofReal_one, Pi.one_apply]
+            ite_eq_right_of_eq_false _ _ (eq_false hy), ENNReal.ofReal_one, Pi.one_apply]
       simp only [h1]
     have h2 : (blc_law s).prod (blc_law s) {p : ℝ × ℝ | |p.1 - p.2| ≤ 2 * w}ᶜ =
         ENNReal.ofReal ((∑ i, ∑ j, blc_term w s i j) / (2 * (n : ℝ)) ^ 2) := by

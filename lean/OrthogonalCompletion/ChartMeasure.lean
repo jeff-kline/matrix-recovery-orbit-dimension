@@ -36,7 +36,7 @@ theorem cme_prod_cayley {n : ℕ} (μ : Measure (Matrix.orthogonalGroup (Fin n) 
   obtain ⟨κ, hκ⟩ : ∃ κ : ℝ≥0∞, κ = ENNReal.ofReal ((2 * √(n : ℝ)) ^ Fintype.card (SkewIndex n)) := ⟨_, rfl⟩
   have hle : ν ≤ κ • volume := by
     refine Measure.le_iff.2 fun E hE => ?_
-    rw [hν, hC.comap_apply, Measure.smul_apply, smul_eq_mul, hκ]
+    rw [hν, hC.comap_apply, smul_apply, smul_eq_mul, hκ]
     exact haar_cayley_image_le μ hE
   have h1 : (ν.prod ν) G = (μ.prod μ) (Prod.map (cayley n) (cayley n) '' G) := by
     have hm : ν.map (cayley n) = μ.restrict (Set.range (cayley n)) := by
@@ -47,7 +47,6 @@ theorem cme_prod_cayley {n : ℕ} (μ : Measure (Matrix.orthogonalGroup (Fin n) 
       rw [← Measure.map_prod_map ν ν hC.measurable hC.measurable, hm, Measure.prod_restrict]
     have h3 := congrArg (fun m : Measure (Matrix.orthogonalGroup (Fin n) ℝ × Matrix.orthogonalGroup (Fin n) ℝ) =>
       m (Prod.map (cayley n) (cayley n) '' G)) h2
-    simp only [] at h3
     rw [(hC.prodMap hC).map_apply,
       Set.preimage_image_eq G (hC.prodMap hC).injective] at h3
     rw [h3]
@@ -58,7 +57,7 @@ theorem cme_prod_cayley {n : ℕ} (μ : Measure (Matrix.orthogonalGroup (Fin n) 
     rw [hκ, ← ENNReal.ofReal_mul (by positivity), ← pow_add, Fintype.card_sum]
   rw [← h1]
   refine (Measure.prod_mono hle hle G).trans (le_of_eq ?_)
-  rw [Measure.prod_smul_left, Measure.prod_smul_right, smul_smul, Measure.smul_apply, smul_eq_mul, h4]
+  rw [Measure.prod_smul_left, Measure.prod_smul_right, smul_smul, smul_apply, smul_eq_mul, h4]
 
 /-- Haar measure on pairs of orthogonal matrices against volume, in the coordinates of the Cayley transform around `z`. -/
 theorem haar_prod_image_le {n : ℕ} (μ : Measure (Matrix.orthogonalGroup (Fin n) ℝ)) [μ.IsHaarMeasure]
@@ -129,7 +128,8 @@ theorem volume_ball_le {ι : Type*} [Fintype ι] (c : ι → ℝ) {ρ N : ℝ} (
   have hgm : Measurable fun y => ENNReal.ofReal (Real.exp (Real.pi * N) * g y) := by
     rw [hg]
     refine (measurable_const.mul (Finset.measurable_fun_prod _ fun i _ => ?_)).ennreal_ofReal
-    exact Real.measurable_exp.comp ((((measurable_pi_apply i).sub_const (c i)).pow_const 2).const_mul (-a))
+    exact Real.measurable_exp.comp
+      (measurable_const.mul (((measurable_pi_apply i).sub measurable_const).pow_const 2))
   have hle : ∀ y ∈ {y : ι → ℝ | ∑ i, (y i - c i) ^ 2 ≤ ρ ^ 2},
       (1 : ℝ≥0∞) ≤ ENNReal.ofReal (Real.exp (Real.pi * N) * g y) := by
     intro y hy
@@ -213,7 +213,7 @@ theorem measurableSet_nearby {n l : ℕ} (s : Fin n → ℝ) {Ω : Finset (Fin n
       (q.1.2 : Matrix (Fin n) (Fin n) ℝ) i k := fun i k =>
     (continuous_subtype_val.matrix_elem i k).comp (continuous_snd.comp continuous_fst)
   have hTc : IsClosed T := by
-    rw [hT, Set.setOf_and, Set.setOf_forall]
+    rw [hT, Set.ofPred_and, Set.ofPred_forall]
     refine IsClosed.inter (isClosed_iInter fun j => ?_) (isClosed_le ?_ continuous_const)
     · refine isClosed_eq ((continuous_apply j).comp (continuous_fst.comp continuous_snd)) ?_
       rcases f j with a | a
@@ -228,9 +228,9 @@ theorem measurableSet_nearby {n l : ℕ} (s : Fin n → ℝ) {Ω : Finset (Fin n
       φ = fun y => (fun j => y (e.symm (Sum.inr j)), fun i k => g (fun a => y (e.symm (Sum.inl a))) i k) := ⟨_, rfl⟩
   have hφm : Measurable φ := by
     rw [hφ]
-    refine Measurable.prodMk (measurable_pi_lambda _ fun j => measurable_pi_apply _)
-      (measurable_pi_lambda _ fun i => measurable_pi_lambda _ fun k => ?_)
-    exact (hg i k).comp (measurable_pi_lambda _ fun a => measurable_pi_apply _)
+    refine Measurable.prodMk (Measurable.of_eval fun j => measurable_pi_apply _)
+      (Measurable.of_eval fun i => Measurable.of_eval fun k => ?_)
+    exact (hg i k).comp (Measurable.of_eval fun a => measurable_pi_apply _)
   have heq : {y : Coord n → ℝ | ∃ U V : Matrix.orthogonalGroup (Fin n) ℝ,
       (∀ j, y (e.symm (Sum.inr j)) =
         pairEntry (U : Matrix (Fin n) (Fin n) ℝ) (V : Matrix (Fin n) (Fin n) ℝ) (f j)) ∧
