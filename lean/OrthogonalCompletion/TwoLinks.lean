@@ -173,7 +173,8 @@ theorem most_masks_linkedTwice (δ ε : ℝ) (hδ : 0 < δ) (hε : 0 < ε) :
   obtain ⟨⟨hna, hnb⟩, hn5⟩ := hn
   rcases lt_or_ge (n * n) m with hlt | hle
   · unfold maskProbability
-    rw [Finset.card_powersetCard, Finset.card_univ, card_positions, Nat.choose_eq_zero_of_lt hlt, Nat.cast_zero,
+    rw [Finset.card_powersetCard, Finset.card_univ, Fintype.card_prod, Fintype.card_fin,
+      Nat.choose_eq_zero_of_lt hlt, Nat.cast_zero,
       div_zero]
     exact hε.le
   have hn5' : (5 : ℝ) ≤ n := by exact_mod_cast hn5
