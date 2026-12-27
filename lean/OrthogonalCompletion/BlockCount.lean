@@ -22,7 +22,7 @@ theorem exists_block_width (s : (n : ℕ) → Fin n → ℝ) (hs : ∀ n i, 0 �
     (hν : SignedLawTendsto s ν) (m : ℕ → ℕ) (b : ℝ)
     (hm : Tendsto (fun n : ℕ => (m n : ℝ) / (n : ℝ) ^ 2) atTop (𝓝 b)) (hb : b < approximateCount ν) :
     ∃ w c : ℝ, 0 < w ∧ 0 < c ∧
-      ∀ᶠ n in atTop, c * (n : ℝ) ^ 2 ≤ (fastCount (blockLabel w (s n)) : ℝ) - m n := by
+      ∀ᶠ n : ℕ in atTop, c * (n : ℝ) ^ 2 ≤ (fastCount (blockLabel w (s n)) : ℝ) - m n := by
   sorry
 
 end OrthogonalCompletion
