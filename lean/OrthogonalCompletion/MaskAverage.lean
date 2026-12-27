@@ -101,7 +101,8 @@ theorem msa_average {Z ι : Type*} [MeasurableSpace Z] (P : Measure Z) [IsProbab
   change ∑ i ∈ I, (A i).indicator (fun _ => (1 : ℝ)) z ≤ Gᶜ.indicator (fun _ => (I.card : ℝ)) z + β * (I.card : ℝ)
   rw [h3]
   by_cases hz : z ∈ G
-  · rw [Set.indicator_of_notMem (fun h => h hz), zero_add]
+  · have hz' : z ∉ Gᶜ := fun h => h hz
+    rw [Set.indicator_of_notMem hz', zero_add]
     obtain ⟨J, hJ, hJc⟩ := h z hz
     refine le_trans (Nat.cast_le.2 (Finset.card_le_card fun i hi => ?_)) hJc
     exact hJ i (Finset.mem_filter.1 hi).1 (Finset.mem_filter.1 hi).2
