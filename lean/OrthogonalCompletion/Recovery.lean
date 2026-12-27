@@ -319,18 +319,21 @@ theorem rec_mask_mono {n m : ℕ} {E F : Finset (Fin n × Fin n) → Prop} (h : 
   obtain ⟨h1, h2⟩ := Finset.mem_filter.1 hΩ
   exact Finset.mem_filter.2 ⟨h1, h Ω h2⟩
 
-theorem rec_mask_or {n m : ℕ} (E F : Finset (Fin n × Fin n) → Prop) :
-    maskProbability n n m (fun Ω => E Ω ∨ F Ω) ≤ maskProbability n n m E + maskProbability n n m F := by
+theorem rec_mask_of_or {n m : ℕ} {G E F : Finset (Fin n × Fin n) → Prop} (h : ∀ Ω, G Ω → E Ω ∨ F Ω) :
+    maskProbability n n m G ≤ maskProbability n n m E + maskProbability n n m F := by
   classical
   unfold maskProbability
   rw [← add_div, ← Nat.cast_add]
   refine div_le_div_of_nonneg_right (Nat.cast_le.2 (le_trans (Finset.card_le_card fun Ω hΩ => ?_)
     (Finset.card_union_le _ _))) (Nat.cast_nonneg _)
-  rw [Finset.mem_filter] at hΩ
-  obtain ⟨h1, h2⟩ := hΩ
-  rcases h2 with h2 | h2
-  · exact Finset.mem_union_left _ (Finset.mem_filter.2 ⟨h1, h2⟩)
-  · exact Finset.mem_union_right _ (Finset.mem_filter.2 ⟨h1, h2⟩)
+  obtain ⟨h1, h2⟩ := Finset.mem_filter.1 hΩ
+  rcases h Ω h2 with h3 | h3
+  · exact Finset.mem_union_left _ (Finset.mem_filter.2 ⟨h1, h3⟩)
+  · exact Finset.mem_union_right _ (Finset.mem_filter.2 ⟨h1, h3⟩)
+
+theorem rec_mask_or {n m : ℕ} (E F : Finset (Fin n × Fin n) → Prop) :
+    maskProbability n n m (fun Ω => E Ω ∨ F Ω) ≤ maskProbability n n m E + maskProbability n n m F :=
+  rec_mask_of_or fun _ h => h
 
 /-- Exchanging rows and columns does not change the law of the random set. -/
 theorem rec_mask_swap {n m : ℕ} (E : Finset (Fin n × Fin n) → Prop) :
