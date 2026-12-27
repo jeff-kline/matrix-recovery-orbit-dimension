@@ -5,9 +5,9 @@ public import OrthogonalCompletion.RandomOrthogonal
 /-!
 # Matrices with prescribed singular values: definitions
 
-These definitions are for Theorem 3(a) of the paper ("Exact recovery"). The random matrix is `X = U S Vᵀ`, where `S`
-is a fixed diagonal matrix and `U`, `V` are independent random orthogonal matrices. The theorem is in
-`Impossibility.lean`.
+These definitions are for Theorem 3 of the paper ("Exact recovery"). The random matrix is `X = U S Vᵀ`, where `S` is a
+fixed diagonal matrix and `U`, `V` are independent random orthogonal matrices. Part (a) is in `Impossibility.lean`, and
+the statement of part (b) is in `Spectrum.lean`.
 -/
 
 @[expose] public section
