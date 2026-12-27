@@ -26,3 +26,12 @@ public import OrthogonalCompletion.GenericRank
 public import OrthogonalCompletion.OrbitPath
 public import OrthogonalCompletion.Averaging
 public import OrthogonalCompletion.Impossibility
+public import OrthogonalCompletion.Spectrum
+public import OrthogonalCompletion.Coloring
+public import OrthogonalCompletion.FlatBlocks
+public import OrthogonalCompletion.Assignment
+public import OrthogonalCompletion.RowRigid
+public import OrthogonalCompletion.OrbitChart
+public import OrthogonalCompletion.OrbitLocal
+public import OrthogonalCompletion.OrbitAlternatives
+public import OrthogonalCompletion.TwoRotations

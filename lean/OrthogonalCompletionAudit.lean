@@ -43,3 +43,16 @@ import OrthogonalCompletion
 #print axioms OrthogonalCompletion.successProbability_eq_zero
 #print axioms OrthogonalCompletion.orthogonal_recovery_impossible
 #print axioms OrthogonalCompletion.random_orthogonal_product_determined
+#print axioms OrthogonalCompletion.exists_coloredFrame
+#print axioms OrthogonalCompletion.card_not_prescribable_le
+#print axioms OrthogonalCompletion.exists_assignment
+#print axioms OrthogonalCompletion.exists_rowRigid
+#print axioms OrthogonalCompletion.most_masks_rowRigid
+#print axioms OrthogonalCompletion.exists_orbit_chart
+#print axioms OrthogonalCompletion.bound_of_rank_eq
+#print axioms OrthogonalCompletion.orbit_local_bound
+#print axioms OrthogonalCompletion.orbit_null_of_expanding
+#print axioms OrthogonalCompletion.ae_alternatives_regular
+#print axioms OrthogonalCompletion.exists_grid
+#print axioms OrthogonalCompletion.entry_choice
+#print axioms OrthogonalCompletion.random_matrix_determined
