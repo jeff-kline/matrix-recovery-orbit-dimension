@@ -47,4 +47,14 @@ public import OrthogonalCompletion.Multiplicity
 public import OrthogonalCompletion.DetBound
 public import OrthogonalCompletion.HaarAverage
 public import OrthogonalCompletion.CayleyVolume
+public import OrthogonalCompletion.ApproximateDefs
+public import OrthogonalCompletion.FastDirections
+public import OrthogonalCompletion.HaarMoments
+public import OrthogonalCompletion.FastProjection
+public import OrthogonalCompletion.FastMasks
+public import OrthogonalCompletion.ExtraRows
+public import OrthogonalCompletion.NearbyPairs
+public import OrthogonalCompletion.ChartMap
+public import OrthogonalCompletion.ChartMeasure
+public import OrthogonalCompletion.BlockCount
 public import OrthogonalCompletion.Approximate
