@@ -83,7 +83,7 @@ theorem col_abs_mul_le {x y M : ℝ} (hx : x ^ 2 ≤ M) (hy : y ^ 2 ≤ M) : |x 
 theorem col_prob (K : ℕ) [NeZero K] :
     IsProbabilityMeasure (Measure.uniformOfFinset (Finset.univ : Finset (Fin K × Bool))) := by
   refine ⟨?_⟩
-  rw [Measure.uniformOfFinset, Measure.sum_apply]
+  rw [Measure.uniformOfFinset, FunLike.coe_sum, Finset.sum_apply]
   simp only [Measure.smul_apply, measure_univ, smul_eq_mul, mul_one, Finset.sum_const, nsmul_eq_mul]
   exact ENNReal.mul_inv_cancel (Nat.cast_ne_zero.2 Finset.univ_nonempty.card_pos.ne') (ENNReal.natCast_ne_top _)
 
