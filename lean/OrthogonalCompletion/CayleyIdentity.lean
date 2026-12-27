@@ -58,7 +58,8 @@ theorem cvl_diff (B B' E E' h : Matrix (Fin n) (Fin n) ℝ) (hB : B.transpose = 
   have h3 : (1 + B)⁻¹ * (B - B') * (1 + B')⁻¹ = (1 + E)⁻¹ * (E - E') * (1 + E')⁻¹ * h := by
     apply smul_right_injective (Matrix (Fin n) (Fin n) ℝ) (two_ne_zero (α := ℝ))
     change (2 : ℝ) • ((1 + B)⁻¹ * (B - B') * (1 + B')⁻¹) = (2 : ℝ) • ((1 + E)⁻¹ * (E - E') * (1 + E')⁻¹ * h)
-    rw [← cvl_sub B B' hB hB', ← Matrix.smul_mul, ← cvl_sub E E' hE hE', h1, h2, Matrix.sub_mul]
+    rw [← cvl_sub B B' hB hB', ← Matrix.smul_mul, ← cvl_sub E E' hE hE', h1, h2]
+    exact (Matrix.sub_mul _ _ _).symm
   have h4 := congrArg (fun M => (1 + B) * M * (1 + B')) h3
   simp only [Matrix.mul_assoc] at h4
   rw [Matrix.nonsing_inv_mul _ (cvl_unit B' hB'), Matrix.mul_one,
