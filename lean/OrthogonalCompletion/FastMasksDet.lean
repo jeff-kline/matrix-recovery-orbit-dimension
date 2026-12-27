@@ -21,7 +21,7 @@ theorem fma_one_le_det_one_add {n : Type*} [Fintype n] [DecidableEq n] {D : Matr
       (1 + Matrix.diagonal (RCLike.ofReal ∘ hH.eigenvalues)) := by
     rw [map_add, map_one, ← hH.spectral_theorem]
   rw [key, Unitary.conjStarAlgAut_apply, Matrix.det_mul, Matrix.det_mul, mul_right_comm, ← Matrix.det_mul,
-    Unitary.coe_mul_star_self, Matrix.det_one, one_mul, ← Matrix.diagonal_one, Matrix.diagonal_add,
+    Unitary.mul_star_self_of_mem hH.eigenvectorUnitary.2, Matrix.det_one, one_mul, ← Matrix.diagonal_one, Matrix.diagonal_add,
     Matrix.det_diagonal]
   refine Finset.one_le_prod₀ fun i _ => ?_
   have := hD.eigenvalues_nonneg i
