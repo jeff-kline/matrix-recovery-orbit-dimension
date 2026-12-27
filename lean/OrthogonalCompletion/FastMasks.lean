@@ -158,7 +158,7 @@ theorem abs_fastProjection_sub_le (K : ℕ) :
     ⟨_, fun _ => rfl⟩
   have hsize0 : ∀ k, 0 ≤ size k / n := fun k => by
     rw [hsize]
-    positivity
+    exact div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
   have hsize1 : ∀ k, size k / n ≤ 1 := fun k => by
     rw [div_le_one hn0, hsize]
     have := Finset.card_le_univ (Finset.univ.filter fun i => t i = k)
