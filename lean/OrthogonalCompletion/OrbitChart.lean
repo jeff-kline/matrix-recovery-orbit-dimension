@@ -2,6 +2,7 @@ module
 
 public import OrthogonalCompletion.OrbitDefs
 public import OrthogonalCompletion.OrbitPath
+public import OrthogonalCompletion.CayleyPath
 
 /-!
 # Coordinates near the identity of the orthogonal group
@@ -30,7 +31,14 @@ theorem exists_orbit_chart (n : ℕ) : ∃ c : (Fin n × Fin n → ℝ) → Matr
       (LinearMap.range (tangentMap X)).map (entriesMap n) ≤
         LinearMap.range (fderiv ℝ (orbitPath c X) 0 :
           (Fin n × Fin n → ℝ) × (Fin n × Fin n → ℝ) →ₗ[ℝ] Fin n × Fin n → ℝ) := by
-  sorry
+  refine ⟨cha_c n, cha_c_continuous n, cha_c_zero n, cha_nbhd n, fun X =>
+    ⟨cha_path_contDiff n X, fun p => ?_, ?_⟩⟩
+  · rw [cha_path_range]
+    refine Submodule.map_mono ?_
+    rintro _ ⟨h, rfl⟩
+    exact cha_G_fderiv_mem _ (cha_E_contDiff n) (cha_E_orth n) X p h
+  · rw [cha_path_range]
+    exact Submodule.map_mono (cha_tangent_le _ (cha_E_contDiff n) (cha_E_zero n) (cha_E_surj n) X)
 
 end OrthogonalCompletion
 
