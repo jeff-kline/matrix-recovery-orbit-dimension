@@ -187,7 +187,7 @@ theorem nbp_card_slow {n : ℕ} (t : Fin n → ℕ) :
   have h : Fintype.card {c : Coord n // nbp_Fast t c} = fastCount t := by
     rw [Fintype.card_congr Equiv.subtypeSum, Fintype.card_sum, Fintype.card_subtype, Fintype.card_subtype]
     unfold fastCount
-    congr 1 <;> exact congrArg Finset.card (Finset.filter_congr fun _ _ => Iff.rfl)
+    congr 1
   rw [Fintype.card_subtype_compl, h]
 
 theorem nbp_label_diff {x y w : ℝ} (hw : 0 < w) (hy : 0 ≤ y) (h : ⌊x / w⌋₊ + 2 ≤ ⌊y / w⌋₊) :
