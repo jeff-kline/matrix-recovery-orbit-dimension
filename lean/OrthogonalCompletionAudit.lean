@@ -61,3 +61,11 @@ import OrthogonalCompletion
 #print axioms OrthogonalCompletion.most_masks_linkedTwice
 #print axioms OrthogonalCompletion.ae_sq_ne
 #print axioms OrthogonalCompletion.ae_not_signed
+#print axioms OrthogonalCompletion.encard_le_of_midpoint
+#print axioms OrthogonalCompletion.encard_regular_solutions_le
+#print axioms OrthogonalCompletion.hasFDerivAt_of_midpoint
+#print axioms OrthogonalCompletion.lintegral_abs_det_fderiv_le
+#print axioms OrthogonalCompletion.abs_det_le_pow
+#print axioms OrthogonalCompletion.measure_mul_haar_le
+#print axioms OrthogonalCompletion.haar_cayley_image_le
+#print axioms OrthogonalCompletion.approximate_recovery_impossible

@@ -42,3 +42,9 @@ public import OrthogonalCompletion.RowCounts
 public import OrthogonalCompletion.TwoLinks
 public import OrthogonalCompletion.Entries
 public import OrthogonalCompletion.Recovery
+public import OrthogonalCompletion.QuadraticPreimages
+public import OrthogonalCompletion.Multiplicity
+public import OrthogonalCompletion.DetBound
+public import OrthogonalCompletion.HaarAverage
+public import OrthogonalCompletion.CayleyVolume
+public import OrthogonalCompletion.Approximate
