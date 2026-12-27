@@ -149,10 +149,8 @@ theorem blk_trace {q K : ℕ} (f : Fin q → Fin K) (g : Fin K → ℕ) :
           simp only [hs, hpp, le_refl, ↓reduceIte]
         · have hs : ¬ p.swap = p := fun t => hpp (congrArg Prod.snd t)
           rcases lt_or_gt_of_ne hpp with hlt | hlt
-          · simp only [hs, hlt.le, not_le.2 hlt, ↓reduceIte]
-            norm_num
-          · simp only [hs, hlt.le, not_le.2 hlt, ↓reduceIte]
-            norm_num
+          · simp [hs, hlt.le, not_le.2 hlt]
+          · simp [hs, hlt.le, not_le.2 hlt]
     · have a1 : I p = 0 := by
         rw [hI]
         exact blk_if_neg fun t => h ⟨t.1, t.2.1⟩
