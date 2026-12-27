@@ -332,7 +332,7 @@ theorem cnt_posDef {n : ℕ} (P : Matrix (Fin n) (Fin n) ℝ) (S : Finset (Fin n
   have h4 : (P.submatrix (Subtype.val : T → Fin n) Subtype.val).rank = Fintype.card T :=
     Matrix.rank_of_isUnit _ h2.isUnit
   have h5 : (P.submatrix (Subtype.val : T → Fin n) Subtype.val).rank ≤ P.rank :=
-    Matrix.rank_submatrix_le _ _ _
+    Matrix.rank_submatrix_le (m₀ := {x // x ∈ T}) (n₀ := {x // x ∈ T}) P Subtype.val Subtype.val
   rw [h4, Fintype.card_coe] at h5
   have h6 := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin n))) fun b => (a, b) ∈ S
   rw [← hT, Finset.card_univ, Fintype.card_fin] at h6
