@@ -440,7 +440,7 @@ at least `dim T` coordinates. -/
 theorem spc_generic_inj {n : ℕ} (T : Submodule ℝ (Fin n → ℝ)) (I : Finset (Fin n))
     (hI : Module.finrank ℝ T ≤ I.card) (μ : Measure (Matrix.orthogonalGroup (Fin n) ℝ)) [μ.IsHaarMeasure]
     [IsProbabilityMeasure μ] :
-    ∀ᵐ V ∂μ, ∀ π ∈ T, (∀ b ∈ I, ∑ k, (V : Matrix (Fin n) (Fin n) ℝ) b k * π k = 0) → π = 0 := by
+    ∀ᵐ V : Matrix.orthogonalGroup (Fin n) ℝ ∂μ, ∀ π ∈ T, (∀ b ∈ I, ∑ k, (V : Matrix (Fin n) (Fin n) ℝ) b k * π k = 0) → π = 0 := by
   have : SecondCountableTopology (Matrix (Fin n) (Fin n) ℝ) :=
     inferInstanceAs (SecondCountableTopology (Fin n → Fin n → ℝ))
   obtain ⟨c, hc, hspan⟩ := spc_basis T
@@ -460,7 +460,7 @@ theorem spc_generic_inj {n : ℕ} (T : Submodule ℝ (Fin n → ℝ)) (I : Finse
   have hpoly : ∃ p : MvPolynomial (Fin n × Fin n) ℝ, ∀ Z, f Z = MvPolynomial.eval (fun a => Z a.1 a.2) p := by
     refine ⟨(Matrix.of fun a b => ∑ k, MvPolynomial.X (k, φ a) * MvPolynomial.C (c b k)).det ^ 2, fun Z => ?_⟩
     rw [hf, map_pow, RingHom.map_det]
-    congr 2
+    refine congrArg (fun A : Matrix (Fin (Module.finrank ℝ T)) (Fin (Module.finrank ℝ T)) ℝ => A.det ^ 2) ?_
     rw [hM]
     ext a b
     simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply, map_sum, map_mul, MvPolynomial.eval_X,
@@ -524,7 +524,7 @@ theorem spc_generic_inj {n : ℕ} (T : Submodule ℝ (Fin n → ℝ)) (I : Finse
       (continuous_pi fun a => (continuous_apply a.2).comp (continuous_apply a.1))
   have hs : MeasurableSet {X : Matrix.orthogonalGroup (Fin n) ℝ | f (X : Matrix (Fin n) (Fin n) ℝ) = 0} :=
     (isClosed_eq (hfc.comp continuous_subtype_val) continuous_const).measurableSet
-  have hae : ∀ᵐ V ∂μ, f (V : Matrix (Fin n) (Fin n) ℝ).transpose ≠ 0 := by
+  have hae : ∀ᵐ V : Matrix.orthogonalGroup (Fin n) ℝ ∂μ, f (V : Matrix (Fin n) (Fin n) ℝ).transpose ≠ 0 := by
     rw [ae_iff]
     simp only [ne_eq, not_not, ← gr_inv_coe]
     exact ((measurePreserving_orthogonal_inv μ).measure_preimage hs.nullMeasurableSet).trans h0
