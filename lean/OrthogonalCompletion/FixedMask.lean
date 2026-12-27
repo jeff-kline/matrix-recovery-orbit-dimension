@@ -201,6 +201,7 @@ theorem fxm_piece_volume {n l : ℕ} (hn : 1 ≤ n) {s : Fin n → ℝ} (hs : �
       rw [Equiv.apply_symm_apply, Sum.elim_inl]
     refine ⟨U, V, fun j => ?_, ?_⟩
     · have h3 := h1 j
+      change Sum.elim y v (e (e.symm (Sum.inr j))) = _ at h3
       rwa [Equiv.apply_symm_apply, Sum.elim_inr] at h3
     · rwa [hy] at h2
   have hZv := volume_le_of_fibres e hZm (B := Bo) (fun y hy => by rw [hZ] at hy; exact hy.1) _ hfib
@@ -214,8 +215,13 @@ theorem fxm_piece_volume {n l : ℕ} (hn : 1 ≤ n) {s : Fin n → ℝ} (hs : �
   have h1 : ENNReal.ofReal δ * volume P ≤ ∫⁻ x in P, ENNReal.ofReal |(fderiv ℝ (chartMap s z e f) x).det| := by
     rw [← setLIntegral_const]
     exact setLIntegral_mono' hPm fun x hx => ENNReal.ofReal_le_ofReal (hPd x hx)
-  have h2 := lintegral_abs_det_fderiv_le volume (chartMap_contDiff s z e f) hPm (4 ^ (2 * n ^ 2)) fun y =>
-    (Set.encard_le_encard fun x hx => ⟨hx.2.1, hx.2.2⟩).trans (encard_regular_chart_le s z e f y)
+  have hcount : ∀ y, {x | x ∈ P ∧ chartMap s z e f x = y ∧ (fderiv ℝ (chartMap s z e f) x).det ≠ 0}.encard ≤
+      ((4 ^ (2 * n ^ 2) : ℕ) : ℕ∞) := by
+    intro y
+    refine le_trans (Set.encard_le_encard ?_) (encard_regular_chart_le s z e f y)
+    rintro x ⟨-, hx1, hx2⟩
+    exact ⟨hx1, hx2⟩
+  have h2 := lintegral_abs_det_fderiv_le volume (chartMap_contDiff s z e f) hPm (4 ^ (2 * n ^ 2)) hcount
   have h4 : ((4 ^ (2 * n ^ 2) : ℕ) : ℝ≥0∞) = ENNReal.ofReal (4 ^ (2 * n ^ 2)) := by
     rw [← ENNReal.ofReal_natCast, Nat.cast_pow, Nat.cast_ofNat]
   have h5 : ENNReal.ofReal δ * volume P ≤
@@ -291,8 +297,8 @@ theorem fxm_bound {n l : ℕ} (hn : 1 ≤ n) {s : Fin n → ℝ} (hs : ∀ i, 0 
     positivity
   obtain ⟨δ, hδe⟩ : ∃ δ : ℝ, δ = (1 / 2 : ℝ) ^ n ^ 2 * (√κ ^ Ω.card * Real.exp (-(n : ℝ) ^ 2)) := ⟨_, rfl⟩
   rw [← hδe] at hδ ⊢
-  have he : Fintype.card (Coord n) = Fintype.card (Ω ⊕ Fin l) := by
-    rw [Fintype.card_sum, Fintype.card_coe, Fintype.card_fin, hl]
+  have he : Fintype.card (Coord n) = Fintype.card (Ω ⊕ Fin l) :=
+    hl.symm.trans (by rw [Fintype.card_sum, Fintype.card_coe, Fintype.card_fin])
   obtain ⟨e, -⟩ : ∃ e : Coord n ≃ Ω ⊕ Fin l, e = e := ⟨Fintype.equivOfCardEq he, rfl⟩
   have hne : Nonempty (PairIndex n) := ⟨Sum.inl (⟨0, hn⟩, ⟨0, hn⟩)⟩
   have hf : ∀ J : Finset (PairIndex n), ∃ f : Fin l → PairIndex n, J.card = l →

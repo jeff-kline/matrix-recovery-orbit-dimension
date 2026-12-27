@@ -2,7 +2,7 @@ module
 
 public import OrthogonalCompletion.ApproximateDefs
 public import OrthogonalCompletion.FastDirections
-public import OrthogonalCompletion.FixedMask
+public import OrthogonalCompletion.Impossibility
 
 /-!
 # Averages over the positions and the seed
