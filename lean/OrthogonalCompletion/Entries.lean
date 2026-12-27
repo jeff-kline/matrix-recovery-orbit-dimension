@@ -171,7 +171,6 @@ theorem ae_sq_ne {n : ℕ} (hn : 3 ≤ n) (s : Fin n → ℝ) (hs : s ≠ 0) {a 
       rw [ent_svd_perm, ent_svd_perm, h1, h2, if_pos_eq rfl, if_neg_eq hne, mul_zero, sub_zero]
       exact mul_ne_zero hp0 hp0) μ
   refine h.mono fun z hz e => hz ?_
-  change _ * _ - _ * _ = 0
   rw [← sq, ← sq]
   exact sub_eq_zero.2 e
 

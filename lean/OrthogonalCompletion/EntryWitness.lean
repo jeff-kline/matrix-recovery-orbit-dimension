@@ -120,14 +120,12 @@ theorem ent_tr4_flip {n : ℕ} (H : Fin n × Fin n → Bool) {i j k l : Fin n} (
     have hc : c = k ∨ c = l := hcd.imp And.left And.left
     have hX : ∑ a, X a c * X a d = X i k * X i l + X j k * X j l := by
       rw [hsum (fun a => X a c * X a d) fun a hai haj => by
-        change X a c * X a d = 0
         rw [h2 a c hai haj hc, zero_mul]]
       rcases hcd with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       · rfl
       · ring
     have hY : ∑ a, ent_flip H X a c * ent_flip H X a d = -(X i k * X i l) + X j k * X j l := by
       rw [hsum (fun a => ent_flip H X a c * ent_flip H X a d) fun a hai haj => by
-        change ent_flip H X a c * ent_flip H X a d = 0
         rw [ent_flip_apply, h2 a c hai haj hc, mul_zero, zero_mul]]
       rcases hcd with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       · simp only [ent_flip_apply, hik, hil, hjk, hjl, Bool.false_eq_true, ↓reduceIte]
