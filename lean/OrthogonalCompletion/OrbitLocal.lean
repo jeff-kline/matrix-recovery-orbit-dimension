@@ -50,7 +50,7 @@ theorem bound_of_rank_eq {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P] 
       ∀ a ∈ Λ, |G t a - G t' a| ≤ L * ρ := by
   classical
   have hproper : ProperSpace P := FiniteDimensional.proper ℝ P
-  have hcomplete : CompleteSpace P := FiniteDimensional.complete ℝ P
+  have hcomplete : CompleteSpace P := FiniteDimensional.completeSpace ℝ P
   let π : (κ → ℝ) →ₗ[ℝ] (Ω → ℝ) := LinearMap.funLeft ℝ ℝ (Subtype.val : Ω → κ)
   let πΛ : (κ → ℝ) →ₗ[ℝ] (Λ → ℝ) := LinearMap.funLeft ℝ ℝ (Subtype.val : Λ → κ)
   let ρ' : (Λ → ℝ) →ₗ[ℝ] (Ω → ℝ) := LinearMap.funLeft ℝ ℝ (fun a : Ω => (⟨a.1, hΩ a.2⟩ : Λ))

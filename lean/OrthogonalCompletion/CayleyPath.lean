@@ -70,7 +70,7 @@ noncomputable def cha_c (n : ℕ) (a : Fin n × Fin n → ℝ) : Matrix.orthogon
 
 set_option backward.isDefEq.respectTransparency false in
 theorem cha_E_contDiff (n : ℕ) : ContDiff ℝ 1 (cha_E n) := by
-  have : CompleteSpace (Matrix (Fin n) (Fin n) ℝ) := FiniteDimensional.complete ℝ _
+  have : CompleteSpace (Matrix (Fin n) (Fin n) ℝ) := FiniteDimensional.completeSpace ℝ _
   refine contDiff_iff_contDiffAt.2 fun x => ?_
   have hu : IsUnit (1 + pa_K n x) := (Matrix.isUnit_iff_isUnit_det _).2 (cha_unit n x)
   obtain ⟨u, hu⟩ := hu
@@ -80,7 +80,9 @@ theorem cha_E_contDiff (n : ℕ) : ContDiff ℝ 1 (cha_E n) := by
     (contDiff_const.add (pa_K n).contDiff).contDiffAt
   have h3 : ContDiffAt ℝ 1 (fun a => 1 - pa_K n a) x :=
     (contDiff_const.sub (pa_K n).contDiff).contDiffAt
-  exact h3.mul (h1.comp x h2)
+  have h4 : ContDiffAt ℝ 1 (fun a => Ring.inverse (1 + pa_K n a)) x :=
+    ContDiffAt.comp (g := Ring.inverse) x h1 h2
+  exact h3.mul h4
 
 theorem cha_c_continuous (n : ℕ) : Continuous (cha_c n) :=
   (cha_E_contDiff n).continuous.subtype_mk _
@@ -232,7 +234,7 @@ theorem cha_inverse {n : ℕ} (U : Matrix (Fin n) (Fin n) ℝ) (hU : U.transpose
     rw [Matrix.transpose_mul, Matrix.transpose_nonsing_inv, h1, Matrix.transpose_sub, Matrix.transpose_one, h3]
   · have h5 : (1 + U) * (1 + U)⁻¹ = 1 := Matrix.mul_nonsing_inv _ hu
     have e1 : 1 + (1 - U) * (1 + U)⁻¹ = ((1 + U) + (1 - U)) * (1 + U)⁻¹ := by rw [Matrix.add_mul, h5]
-    have e2 : 1 - (1 - U) * (1 + U)⁻¹ = ((1 + U) - (1 - U)) * (1 + U)⁻¹ := by rw [Matrix.sub_mul, h5]
+    have e2 : 1 - (1 - U) * (1 + U)⁻¹ = ((1 + U) - (1 - U)) * (1 + U)⁻¹ := by rw [Matrix.sub_mul (1 + U) (1 - U), h5]
     have e3 : (1 + U) + (1 - U) = (2 : ℝ) • (1 : Matrix (Fin n) (Fin n) ℝ) := by
       rw [two_smul]; abel
     have e4 : (1 + U) - (1 - U) = (2 : ℝ) • U := by
