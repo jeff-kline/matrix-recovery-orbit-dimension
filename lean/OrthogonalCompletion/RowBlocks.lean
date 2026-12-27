@@ -28,7 +28,7 @@ theorem rig_mul_E {n q K m : ℕ} (f : Fin q → Fin K) (g : Fin K → ℕ) (ι 
     change A r k * (if g (f x) ≠ 0 ∧ k = ι x then 1 else 0) = _
     split_ifs <;> first | ring1 | tauto
   rw [Matrix.mul_apply, Finset.sum_congr rfl fun k _ => h k, Finset.sum_ite_eq' Finset.univ (ι x)]
-  simp only [Finset.mem_univ, if_true]
+  simp only [Finset.mem_univ, ite_true]
 
 theorem rigE_diag {n q K : ℕ} (s : Fin n → ℝ) (f : Fin q → Fin K) (g : Fin K → ℕ) (ι : Fin q → Fin n) :
     Matrix.diagonal s * rigE f g ι = rigE f g ι * Matrix.diagonal fun x => s (ι x) := by
@@ -89,8 +89,8 @@ theorem rig_symm {n q K : ℕ} {s : Fin n → ℝ} {f : Fin q → Fin K} {g : Fi
     rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hE]
     simp only [Matrix.mul_assoc]
   constructor
-  · rw [e1, Matrix.transpose_mul, Matrix.transpose_mul, h1, Matrix.transpose_transpose, Matrix.mul_assoc]
-  · rw [e2, Matrix.transpose_mul, Matrix.transpose_mul, h2, Matrix.transpose_transpose, Matrix.mul_assoc]
+  · rw [e1, Matrix.transpose_mul, Matrix.transpose_mul, h1, Matrix.transpose_transpose, ← Matrix.mul_assoc]
+  · rw [e2, Matrix.transpose_mul, Matrix.transpose_mul, h2, Matrix.transpose_transpose, ← Matrix.mul_assoc]
 
 theorem rig_family {n : ℕ} {β : Type} [DecidableEq β] (c : β → Fin n → ℝ) (x y : Fin n → ℝ)
     (hc : ∀ a b, c a ⬝ᵥ c b = if a = b then 1 else 0) (hcx : ∀ a, c a ⬝ᵥ x = 0) (hcy : ∀ a, c a ⬝ᵥ y = 0)
@@ -130,13 +130,13 @@ theorem rigLift_apply {n q : ℕ} {e : Fin q → Fin n} (he : Function.Injective
     rigLift e p (e a) = p a := by
   unfold rigLift
   rw [Finset.sum_eq_single a (fun b _ hb => ?_) fun h => absurd (Finset.mem_univ _) h]
-  · simp only [if_true]
+  · simp only [ite_true]
   · have h : e b ≠ e a := fun h => hb (he h)
-    simp only [h, if_false]
+    simp only [h, ite_false]
 
 theorem rigLift_zero {n q : ℕ} {e : Fin q → Fin n} (p : Fin q → ℝ) {r : Fin n} (hr : ∀ a, e a ≠ r) :
     rigLift e p r = 0 :=
-  Finset.sum_eq_zero fun a _ => by simp only [hr a, if_false]
+  Finset.sum_eq_zero fun a _ => by simp only [hr a, ite_false]
 
 theorem rigLift_dot {n q : ℕ} {e : Fin q → Fin n} (he : Function.Injective e) (p p' : Fin q → ℝ) :
     rigLift e p ⬝ᵥ rigLift e p' = p ⬝ᵥ p' := by
@@ -166,7 +166,7 @@ theorem rig_Q_self {n q K : ℕ} {s : Fin n → ℝ} {f : Fin q → Fin K} {g : 
   rw [Finset.sum_eq_single (r (g (f x))) (fun m _ hm => ?_) fun h => absurd (Finset.mem_univ _) h]
   · have h : r (g (f x)) ∈ rigR f g r := mem_rigR.2 ⟨x, hx, rfl⟩
     unfold witVec
-    simp only [hr x hx, h, if_true]
+    simp only [hr x hx, h, ite_true]
   · by_cases h : s m = s (ι x)
     · have hmR : m ∉ rigR f g r := by
         intro hmR
@@ -174,7 +174,7 @@ theorem rig_Q_self {n q K : ℕ} {s : Fin n → ℝ} {f : Fin q → Fin K} {g : 
         rw [hr y hy, hv y x hy hx] at h
         exact hm (congrArg r h)
       rw [witVec_of_notMem hmR, mul_zero, ite_self]
-    · simp only [h, if_false]
+    · simp only [h, ite_false]
 
 /-- There are orthogonal matrices for which the normal vectors with coefficients `τ` are multiples of `u τ vᵀ`. -/
 theorem rig_witness {n K : ℕ} (s : Fin n → ℝ) {i j : Fin n} (hij : i ≠ j) {η : ℝ}
@@ -301,11 +301,11 @@ theorem rig_witness {n K : ℕ} (s : Fin n → ℝ) {i j : Fin n} (hij : i ≠ j
     · rw [hz, mul_zero, mul_zero]
     · have hx := (hτ.1 x x' hz).2
       rw [rig_mul_E, ← hUe a x hx]
-      simp only [hx, ne_eq, not_false_eq_true, if_true]
+      simp only [hx, ne_eq, not_false_eq_true, ite_true]
   rw [h1, Matrix.transpose_apply, Matrix.transpose_apply, rig_mul_E]
   by_cases hx' : g (f x') ≠ 0
   · rw [← hVe b x' hx']
-    simp only [hx', ne_eq, not_false_eq_true, if_true]
+    simp only [hx', ne_eq, not_false_eq_true, ite_true]
   · have h0 : (u * τ) a x' = 0 := by
       rw [Matrix.mul_apply]
       refine Finset.sum_eq_zero fun x _ => ?_

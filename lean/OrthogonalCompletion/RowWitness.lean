@@ -32,8 +32,8 @@ theorem wit_extend {n : ℕ} {α : Type} [DecidableEq α] (φ : α → Fin n) (h
     rw [star_trivial, dotProduct_comm, hw a b]
     rcases eq_or_ne a b with rfl | h
     · simp
-    · have h' : φ a ≠ φ b := fun e => h (hφ e)
-      simp [h, h']
+    · have h' : (⟨φ a, ⟨a, rfl⟩⟩ : Set.range φ) ≠ ⟨φ b, ⟨b, rfl⟩⟩ := fun e => h (hφ (congrArg Subtype.val e))
+      simp only [h, h', ite_false]
   obtain ⟨b, hb⟩ := ho.exists_orthonormalBasis_extension_of_card_eq (by simp)
   refine ⟨Matrix.of fun k l => b l k, ?_, fun a k => ?_⟩
   · ext l l'
@@ -113,10 +113,10 @@ theorem wit_normal {n : ℕ} (s : Fin n → ℝ) (U V : Matrix.orthogonalGroup (
         v * σ.transpose * (u.transpose * u) * (Matrix.diagonal s * v.transpose) := by simp only [Matrix.mul_assoc]
       _ = _ := by rw [hU, Matrix.mul_one]; simp only [Matrix.mul_assoc]
   rw [Matrix.sub_mul, Matrix.trace_sub, Matrix.mul_assoc (A - A.transpose), e1, wit_trace_skew A _ (by
-      rw [Matrix.transpose_mul, Matrix.transpose_mul, h₁, Matrix.transpose_transpose, Matrix.mul_assoc]),
+      rw [Matrix.transpose_mul, Matrix.transpose_mul, h₁, Matrix.transpose_transpose, ← Matrix.mul_assoc]),
     zero_sub, neg_eq_zero, Matrix.trace_mul_cycle, e2, Matrix.trace_mul_comm]
   exact wit_trace_skew B _ (by
-    rw [Matrix.transpose_mul, Matrix.transpose_mul, h₂, Matrix.transpose_transpose, Matrix.mul_assoc])
+    rw [Matrix.transpose_mul, Matrix.transpose_mul, h₂, Matrix.transpose_transpose, ← Matrix.mul_assoc])
 
 /-- The inner product of the parts of `x` and `y` at the indices with the same number in `s` as `k`. -/
 noncomputable def witQ {n : ℕ} (s x y : Fin n → ℝ) (k : Fin n) : ℝ := ∑ m, if s m = s k then x m * y m else 0
@@ -155,7 +155,7 @@ theorem witP_left {n : ℕ} (s x y : Fin n → ℝ) (l : Fin n) : ∑ k, x k * w
     · ring1
   rw [Finset.sum_congr rfl fun k _ => h k, Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.mul_sum,
     ← Finset.mul_sum, Finset.sum_ite_eq' Finset.univ l]
-  simp only [Finset.mem_univ, if_true]
+  simp only [Finset.mem_univ, ite_true]
   change _ + ((_) * witQ s x x l + (_) * witQ s x y l) = 0
   ring1
 
@@ -172,7 +172,7 @@ theorem witP_transpose {n : ℕ} (s x y : Fin n → ℝ) : (witP s x y).transpos
   · rw [witQ_congr s x x hs, witQ_congr s y y hs, witQ_congr s x y hs]
     simp only [hs, eq_comm (a := l) (b := k)]
     split_ifs <;> ring1
-  · simp only [hs, Ne.symm hs, if_false]
+  · simp only [hs, Ne.symm hs, ite_false]
 
 theorem witP_comm {n : ℕ} (s x y : Fin n → ℝ) :
     witP s x y * Matrix.diagonal s = Matrix.diagonal s * witP s x y := by
@@ -182,7 +182,7 @@ theorem witP_comm {n : ℕ} (s x y : Fin n → ℝ) :
   · rw [hs, mul_comm]
   · have h : witP s x y k l = 0 := by
       unfold witP
-      simp only [Matrix.of_apply, hs, if_false]
+      simp only [Matrix.of_apply, hs, ite_false]
     rw [h, zero_mul, mul_zero]
 
 theorem witP_continuous {Z : Type*} [TopologicalSpace Z] {n : ℕ} (s : Fin n → ℝ) {x y : Z → Fin n → ℝ}
@@ -193,9 +193,9 @@ theorem witP_continuous {Z : Type*} [TopologicalSpace Z] {n : ℕ} (s : Fin n �
     intro a b ha hb l
     refine continuous_finsetSum _ fun m _ => ?_
     by_cases h : s m = s l
-    · simp only [h, if_true]
+    · simp only [h, ite_true]
       exact (ha m).mul (hb m)
-    · simp only [h, if_false]
+    · simp only [h, ite_false]
       exact continuous_const
   refine continuous_matrix fun k l => ?_
   change Continuous fun z => if s k = s l then
@@ -207,14 +207,14 @@ theorem witP_continuous {Z : Type*} [TopologicalSpace Z] {n : ℕ} (s : Fin n �
     (((hq hy hy l).mul ((hx k).mul (hx l))).sub ((hq hx hy l).mul (((hx k).mul (hy l)).add ((hy k).mul (hx l))))).add
       ((hq hx hx l).mul ((hy k).mul (hy l)))
   by_cases hs : s k = s l
-  · simp only [hs, if_true]
+  · simp only [hs, ite_true]
     refine Continuous.sub ?_ h2
     by_cases hkl : k = l
-    · simp only [hkl, if_true]
+    · simp only [hkl, ite_true]
       exact ((hq hx hx l).mul (hq hy hy l)).sub ((hq hx hy l).pow 2)
-    · simp only [hkl, if_false]
+    · simp only [hkl, ite_false]
       exact continuous_const
-  · simp only [hs, if_false]
+  · simp only [hs, ite_false]
     exact continuous_const
 
 /-- The matrix `P T P`, for the matrix `P` that belongs to the rows `i` and `j` of `U`. -/
@@ -237,8 +237,8 @@ theorem witS_symm {n : ℕ} (s : Fin n → ℝ) (i j : Fin n) (T U : Matrix (Fin
     rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, ← hc]
     simp only [Matrix.mul_assoc]
   constructor
-  · rw [e1, Matrix.transpose_mul, Matrix.transpose_mul, h₁, hP, Matrix.mul_assoc]
-  · rw [e2, Matrix.transpose_mul, Matrix.transpose_mul, h₂, hP, Matrix.mul_assoc]
+  · rw [e1, Matrix.transpose_mul, Matrix.transpose_mul, h₁, hP, ← Matrix.mul_assoc]
+  · rw [e2, Matrix.transpose_mul, Matrix.transpose_mul, h₂, hP, ← Matrix.mul_assoc]
 
 theorem witS_rows {n : ℕ} (s : Fin n → ℝ) (i j : Fin n) (T U W : Matrix (Fin n) (Fin n) ℝ) (b : Fin n) :
     (U * witS s i j T U * W) i b = 0 ∧ (U * witS s i j T U * W) j b = 0 := by
@@ -258,7 +258,7 @@ noncomputable def witVec {n : ℕ} (R : Finset (Fin n)) (k : Fin n) : ℝ := if 
 
 theorem witVec_of_notMem {n : ℕ} {R : Finset (Fin n)} {k : Fin n} (h : k ∉ R) : witVec R k = 0 := by
   unfold witVec
-  simp only [h, if_false]
+  simp only [h, ite_false]
 
 theorem witVec_self {n : ℕ} {R : Finset (Fin n)} (hR : R.Nonempty) : witVec R ⬝ᵥ witVec R = 1 := by
   have hc : (0 : ℝ) < R.card := Nat.cast_pos.2 hR.card_pos
