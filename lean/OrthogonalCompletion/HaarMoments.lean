@@ -436,8 +436,10 @@ theorem hmo_prob_cross {n : ℕ} (hn : 1 ≤ n) (α : Finset (Fin n)) {a b : Fin
     intro U hU
     by_contra hc
     rw [Set.mem_union, not_or] at hc
-    have h1 := abs_le.1 (le_of_not_gt hc.1)
-    have h2 := abs_le.1 (le_of_not_gt hc.2)
+    have h1 := abs_le.1 (le_of_not_gt (show ¬ (n : ℝ) ^ (-(2 / 5) : ℝ) <
+        |hmo_h α a (rot_R hab (Real.pi / 4) * U)⁻¹| from hc.1))
+    have h2 := abs_le.1 (le_of_not_gt (show ¬ (n : ℝ) ^ (-(2 / 5) : ℝ) <
+        |hmo_h α b (rot_R hab (Real.pi / 4) * U)⁻¹| from hc.2))
     refine (not_lt.2 ?_) (show (n : ℝ) ^ (-(2 / 5) : ℝ) < _ from hU)
     rw [hcross U, abs_le]
     exact ⟨by linarith [h1.2, h2.1], by linarith [h1.1, h2.2]⟩
@@ -631,7 +633,7 @@ theorem not_spreadOut_le (K : ℕ) :
   have hI : (I.card : ℝ) = K * (n * n) := by
     simp only [I, Finset.card_product, Finset.card_range, Finset.card_univ, Fintype.card_fin, Nat.cast_mul]
   calc (μ.prod μ).real {z | ¬ SpreadOut t (z.1 : Matrix (Fin n) (Fin n) ℝ) (z.2 : Matrix (Fin n) (Fin n) ℝ)}
-      ≤ (μ.prod μ).real (⋃ p ∈ I, E p) := measureReal_mono hsub
+      ≤ (μ.prod μ).real (⋃ p ∈ I, E p) := measureReal_mono hsub (measure_ne_top _ _)
     _ ≤ ∑ p ∈ I, (μ.prod μ).real (E p) := measureReal_biUnion_finset_le _ _
     _ ≤ ∑ _p ∈ I, 3 * (hmo_M / (n : ℝ) ^ 3) :=
         Finset.sum_le_sum fun p _ => hmo_prob_block h2 (α p.1) p.2.1 p.2.2 μ
