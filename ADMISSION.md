@@ -1,8 +1,20 @@
 # Release record
 
-**Current verdict: ADMITTED.** Version 1.0.0, 26 December 2026. Jeffery Kline. Independent expert review is pending. Admission under the [public research standard](https://jeff-kline.github.io/posts/research-program/index.html) is a release decision. It does not certify correctness or priority.
+**Current verdict: ADMITTED for version 1.0.0**, 26 December 2026. Version 1.1.0 is a release candidate and is not yet admitted. Jeffery Kline. Independent expert review is pending. Admission under the [public research standard](https://jeff-kline.github.io/posts/research-program/index.html) is a release decision. It does not certify correctness or priority.
 
-## A random orthogonal matrix is determined by about half of its entries
+## Version 1.1.0 (release candidate)
+
+27 December 2026. This version adds proofs in Lean 4 of Theorem 3, Theorem 1(b), Lemma 9 and steps of other proofs. No theorem or proof in the paper changed. The paper has a new section on the formal proofs and a new last sentence in its abstract.
+
+| Gate | Status | Evidence and limits |
+|---|---|---|
+| P1 · Prior work and credit | PASS | The version makes no new claim of priority. [A search on 27 December 2026](audit/P1-SEARCH-LOG.md) found nothing earlier and no Lean version of the theorems. The log names the searches that were not performed. |
+| A1 · Claims and evidence | pending | [A map](audit/lean-fidelity-map.md) connects each of the 117 listed Lean theorems with the paper. AI reviewers compared the main formal statements with the paper ([review record](audit/README.md)). The check of every sentence about Lean is still to be done. |
+| R1 · Reproduction and archive | pending | The Lean build passed on GitHub ([verification record](VERIFICATION.md)). Tag, archive and DOI are still to come. |
+
+## Version 1.0.0
+
+This is the record for version 1.0.0 of *A random orthogonal matrix is determined by about half of its entries*, as admitted on 26 December 2026.
 
 | Gate | Status | Evidence and limits |
 |---|---|---|

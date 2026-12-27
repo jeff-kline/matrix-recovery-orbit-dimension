@@ -1,6 +1,6 @@
 # Lean formalization
 
-This folder proves three parts of the paper in Lean 4, with every step checked and no added assumptions. The main one is Theorem 3, on exact recovery, for every list of singular values. The others are Lemma 9 and a theorem on local uniqueness for a fixed matrix. The other theorems of the paper are not formalized. This work was added after version 1.0.0 and is not part of it.
+This folder proves parts of the paper in Lean 4, with every step checked and no added assumptions. The main ones are Theorem 3, on exact recovery, for every list of singular values, and Theorem 1(b), that approximate recovery is impossible below its threshold. The others are Lemma 9 and a theorem on local uniqueness for a fixed matrix. A [table](../README.md#formal-verification) says what is formalized for each numbered result of the paper.
 
 ## A matrix with prescribed singular values is determined by slightly more than $D$ entries
 
@@ -10,7 +10,7 @@ The theorem is about uniqueness. It does not give a way to find $X$.
 
 The outline is that of the paper: delete two rows or two columns, show that the revealed entries determine the rest locally, rotate two rows and two columns to find each missing entry up to sign, and settle the signs with a fourth moment. Several steps are done differently.
 
-- The local condition after deleting two rows is checked at one matrix for each list of singular values. It is built from the matrix of the discrete Hartley transform and a random coloring of its columns with a fixed number of colors, in place of concentration for random orthogonal matrices.
+- The local condition after deleting two rows is checked at one matrix for each list of singular values and each pair of rows. It is built from the matrix of the discrete Hartley transform and a random coloring of its columns with a fixed number of colors, in place of concentration for random orthogonal matrices.
 - The paper follows other matrices with the same revealed entries along analytic curves. In Lean the two rotation angles run over a grid of three by three points, which every set of positive area contains.
 - A packing argument on the set of matrices $USV^\top$ shows that for almost no $X$ there is such a matrix at which a generic condition fails.
 
@@ -49,7 +49,7 @@ The proof follows the outline that the paper gives for the orthogonal case: dele
 
 Let $S$ be the diagonal matrix of any list $s_1, \dots, s_n$ of nonnegative singular values, and let $X = USV^\top$ with independent Haar matrices $U$ and $V$. Let $D$ be the number of pairs $i \lt j$ with $s_i + s_j \ne 0$ plus the number of pairs $i \lt j$ with $s_i \ne s_j$. Reveal the entries of $X$ at fewer than $D$ positions. Then every measurable function of these entries and of an independent random seed equals $X$ with probability zero. The function may depend on $S$ and on the positions in any way. This holds at every order $n$. For fixed positions the theorem is `OrthogonalCompletion.exact_recovery_impossible`, and for a uniformly random set of $m \lt D$ positions it is `OrthogonalCompletion.successProbability_eq_zero`. Both are in `OrthogonalCompletion/Impossibility.lean`. The paper's formula for $D$ is `OrthogonalCompletion.exactCount_formula`.
 
-The theorem is about exact recovery. It says nothing about approximate recovery. A [comparison of the statement with the paper](../audit/lean-statement-check-4.md) is in the audit folder.
+The theorem is about exact recovery. For approximate recovery see the next section. A [comparison of the statement with the paper](../audit/lean-statement-check-4.md) is in the audit folder.
 
 The idea is that of the paper. Where the revealed entries have maximal rank, there are directions in which $X$ moves and they do not, so a function of them is right at most once along each such line. The details differ. The paper covers the set of maximal rank by countably many charts. In Lean each pair $(U, V)$ gets coordinates from the matrix exponential, a change of variables from the inverse function theorem makes the lines straight, and the local statement is averaged over the orthogonal group. The rank is shown to be maximal almost everywhere with polynomials and products of reflections.
 
@@ -62,6 +62,30 @@ The idea is that of the paper. Where the revealed entries have maximal rank, the
 - `OrthogonalCompletion/HaarProduct.lean`: products and inverses of random orthogonal matrices.
 - `OrthogonalCompletion/Averaging.lean`: from the local statement to probability zero.
 - `OrthogonalCompletion/Impossibility.lean`: the theorems, put together from these parts.
+
+## No method comes close to the matrix below the approximate threshold
+
+Let the singular values lie in $[0, L]$ for a fixed $L$, and suppose that the laws of the $2n$ numbers $\pm s_i$ converge to a probability law $\nu$. Let $d(\nu) = 1 - \sum_x \nu(\lbrace x \rbrace)^2$. Reveal the entries of $X = USV^\top$ at a uniformly random set of $m$ positions, where $U$ and $V$ are independent Haar matrices and $m / n^2$ tends to a number $b \lt d(\nu)$. Then there is $\varepsilon \gt 0$ such that the probability that a method returns a matrix within $\varepsilon \sqrt n$ of $X$ in Frobenius norm tends to zero, uniformly over all methods. A method is any measurable function of the revealed entries and of an independent random seed, and it may depend on $S$ and on the positions in any way. This is Theorem 1(b) of the paper. The theorem is `OrthogonalCompletion.approximate_recovery_impossible` in `OrthogonalCompletion/Approximate.lean`. A [comparison of the statement with the paper](../audit/lean-statement-check-6.md) is in the audit folder.
+
+The outline is that of the paper. Many directions move $X$ at a definite speed, and a random sample sees them. Few pairs $(U, V)$ give a matrix close to a fixed one. A comparison of volumes then bounds the probability of success. The paper proves a bound for lists of guesses and for an accuracy that may depend on $n$. In Lean there is one guess and $\varepsilon$ is fixed while $n$ grows, so a factor $C^{n^2}$ is absorbed by a small $\varepsilon$. The differences are these.
+
+- The singular values are cut into blocks of a fixed width, and a direction counts as fast if the blocks alone show that its speed is at least that width. In the paper each speed has its own cost.
+- Haar measure is compared with volume, in the coordinates of the Cayley transform, by averaging over translations of a small cube. The volume of the orthogonal group is not needed.
+- The even spread of the singular vectors comes from moments, computed from the invariance of Haar measure under rotations of two columns, in place of concentration of measure.
+- The revealed entries are completed by entries of $U$ and $V$ to a square system of quadratic equations. Its regular solutions are counted by a short argument on determinants, in place of Bézout's theorem.
+- Lemmas 8 and 10 of the paper are not needed. Lemma 9 is used.
+
+Files:
+
+- `OrthogonalCompletion/ApproximateDefs.lean`, `Approximate.lean`: the definitions and the theorem.
+- `OrthogonalCompletion/FastDirections.lean`, `FastProjection.lean`, `BlockCount.lean`: the fast directions, the projection onto them, and their number in the limit.
+- `OrthogonalCompletion/HaarMoments.lean`: random orthogonal matrices are evenly spread.
+- `OrthogonalCompletion/DetBound.lean`, `FastMasksDet.lean`, `FastMasks.lean`: most sets of positions see the fast directions.
+- `OrthogonalCompletion/ExtraRows.lean`: completing the revealed entries to a square system.
+- `OrthogonalCompletion/CayleyIdentity.lean`, `CayleyDerivative.lean`, `CayleyVolume.lean`, `HaarAverage.lean`, `ChartMeasure.lean`: Haar measure and volume.
+- `OrthogonalCompletion/ChartMap.lean`, `ChartMapCount.lean`, `ChartMapDerivative.lean`, `QuadraticPreimages.lean`, `Multiplicity.lean`: the square system in coordinates, the number of its regular solutions, and the change of variables.
+- `OrthogonalCompletion/NearbyPairs.lean`, `NearbyPairsBall.lean`, `NearbyPairsFrob.lean`: covering the pairs whose matrix is close to a fixed one.
+- `OrthogonalCompletion/FixedMask.lean`, `MaskAverage.lean`: the bound for one set of positions, and the average over the positions and the seed.
 
 ## Lemma 9
 

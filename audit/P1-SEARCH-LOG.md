@@ -180,3 +180,20 @@ Before writing Lean for Lemma 9 (Successive pivots) we searched GitHub for a for
 - **Opened in part.** `spitters/CatCrypt-core`, file `CatCryptCore/ForMathlib/EmbeddingFinSucc.lean` (MIT licence), proves that a sum over injective sequences splits off the first element. Our proof needs the same identity for the last element and proves it separately. `google-deepmind/formal-papers` has restricted invertibility and principal submatrices, and `Verified-zkEVM/VCVio` has drawing without replacement for programs. None of them states a bound on successive pivots.
 
 **Limits.** GitHub code search returns at most a few files per query and is weak evidence. Hits were screened by file name, and only the files named above were opened.
+
+## Addendum, 27 December: search for version 1.1.0
+
+Version 1.1.0 adds proofs in Lean and makes no new claim of priority. We repeated the search for the days since the last one and looked for formal versions of the theorems proved in Lean. The queries ran on 27 December 2026 between 06:12 and 06:18 UTC.
+
+**Verdict.** Nothing earlier was found for the theorems of the paper, and no Lean version of Theorem 1(b) or Theorem 3.
+
+- **GitHub, Lean code**, 6 queries: matrix completion, orthogonal matrices determined by entries, Haar measure on the orthogonal group (2 queries), free entropy dimension, and recovery with singular values. Hits were screened by file name.
+- **GitHub, repositories created since 24 December**, 6 queries: matrix completion, orthogonal matrix, free entropy, matrix recovery, orbit dimension, singular values. Only the author's repositories are on the subject.
+- **Opened.** In `openai/math`, the folder `lean/OAI/Analysis/FreeEntropy` proves that two kinds of free entropy can differ. In `google-deepmind/formal-papers`, `HaarMinor.lean` is about the columns of a Haar matrix and `OrthogonalGroup.lean` about averages over subgroups. `MatrixCompletion/Completion.lean` in `AbdullahAlmanei/two-control-lean` completes one unitary matrix of order two, and `P015_MatrixCompletion.lean` in `pmaronow/llm-audit-lean` is about regression. None overlaps with the theorems here, and the Lean files here use none of them.
+- **arXiv API**, 6 queries: matrix completion, entries of orthogonal matrices, free entropy, recovery with singular values, Haar measure and entries, Lean and random matrices. Three papers dated 22 December or later came up (2612.38863, 2612.38117, 2612.40048). None is on the subject, judged by title.
+- **Hexagon**, listing pages 33 to 37 for December: 596 new titles, 2612.08433 to 2612.09085, screened by words in the title. None is on the subject.
+- **aiXiv**, 2 queries. Hariri, Optimal Matrix Completion (2612.00474), is about matrices of low rank recovered by nuclear norm minimization, with Lean proofs. It is a different question.
+- **Zenodo**, 1 query for matrix completion since 25 December: only the author's records are on the subject.
+- **Citations of He et al.** on Semantic Scholar: one, on sample covariance matrices, not on the subject.
+
+**Not performed.** OpenAlex refused the query twice because of its daily limit. AIRR, Google Scholar and general web search were not repeated.

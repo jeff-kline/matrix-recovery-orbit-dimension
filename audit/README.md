@@ -110,6 +110,10 @@ The two corrections from the earlier recovery review, and its optional remarks o
 
 [lean-statement-check-6.md](lean-statement-check-6.md) compares the Lean statement of Theorem 1(b), in `lean/OrthogonalCompletion/Approximate.lean`, with the paper. The proof in Lean was open at the time of the comparison. It has since been completed without a change to the statement. An AI reviewer that had not worked on the text or the Lean files made the comparison from the files alone. Verdict: equivalent, no required changes. Four of its five optional remarks, which concern comments, were adopted. The two facts suggested as lemmas are steps of the proof in `BlockCount.lean`. The definitions and the statement are unchanged.
 
+## Map from the Lean theorems to the paper
+
+[lean-fidelity-map.md](lean-fidelity-map.md) says for each of the 117 theorems in the axiom report which numbered result of the paper it states or helps to prove. The table in the main README is based on it.
+
 ## Route of the Lean proof of Theorem 3(b) for orthogonal matrices
 
 [codex-lean-route.md](reports/codex-lean-route.md) is a check by Codex, GPT-6.3-Astra, of the [planned route](inputs/lean-route/route-version-1.md) of this proof, before the work in Lean on its main steps. It is an informed check: Codex had worked on the mathematics of the paper. Verdict: repairable, no fundamental obstruction. It found one gap in the explanation of Step 5, with two repairs, and proposed two simpler arguments: reflections in place of coordinate charts, and a packing argument in place of the inverse function theorem. Both were checked by hand by Claude and are adopted. This concerns the proof in Lean. It is not a new review of the proof in the paper.
