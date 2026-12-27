@@ -187,12 +187,10 @@ theorem nbp_card_slow {n : ℕ} (t : Fin n → ℕ) :
   have h : Fintype.card {c : Coord n // nbp_Fast t c} = fastCount t := by
     rw [Fintype.card_congr Equiv.subtypeSum, Fintype.card_sum, Fintype.card_subtype, Fintype.card_subtype]
     unfold fastCount
-    congr 1
-    · exact congrArg Finset.card (Finset.filter_congr fun _ _ => Iff.rfl)
-    · exact congrArg Finset.card (Finset.filter_congr fun _ _ => Iff.rfl)
+    congr 1 <;> exact congrArg Finset.card (Finset.filter_congr fun _ _ => Iff.rfl)
   rw [Fintype.card_subtype_compl, h]
 
-theorem nbp_label_diff {x y w : ℝ} (hw : 0 < w) (hx : 0 ≤ x) (hy : 0 ≤ y) (h : ⌊x / w⌋₊ + 2 ≤ ⌊y / w⌋₊) :
+theorem nbp_label_diff {x y w : ℝ} (hw : 0 < w) (hy : 0 ≤ y) (h : ⌊x / w⌋₊ + 2 ≤ ⌊y / w⌋₊) :
     w ≤ y - x := by
   have h1 : (⌊y / w⌋₊ : ℝ) ≤ y / w := Nat.floor_le (div_nonneg hy hw.le)
   have h2 : x / w < ⌊x / w⌋₊ + 1 := Nat.lt_floor_add_one _
@@ -218,10 +216,10 @@ theorem nbp_fast_speed {n : ℕ} {s : Fin n → ℝ} (hs : ∀ i, 0 ≤ s i) {w 
   · change Far (blockLabel w s p.1.1) (blockLabel w s p.1.2) at h
     change w ^ 2 ≤ (s p.1.1 - s p.1.2) ^ 2
     rcases h with h | h
-    · have h1 := nbp_label_diff hw (hs p.1.1) (hs p.1.2) h
+    · have h1 := nbp_label_diff hw (hs p.1.2) h
       rw [sub_sq_comm]
       exact pow_le_pow_left₀ hw.le h1 2
-    · have h1 := nbp_label_diff hw (hs p.1.2) (hs p.1.1) h
+    · have h1 := nbp_label_diff hw (hs p.1.1) h
       exact pow_le_pow_left₀ hw.le h1 2
   · change 1 ≤ blockLabel w s p.1.1 + blockLabel w s p.1.2 at h
     change w ^ 2 ≤ (s p.1.1 + s p.1.2) ^ 2
@@ -337,7 +335,8 @@ theorem exists_ball_cover {n : ℕ} (hn : 1 ≤ n) {s : Fin n → ℝ} (hs : ∀
       exact hT.trans (pow_le_pow_left₀ (add_nonneg zero_le_one (div_nonneg
         (mul_nonneg zero_le_two (Real.sqrt_nonneg _)) hρ.le)) h1 _)
     have h8 : (((A₀ ×ˢ T).image g).card : ℝ) ≤ (A₀.card : ℝ) * T.card := by
-      exact_mod_cast Finset.card_image_le.trans (Finset.card_product _ _).le
+      have h10 : ((A₀ ×ˢ T).image g).card ≤ A₀.card * T.card := Finset.card_image_le.trans (Finset.card_product _ _).le
+      exact_mod_cast h10
     have h9 : (A₀.card : ℝ) ≤ 5 ^ (2 * n ^ 2) := by exact_mod_cast hA₀
     exact h8.trans (mul_le_mul h9 h7 (Nat.cast_nonneg _) (by positivity))
   obtain ⟨z₀, hz₀, x, hz, ha, hb⟩ := hcov (U, V) hUV
