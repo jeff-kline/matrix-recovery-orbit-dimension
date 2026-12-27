@@ -2,6 +2,7 @@ module
 
 public import OrthogonalCompletion.CosineMatrix
 public import Mathlib.Probability.Moments.SubGaussian
+public import Mathlib.Probability.Distributions.Uniform
 
 /-!
 # Coloring the columns of two flat matrices
@@ -50,7 +51,7 @@ theorem col_hoeffding {T : Type*} [MeasurableSpace T] [MeasurableSingletonClass 
           (f := fun x => β j * (φ x - ∫ x, φ x ∂μ)) (measurable_of_finite _).aestronglyMeasurable
         rw [h, integral_const_mul, integral_sub Integrable.of_finite (integrable_const _)]
         simp
-    have h := measure_sum_ge_le_of_iIndepFun hind hsub ht
+    have h := HasSubgaussianMGF.measure_sum_ge_le_of_iIndepFun hind hsub ht
     have hc : ((∑ _j : Fin q, (‖2 * M - -(2 * M)‖₊ / 2) ^ 2 : ℝ≥0) : ℝ) = (q : ℝ) * (2 * M) ^ 2 := by
       have h4 : ‖2 * M - -(2 * M)‖ / 2 = 2 * M := by
         rw [Real.norm_of_nonneg (by linarith)]
@@ -79,15 +80,29 @@ theorem col_abs_mul_le {x y M : ℝ} (hx : x ^ 2 ≤ M) (hy : y ^ 2 ≤ M) : |x 
   rw [abs_le]
   constructor <;> nlinarith
 
+theorem col_prob (K : ℕ) [NeZero K] :
+    IsProbabilityMeasure (Measure.uniformOfFinset (Finset.univ : Finset (Fin K × Bool))) := by
+  refine ⟨?_⟩
+  rw [Measure.uniformOfFinset, Measure.sum_apply]
+  simp only [Measure.smul_apply, measure_univ, smul_eq_mul, mul_one, Finset.sum_const, nsmul_eq_mul]
+  exact ENNReal.mul_inv_cancel (Nat.cast_ne_zero.2 Finset.univ_nonempty.card_pos.ne') (ENNReal.natCast_ne_top _)
+
 /-- The mean of a function on colors and signs. -/
 theorem col_mean {K : ℕ} [NeZero K] (φ : Fin K × Bool → ℝ) :
-    ∫ x, φ x ∂(PMF.uniformOfFintype (Fin K × Bool)).toMeasure = (∑ c, (φ (c, true) + φ (c, false))) / (2 * K) := by
-  rw [PMF.integral_eq_sum]
-  simp only [PMF.uniformOfFintype_apply, Fintype.card_prod, Fintype.card_fin, Fintype.card_bool,
-    ENNReal.toReal_inv, ENNReal.toReal_natCast, smul_eq_mul]
+    ∫ x, φ x ∂(Measure.uniformOfFinset (Finset.univ : Finset (Fin K × Bool))) =
+      (∑ c, (φ (c, true) + φ (c, false))) / (2 * K) := by
+  have := col_prob K
+  have h : ∀ x : Fin K × Bool,
+      (Measure.uniformOfFinset (Finset.univ : Finset (Fin K × Bool))).real {x} = (2 * (K : ℝ))⁻¹ := by
+    intro x
+    rw [measureReal_def, Measure.uniformOfFinset_apply_singleton_of_mem (Finset.mem_univ x), ENNReal.toReal_inv,
+      ENNReal.toReal_natCast, Finset.card_univ, Fintype.card_prod, Fintype.card_fin, Fintype.card_bool]
+    push_cast
+    ring
+  rw [integral_fintype Integrable.of_finite]
+  simp only [h, smul_eq_mul]
   rw [← Finset.mul_sum, Fintype.sum_prod_type]
   simp only [Fintype.sum_bool]
-  push_cast
   ring
 
 theorem col_tendsto (C : ℝ) :
@@ -210,10 +225,10 @@ theorem exists_coloredFrame (K : ℕ) (hK : 0 < K) : ∃ n₀ : ℕ, ∀ n : ℕ
     intro c p
     rw [hind]
     split_ifs <;> simp
-  obtain ⟨μ, hμ⟩ : ∃ μ : Measure (Fin K × Bool), μ = (PMF.uniformOfFintype (Fin K × Bool)).toMeasure := ⟨_, rfl⟩
+  obtain ⟨μ, hμ⟩ : ∃ μ : Measure (Fin K × Bool), μ = Measure.uniformOfFinset (Finset.univ : Finset (Fin K × Bool)) := ⟨_, rfl⟩
   have : IsProbabilityMeasure μ := by
     rw [hμ]
-    infer_instance
+    exact col_prob K
   have hmean1 : ∀ c, ∫ p, ind c p ∂μ = 1 / (K : ℝ) := by
     intro c
     have hK' : (K : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hK.ne'
