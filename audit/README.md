@@ -108,7 +108,7 @@ The two corrections from the earlier recovery review, and its optional remarks o
 
 ## Lean statement of Theorem 1(b)
 
-[lean-statement-check-6.md](lean-statement-check-6.md) compares the Lean statement of Theorem 1(b), in `lean/OrthogonalCompletion/Approximate.lean`, with the paper. The proof in Lean is open. An AI reviewer that had not worked on the text or the Lean files made the comparison from the files alone. Verdict: equivalent, no required changes. Four of its five optional remarks, which concern comments, were adopted. The two suggested lemmas are left for the proof. The definitions and the statement are unchanged.
+[lean-statement-check-6.md](lean-statement-check-6.md) compares the Lean statement of Theorem 1(b), in `lean/OrthogonalCompletion/Approximate.lean`, with the paper. The proof in Lean was open at the time of the comparison. It has since been completed without a change to the statement. An AI reviewer that had not worked on the text or the Lean files made the comparison from the files alone. Verdict: equivalent, no required changes. Four of its five optional remarks, which concern comments, were adopted. The two facts suggested as lemmas are steps of the proof in `BlockCount.lean`. The definitions and the statement are unchanged.
 
 ## Route of the Lean proof of Theorem 3(b) for orthogonal matrices
 
