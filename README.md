@@ -99,6 +99,8 @@ Some Lean proofs take another route than the paper. The [README of the Lean fold
 
 Jeffery Kline, *A random orthogonal matrix is determined by about half of its entries*, version 1.1.0, 2026, [doi:10.5281/zenodo.25682922](https://doi.org/10.5281/zenodo.25682922). All versions: [doi:10.5281/zenodo.25664658](https://doi.org/10.5281/zenodo.25664658). See the [citation metadata](CITATION.cff) and [correction policy](CORRECTIONS.md).
 
+The paper is also deposited on Hexagon as [hexagon:2612.09216](https://hexagonmath.org/abs/2612.09216) under CC BY 4.0. Hexagon does not assign DOIs, so please cite the version DOI.
+
 ## License
 
-The original paper, source and documentation are distributed under the [GNU General Public License, version 3 only](LICENSE).
+The original paper, source and documentation are distributed under the [GNU General Public License, version 3 only](LICENSE). The paper itself (the `.tex` files and `main.pdf` in `paper/`) is also available under CC BY 4.0.

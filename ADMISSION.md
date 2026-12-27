@@ -19,6 +19,7 @@ The author approved the new wording on 27 December 2026: the last sentence of th
 - Zenodo record 25682922: version DOI [10.5281/zenodo.25682922](https://doi.org/10.5281/zenodo.25682922), all versions [10.5281/zenodo.25664658](https://doi.org/10.5281/zenodo.25664658). Title, creator, version v1.1.0, date, license GPL-3.0 and repository link match, and both DOIs resolve.
 - The Zenodo file `jeff-kline/matrix-recovery-orbit-dimension-v1.1.0.zip` (1587568 bytes, MD5 df2b90f32cbd85ee9e7f38c8165b0c9a, SHA-256 aad7996dc22300972ee34d34b87617f849b071193cd1d1f019f3855a8ee4ee80) is byte-identical to the GitHub `zipball/v1.1.0` downloaded twice and pinned before the release. As a secondary check, `git archive v1.1.0` gave identical bytes twice; it is not expected to equal the provider zipball.
 - Site entry: [jeff-kline.github.io](https://jeff-kline.github.io/#project-matrix-recovery-orbit-dimension), commit a7bf8b5, deployed and read back on 27 December 2026, with the repository link, the version DOI and a sentence on the Lean proofs that the author approved.
+- Hexagon deposit: [hexagon:2612.09216v1](https://hexagonmath.org/abs/2612.09216), 27 December 2026, CC BY 4.0, subject math.PR with cross-lists math.IT and math.OC. Hexagon compiled it from the 13 `.tex` files in `paper/` at commit 9c0be90, unchanged. Its source download is byte-identical to the upload, and its text is identical to the living PDF apart from Hexagon's identifier stamp.
 
 ## Version 1.0.0
 
