@@ -104,7 +104,7 @@ The two corrections from the earlier recovery review, and its optional remarks o
 
 ## Lean statement of Theorem 3(b) for all singular values
 
-[lean-statement-check-5.md](lean-statement-check-5.md) compares the Lean statement of Theorem 3(b), for every list of singular values, with the paper. The proof in Lean was open at the time of the comparison. An AI reviewer that had not worked on the text or the Lean files made it from the files alone; its session contained general notes on the status of the project, as the report says. Verdict: equivalent, no required changes. All six optional changes, which concern comments, were made. The definitions and the statement are unchanged.
+[lean-statement-check-5.md](lean-statement-check-5.md) compares the Lean statement of Theorem 3(b), for every list of singular values, with the paper. The proof in Lean was open at the time of the comparison. It has since been completed without a change to the statement. An AI reviewer that had not worked on the text or the Lean files made it from the files alone; its session contained general notes on the status of the project, as the report says. Verdict: equivalent, no required changes. All six optional changes, which concern comments, were made. The definitions and the statement are unchanged.
 
 ## Route of the Lean proof of Theorem 3(b) for orthogonal matrices
 

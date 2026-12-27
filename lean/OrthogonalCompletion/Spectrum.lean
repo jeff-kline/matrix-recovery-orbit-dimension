@@ -5,9 +5,9 @@ public import OrthogonalCompletion.Recovery
 /-!
 # A matrix with prescribed singular values and random singular vectors is determined by its revealed entries
 
-This is the statement of Theorem 3(b) of the paper ("Exact recovery"), for every list of singular values. Its proof in
-Lean is not finished. Let `X = U S Vᵀ` with independent random orthogonal matrices `U` and `V`, and let `D` be the exact
-count. Fix `δ > 0` and reveal `m ≥ D + δ n ^ 2` random entries. Then with probability tending to one `X` is the only
+This is Theorem 3(b) of the paper ("Exact recovery"), for every list of singular values. The proof is in `Recovery.lean`
+and the files it imports. Let `X = U S Vᵀ` with independent random orthogonal matrices `U` and `V`, and let `D` be the
+exact count. Fix `δ > 0` and reveal `m ≥ D + δ n ^ 2` random entries. Then with probability tending to one `X` is the only
 matrix with these singular values that has the revealed entries.
 -/
 

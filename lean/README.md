@@ -1,8 +1,33 @@
 # Lean formalization
 
-This folder proves four parts of the paper in Lean 4, with every step checked and no added assumptions. The two main ones are Theorem 3(a), for all singular values, and Theorem 3(b) for orthogonal matrices, that is, when all singular values are equal to one. Theorem 3(b) for other singular values and the other theorems of the paper are not formalized. This work was added after version 1.0.0 and is not part of it.
+This folder proves three parts of the paper in Lean 4, with every step checked and no added assumptions. The main one is Theorem 3, on exact recovery, for every list of singular values. The others are Lemma 9 and a theorem on local uniqueness for a fixed matrix. The other theorems of the paper are not formalized. This work was added after version 1.0.0 and is not part of it.
+
+## A matrix with prescribed singular values is determined by slightly more than $D$ entries
+
+Let $S$ be the diagonal matrix of a list $s_1, \dots, s_n$ of nonnegative singular values, with no bound on their size, and let $X = USV^\top$ with independent Haar matrices $U$ and $V$. Let $D$ be the number of pairs $i \lt j$ with $s_i + s_j \ne 0$ plus the number of pairs $i \lt j$ with $s_i \ne s_j$. Let $\delta > 0$ and $\varepsilon > 0$, and reveal the entries of $X$ at a uniformly random set of $m$ positions, independent of $X$, where $m \ge D + \delta n^2$. If $n$ is large enough, depending only on $\delta$ and $\varepsilon$, then except with probability at most $\varepsilon$ the matrix $X$ is the only matrix with these singular values that has the revealed entries. This is Theorem 3(b) of the paper. The theorem is `OrthogonalCompletion.random_matrix_determined` in `OrthogonalCompletion/Spectrum.lean`. A [comparison of the statement with the paper](../audit/lean-statement-check-5.md) is in the audit folder.
+
+The theorem is about uniqueness. It does not give a way to find $X$.
+
+The outline is that of the paper: delete two rows or two columns, show that the revealed entries determine the rest locally, rotate two rows and two columns to find each missing entry up to sign, and settle the signs with a fourth moment. Several steps are done differently.
+
+- The local condition after deleting two rows is checked at one matrix for each list of singular values. It is built from the matrix of the discrete Hartley transform and a random coloring of its columns with a fixed number of colors, in place of concentration for random orthogonal matrices.
+- The paper follows other matrices with the same revealed entries along analytic curves. In Lean the two rotation angles run over a grid of three by three points, which every set of positive area contains.
+- A packing argument on the set of matrices $USV^\top$ shows that for almost no $X$ there is such a matrix at which a generic condition fails.
+
+Files:
+
+- `OrthogonalCompletion/Coloring.lean`, `FlatBlocks.lean`, `Assignment.lean`, `RowWitness.lean`, `RowBlocks.lean`, `RowRigid.lean`: the local condition after deleting two rows.
+- `OrthogonalCompletion/CayleyPath.lean`, `OrbitChart.lean`, `OrbitLocal.lean`: coordinates from the Cayley transform, and the local estimate that follows from the rank condition.
+- `OrthogonalCompletion/OrbitPacking.lean`, `OrbitAlternatives.lean`: the packing argument.
+- `OrthogonalCompletion/TwoAngles.lean`, `TwoRotations.lean`: the two rotations and the grid.
+- `OrthogonalCompletion/RowPlane.lean`, `RowSpace.lean`: the subspace in which a deleted row must lie.
+- `OrthogonalCompletion/RowCounts.lean`, `WeightedSets.lean`, `TwoLinks.lean`: with high probability every row has enough revealed entries, and every missing position completes two rectangles.
+- `OrthogonalCompletion/EntryWitness.lean`, `Entries.lean`: entries at different positions have different squares, and the signs.
+- `OrthogonalCompletion/Recovery.lean`, `Spectrum.lean`: the theorem, put together from these parts.
 
 ## A random orthogonal matrix is determined by slightly more than half of its entries
+
+This is the case $S = I$, stated for a Haar matrix $X$. It has its own proof, which does not use the theorem above.
 
 Let $\delta > 0$ and $\varepsilon > 0$. Draw an orthogonal matrix $X$ of order $n$ from Haar measure, and reveal its entries at a uniformly random set of $m$ positions, independent of $X$, where $m \ge n(n-1)/2 + \delta n^2$. If $n$ is large enough, depending only on $\delta$ and $\varepsilon$, then except with probability at most $\varepsilon$ the matrix $X$ is the only orthogonal matrix with these entries. The theorem is `OrthogonalCompletion.random_orthogonal_determined` in `OrthogonalCompletion/TitleTheorem.lean`.
 
