@@ -30,6 +30,8 @@ public import OrthogonalCompletion.Spectrum
 public import OrthogonalCompletion.Coloring
 public import OrthogonalCompletion.FlatBlocks
 public import OrthogonalCompletion.Assignment
+public import OrthogonalCompletion.RowWitness
+public import OrthogonalCompletion.RowBlocks
 public import OrthogonalCompletion.RowRigid
 public import OrthogonalCompletion.OrbitChart
 public import OrthogonalCompletion.OrbitLocal
