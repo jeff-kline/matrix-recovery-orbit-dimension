@@ -57,4 +57,6 @@ public import OrthogonalCompletion.NearbyPairs
 public import OrthogonalCompletion.ChartMap
 public import OrthogonalCompletion.ChartMeasure
 public import OrthogonalCompletion.BlockCount
+public import OrthogonalCompletion.FixedMask
+public import OrthogonalCompletion.MaskAverage
 public import OrthogonalCompletion.Approximate

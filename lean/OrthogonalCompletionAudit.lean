@@ -89,4 +89,5 @@ import OrthogonalCompletion
 #print axioms OrthogonalCompletion.volume_le_of_fibres
 #print axioms OrthogonalCompletion.measurableSet_nearby
 #print axioms OrthogonalCompletion.exists_block_width
+#print axioms OrthogonalCompletion.exists_fixed_mask_constant
 #print axioms OrthogonalCompletion.approximate_recovery_impossible
