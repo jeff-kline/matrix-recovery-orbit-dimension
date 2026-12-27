@@ -166,7 +166,7 @@ theorem fpr_orthonormal {n : ℕ} {U V : Matrix (Fin n) (Fin n) ℝ} (hU : U.tra
   rw [h, Matrix.one_apply]
   rcases c with p | p <;> rcases c' with q | q <;>
     simp only [fpr_sgn, fpr_p, Sum.elim_inl, Sum.elim_inr, id_eq, Sum.inl.injEq, Sum.inr.injEq,
-      reduceCtorEq, ite_false] <;> split_ifs <;> ring
+      reduceCtorEq, ite_false] <;> by_cases hpq : p = q <;> norm_num [hpq]
 
 theorem fpr_d_sq {n : ℕ} (t : Fin n → ℕ) :
     Matrix.diagonal (fpr_d t) * Matrix.diagonal (fpr_d t) = Matrix.diagonal (fpr_d t) := by
